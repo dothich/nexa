@@ -312,22 +312,83 @@ window.DuoWidget = (function () {
     return `${hh}:${mm}:${ss}`;
   }
 
+  function syncIconAndBadge() {
+    const s = window.DuoState ? window.DuoState.get() : { daily: { xp: 0 } };
+    const studiedToday = !!(s.daily && s.daily.xp > 0);
+    const { mood } = getCurrentMoodObj();
+
+    // 1. Update Home Screen PWA App Badge (red dot '1' when not studied today)
+    if (typeof navigator !== 'undefined') {
+      if (studiedToday && navigator.clearAppBadge) {
+        navigator.clearAppBadge().catch(() => {});
+      } else if (!studiedToday && navigator.setAppBadge) {
+        navigator.setAppBadge(1).catch(() => {});
+      }
+    }
+
+    // 2. Update live browser tab Favicon to match current owl mood
+    if (typeof document !== 'undefined' && window.DuoMascot) {
+      const bgMap = {
+        cool: '#22C55E', king: '#F59E0B', morning: '#0EA5E9', sassy: '#7C3AED',
+        melting: '#10B981', guilt: '#334155', panic: '#EA580C', rage: '#DC2626'
+      };
+      const bg = bgMap[mood.id] || '#58CC02';
+      const innerSvg = window.DuoMascot.render(mood.id, 64, [])
+        .replace(/<svg[^>]*>/, '')
+        .replace(/<\/svg>\s*$/, '');
+      const fullSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="28" fill="${bg}"/>${innerSvg}</svg>`;
+      let link = document.getElementById('dynamicFavicon') || document.querySelector("link[rel~='icon']");
+      if (!link) {
+        link = document.createElement('link');
+        link.id = 'dynamicFavicon';
+        link.rel = 'icon';
+        document.head.appendChild(link);
+      }
+      link.type = 'image/svg+xml';
+      link.href = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(fullSvg);
+    }
+  }
+
+  function renderNotifSettingsHtml() {
+    const cfg = getNotifCfg();
+    const pushStatusText = cfg.enabled
+      ? (cfg.pushActive
+          ? `✅ Đang đẩy ra ngoài màn hình khóa • 3 nấc: <b>16:00 → ${cfg.time} → 22:45</b> (tự im khi đã học)`
+          : `Đang bật nhắc lúc <b>${cfg.time}</b> (bấm "Bật Push ngoài" để nhận khi tắt app)`)
+      : 'Bật để nhận <b>Thông báo đẩy ra màn hình khóa</b> 3 nấc (16:00 → 20:30 → 22:45) kể cả khi tắt App!';
+
+    return `
+      <div id="profileNotifSettings" style="padding:12px 14px;border-radius:14px;background:var(--surface-soft);border:2px solid var(--border);display:grid;gap:10px;">
+        <div style="display:flex;align-items:flex-start;gap:10px;">
+          <span style="font-size:20px;line-height:1.2;">🔔</span>
+          <div style="flex:1;min-width:0;">
+            <div style="font-weight:900;font-size:14px;color:var(--text-strong);">Thông Báo Đẩy Ngoài Màn Hình (3 Nấc Cực Bựa)</div>
+            <div style="font-size:12.5px;color:var(--text-muted);font-weight:600;margin-top:2px;line-height:1.45;">${pushStatusText}</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <label style="font-size:12.5px;font-weight:800;color:var(--text-muted);">Giờ nấc 2:</label>
+          <input type="time" class="filter-select" style="padding:6px 10px;width:auto;" id="owNotifTime" value="${cfg.time}" onchange="DuoWidget.setRemindTime(this.value)" aria-label="Chọn giờ nấc 2" />
+          <button class="duo-btn duo-btn-sm ${cfg.enabled && cfg.pushActive ? 'duo-btn-green' : 'duo-btn-blue'}" onclick="DuoWidget.toggleReminders()">
+            ${cfg.enabled && cfg.pushActive ? '✓ Đang đẩy Push' : '🔔 Bật Push ngoài'}
+          </button>
+          <button class="duo-btn duo-btn-sm duo-btn-gold" onclick="DuoWidget.sendTestNotification()">🚀 Test đẩy ra ngoài</button>
+        </div>
+      </div>`;
+  }
+
   function renderWidgetHtml() {
     const s = window.DuoState ? window.DuoState.get() : { daily: { xp: 0 }, equippedAcc: [] };
     const streak = window.Store ? window.Store.getStreak() : 1;
     const studiedToday = !!(s.daily && s.daily.xp > 0);
     const { idx, mood } = getCurrentMoodObj();
     const quote = mood.quotes[(quoteOffset + new Date().getDate()) % mood.quotes.length];
-    const cfg = getNotifCfg();
     const phase = getSemesterPhase();
     const owlHtml = window.DuoMascot ? window.DuoMascot.render(mood.id, 134, s.equippedAcc) : '';
     const showTimer = !studiedToday || previewIdx >= 3;
 
-    const pushStatusText = cfg.enabled
-      ? (cfg.pushActive
-          ? `✅ Đẩy ra ngoài màn hình khóa • 3 nấc: <b>16:00 → ${cfg.time} → 22:45</b> (tự im khi đã học)`
-          : `Đang bật nhắc lúc <b>${cfg.time}</b> (bấm "Bật Push ngoài" để nhận khi tắt app)`)
-      : 'Bật để nhận <b>Thông báo đẩy ra màn hình khóa</b> 3 nấc (16:00 → 20:30 → 22:45) kể cả khi tắt App!';
+    // Keep dynamic favicon & PWA badge synced with current owl mood
+    setTimeout(syncIconAndBadge, 0);
 
     return `
       <section class="d4c-owl-widget ${mood.theme}" id="d4cOwlWidget" aria-label="Widget Cú Xanh D4C">
@@ -336,6 +397,7 @@ window.DuoWidget = (function () {
           <div class="ow-top-actions">
             <button class="ow-mini-btn" onclick="DuoWidget.cycleMood()" title="Xem thử cả 8 biểu cảm Cú Xanh cực bựa">🎭 Đổi mặt (${idx + 1}/8)</button>
             ${previewIdx !== null ? `<button class="ow-mini-btn" onclick="DuoWidget.resetAutoMood()" title="Quay về chế độ tự động theo giờ">↻ Tự động</button>` : ''}
+            <button class="ow-mini-btn" onclick="switchTab('profile')" title="Cài đặt Thông báo & Giao diện trong Hồ sơ">⚙️</button>
           </div>
         </div>
 
@@ -375,30 +437,15 @@ window.DuoWidget = (function () {
             </div>
           </div>
         </div>
-
-        <div class="ow-notif-bar">
-          <div class="ow-notif-left">
-            <span class="ow-notif-ico">🔔</span>
-            <div>
-              <div class="ow-notif-title">Thông Báo Đẩy Ngoài Màn Hình (3 Nấc Cực Bựa)</div>
-              <div class="ow-notif-sub">${pushStatusText}</div>
-            </div>
-          </div>
-          <div class="ow-notif-controls">
-            <input type="time" class="ow-time-input" id="owNotifTime" value="${cfg.time}" onchange="DuoWidget.setRemindTime(this.value)" aria-label="Chọn giờ nấc 2" title="Giờ nhắc nấc 2 (mặc định 20:30)" />
-            <button class="duo-btn duo-btn-sm ${cfg.enabled && cfg.pushActive ? 'duo-btn-green' : 'duo-btn-ghost'}" onclick="DuoWidget.toggleReminders()">
-              ${cfg.enabled && cfg.pushActive ? '✓ Đang đẩy Push' : '🔔 Bật Push ngoài'}
-            </button>
-            <button class="duo-btn duo-btn-sm duo-btn-gold" onclick="DuoWidget.sendTestNotification()" title="Bắn thử thông báo Cú Xanh ra ngoài ngay!">🚀 Test đẩy ra ngoài</button>
-          </div>
-        </div>
       </section>`;
   }
 
   function refreshWidgetDom() {
     const el = document.getElementById('d4cOwlWidget');
-    if (!el) return;
-    el.outerHTML = renderWidgetHtml();
+    if (el) el.outerHTML = renderWidgetHtml();
+    const profNotif = document.getElementById('profileNotifSettings');
+    if (profNotif) profNotif.outerHTML = renderNotifSettingsHtml();
+    syncIconAndBadge();
   }
 
   function cycleMood() {
@@ -625,6 +672,7 @@ window.DuoWidget = (function () {
   }
 
   function notifyStudiedToday() {
+    syncIconAndBadge();
     const cfg = getNotifCfg();
     if (!cfg.pushEndpoint) return;
     fetch(`${API_BASE}/api/push/ping-studied`, {
@@ -657,6 +705,8 @@ window.DuoWidget = (function () {
     getSemesterPhase,
     startStreakSaver,
     renderWidgetHtml,
+    renderNotifSettingsHtml,
+    syncIconAndBadge,
     cycleMood,
     resetAutoMood,
     nextQuote,

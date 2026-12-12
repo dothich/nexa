@@ -598,6 +598,7 @@ function toggleSoundUI() {
   const m = DuoSound.toggleMute();
   if (!m) DuoSound.pop();
   updateAllHUD();
+  if (activeTab === 'profile') renderProfileView();
 }
 window.toggleSoundUI = toggleSoundUI;
 
@@ -607,6 +608,7 @@ function toggleThemeUI() {
   localStorage.setItem('ont12_theme', next);
   DuoSound.pop();
   updateAllHUD();
+  if (activeTab === 'profile') renderProfileView();
 }
 window.toggleThemeUI = toggleThemeUI;
 
@@ -2154,6 +2156,21 @@ function renderProfileView() {
       <div class="p-stat-box"><b>⚡ ${s.xp}</b><span>Tổng XP</span></div>
       <div class="p-stat-box"><b>🎯 ${nodesDone}</b><span>Bài lộ trình</span></div>
       <div class="p-stat-box"><b>📝 ${doneCount}</b><span>Đề đã làm (TB ${avg})</span></div>
+    </div>
+
+    <div class="duo-card">
+      <h3 style="font-size:18px;font-weight:900;margin-bottom:12px;">⚙️ Cài Đặt Giao Diện, Âm Thanh &amp; Thông Báo</h3>
+      <div style="display:grid;gap:10px;">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="duo-btn duo-btn-ghost duo-btn-sm" onclick="toggleThemeUI()">
+            ${document.documentElement.getAttribute('data-theme') === 'dark' ? '☀️ Giao diện: Chế độ Tối (Đổi sang Sáng)' : '🌙 Giao diện: Chế độ Sáng (Đổi sang Tối)'}
+          </button>
+          <button class="duo-btn duo-btn-ghost duo-btn-sm" onclick="toggleSoundUI()">
+            ${DuoSound.isMuted() ? '🔇 Âm thanh: Đang tắt (Bấm để bật)' : '🔊 Âm thanh: Đang bật (Bấm để tắt)'}
+          </button>
+        </div>
+        ${window.DuoWidget ? DuoWidget.renderNotifSettingsHtml() : ''}
+      </div>
     </div>
 
     <div class="duo-card">

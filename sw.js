@@ -1,5 +1,5 @@
 // ==================== ÔNTHILỚP12 SERVICE WORKER (PWA OFFLINE ~2MB) ====================
-const CACHE_NAME = 'onthi12-shell-v19';
+const CACHE_NAME = 'onthi12-shell-v20';
 const EXAM_CACHE_NAME = 'onthi12-exams-v1';
 
 // Core App Shell + Full 1,734 Theory Questions + Full 2,585 ĐGNL Questions (~2 MB total)
@@ -153,15 +153,18 @@ self.addEventListener('push', event => {
   }
 
   event.waitUntil(
-    self.registration.showNotification(data.title, {
-      body: data.body,
-      icon: './assets/icon-192.png',
-      badge: './assets/icon-192.png',
-      vibrate: [200, 100, 200],
-      tag: data.tag || 'd4c-streak-reminder',
-      renotify: true,
-      data: { url: data.url || './?streak_save=1' }
-    })
+    Promise.all([
+      self.navigator && self.navigator.setAppBadge ? self.navigator.setAppBadge(1).catch(() => {}) : Promise.resolve(),
+      self.registration.showNotification(data.title, {
+        body: data.body,
+        icon: './assets/icon-192.png',
+        badge: './assets/icon-192.png',
+        vibrate: [200, 100, 200],
+        tag: data.tag || 'd4c-streak-reminder',
+        renotify: true,
+        data: { url: data.url || './?streak_save=1' }
+      })
+    ])
   );
 });
 
