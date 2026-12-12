@@ -375,7 +375,7 @@ function switchTab(tab) {
   activeTab = tab;
   if (activeScreen !== 'shell') setScreen('shell');
   const map = {
-    learn: 'viewLearn', bank: 'viewBank', special: 'viewSpecial', dgnl: 'viewDgnl',
+    learn: 'viewLearn', bank: 'viewBank', special: 'viewSpecial', dgnl: 'viewDgnl', games: 'viewGames',
     quests: 'viewQuests', league: 'viewLeague', shop: 'viewShop', profile: 'viewProfile'
   };
   Object.entries(map).forEach(([k, id]) => {
@@ -389,6 +389,7 @@ function switchTab(tab) {
   else if (tab === 'bank') renderBankView();
   else if (tab === 'special') renderSpecialHub();
   else if (tab === 'dgnl') renderDgnlHub();
+  else if (tab === 'games' && window.D4CGame) D4CGame.renderHub();
   else if (tab === 'quests') renderQuestsView();
   else if (tab === 'league') renderLeagueView();
   else if (tab === 'shop') renderShopView();
