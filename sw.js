@@ -1,5 +1,5 @@
 // ==================== ÔNTHILỚP12 SERVICE WORKER (PWA OFFLINE ~2MB) ====================
-const CACHE_NAME = 'onthi12-shell-v16';
+const CACHE_NAME = 'onthi12-shell-v17';
 const EXAM_CACHE_NAME = 'onthi12-exams-v1';
 
 // Core App Shell + Full 1,734 Theory Questions + Full 2,585 ĐGNL Questions (~2 MB total)
@@ -88,11 +88,39 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Same-origin App Shell & Theory Data: Stale-While-Revalidate (works 100% offline!)
+  // Same-origin App Shell (HTML / CSS / JS / manifest): Network-First so updates appear IMMEDIATELY when online, with seamless Offline Cache fallback!
   if (url.origin === self.location.origin) {
+    const isShell =
+      req.mode === 'navigate' ||
+      url.pathname.endsWith('/') ||
+      url.pathname.endsWith('.html') ||
+      url.pathname.endsWith('.css') ||
+      url.pathname.endsWith('app.js') ||
+      url.pathname.includes('/js/') ||
+      url.pathname.endsWith('manifest.json');
+
+    if (isShell) {
+      event.respondWith(
+        caches.open(CACHE_NAME).then(async cache => {
+          try {
+            const fresh = await fetch(req, { cache: 'no-cache' });
+            if (fresh && fresh.ok) cache.put(req, fresh.clone());
+            return fresh;
+          } catch {
+            return (
+              (await cache.match(req)) ||
+              (await cache.match(req, { ignoreSearch: true })) ||
+              (await cache.match('./index.html'))
+            );
+          }
+        })
+      );
+      return;
+    }
+
+    // Data files & icons: Stale-While-Revalidate (instant + works 100% offline!)
     event.respondWith(
       caches.open(CACHE_NAME).then(async cache => {
-        // Match ignoring query string (?v=...) so offline fallback always hits!
         const cached = (await cache.match(req)) || (await cache.match(req, { ignoreSearch: true }));
         const netPromise = fetch(req).then(res => {
           if (res && res.ok) cache.put(req, res.clone());
