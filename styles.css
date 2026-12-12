@@ -1395,3 +1395,25 @@ button { cursor: pointer; }
   touch-action: none;
   cursor: crosshair;
 }
+
+/* Mobile Install PWA Pill (auto-hides once installed as standalone app) */
+.mob-install-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 12px;
+  border: 2px solid var(--duo-green);
+  border-bottom-width: 3px;
+  background: var(--duo-green-soft);
+  color: var(--duo-green-dark);
+  font-family: var(--font-head);
+  font-size: 12px;
+  font-weight: 900;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.mob-install-btn:active { transform: translateY(1px); }
+@media (display-mode: standalone) {
+  .mob-install-btn { display: none !important; }
+}

@@ -2138,6 +2138,9 @@ function renderProfileView() {
                  <button class="duo-btn duo-btn-ghost duo-btn-sm" style="color:var(--duo-red);" onclick="logoutCloudUI()">🚪 Đăng xuất</button>`
               : `<button class="duo-btn duo-btn-green duo-btn-sm" onclick="openAuthModal('register')">✨ Tạo tài khoản</button>
                  <button class="duo-btn duo-btn-blue duo-btn-sm" onclick="openAuthModal('login')">🔑 Đăng nhập</button>`}
+            ${!(window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true)
+              ? `<button class="duo-btn duo-btn-gold duo-btn-sm" onclick="openInstallModal()">📲 Cài App D4C (Offline)</button>`
+              : ''}
           </div>
         </div>
       </div>
