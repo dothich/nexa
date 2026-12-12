@@ -6,3 +6,5 @@ tools/__pycache__/
 *.pyc
 .DS_Store
 Thumbs.db
+
+worker/node_modules/

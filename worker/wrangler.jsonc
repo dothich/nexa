@@ -14,5 +14,12 @@
       "database_name": "onthi12-db",
       "database_id": "ca8c8fb0-ac47-4c13-a889-593c63f2f242"
     }
-  ]
+  ],
+  "vars": {
+    "VAPID_PUBLIC_KEY": "BNTwgd27Kg8cyBiOxqae9mkemC_BIxePnFm2IAUxd26OXD7NfYvIVAftChX5tn4VXO3ryiyOwN-46JZ7a_7v7BU",
+    "VAPID_SUBJECT": "mailto:d4c@onthi12.app"
+  },
+  "triggers": {
+    "crons": ["*/15 * * * *"]
+  }
 }

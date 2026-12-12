@@ -1,13 +1,14 @@
-// ==================== D4C — GIANT UNHINGED OWL WIDGET (8 MOODS) & REMINDER NOTIFICATIONS ====================
+// ==================== D4C — GIANT UNHINGED OWL WIDGET (8 MOODS), 3-PHASE STREAK-SAVER & REAL EXTERNAL WEB PUSH ====================
 window.DuoWidget = (function () {
   const NOTIF_KEY = 'd4c_notif_cfg';
+  const API_BASE = 'https://onthi12-api.phong-xac-suat-online.workers.dev';
+  const FALLBACK_VAPID_PUB = 'BNTwgd27Kg8cyBiOxqae9mkemC_BIxePnFm2IAUxd26OXD7NfYvIVAftChX5tn4VXO3ryiyOwN-46JZ7a_7v7BU';
 
   const MOODS = [
     {
       id: 'cool',
       tag: '😎 ĐÃ HỌC • NGẦU LÒI',
       theme: 'theme-cool',
-      cta: '🚀 Học thêm giữ Top',
       quotes: [
         'Đỉnh nóc kịch trần! Hôm nay giữ Streak gọn ơ luôn bro!',
         'Học xong sớm thế này mới là dân chơi hệ 9+ chứ!',
@@ -19,7 +20,6 @@ window.DuoWidget = (function () {
       id: 'king',
       tag: '👑 VUA STREAK • HUYỀN THOẠI',
       theme: 'theme-king',
-      cta: '👑 Bảo vệ ngôi vương',
       quotes: [
         'Thần đồng lớp 12 đây rồi! Cả lớp nhìn chuỗi Streak mà nể!',
         'Vương miện này sinh ra là để dành cho cậu đấy!',
@@ -31,35 +31,32 @@ window.DuoWidget = (function () {
       id: 'morning',
       tag: '🌅 SÁNG SỚM • NẠP CAFFEINE',
       theme: 'theme-morning',
-      cta: '☕ Khởi động 5 phút',
       quotes: [
-        'Chào buổi sáng! Làm nhẹ 1 bài 5 phút cho não tỉnh táo hơn cả cà phê nào!',
-        'Sáng nay học sớm 1 bài, cả ngày tha hồ đi chơi không lo mất Streak!',
+        'Chào buổi sáng! Làm nhẹ 10 câu Anh hoặc Lý giữ chuỗi cho tỉnh táo nào!',
+        'Sáng nay giữ chuỗi sớm, cả ngày tha hồ đi chơi không sợ Cú đòi nợ!',
         'Cú vừa pha xong ly cà phê, cậu vào làm 10 câu lý thuyết lấy hên đi!',
-        'Người thành công thường học D4C trước 11 giờ trưa đấy!'
+        'Người thành công thường giữ chuỗi D4C trước 11 giờ trưa đấy!'
       ]
     },
     {
       id: 'sassy',
       tag: '😒 CHIỀU • CÀ KHỊA NHẸ',
       theme: 'theme-sassy',
-      cta: '📱 Tắt TikTok học ngay',
       quotes: [
         'Lướt TikTok 2 tiếng rồi mà vẫn bảo "chưa có thời gian" mở D4C à?',
         'Cầm điện thoại bấm lia lịa mà né mỗi cái icon màu xanh lá là sao nhỉ?',
         'Bạn bè cậu vừa cày thêm 80 XP rồi kìa, định đứng nhìn thật à?',
-        '5 phút học công thức nhanh hơn 1 trận game nhiều, vào làm lẹ đi!'
+        '3 phút làm 10 câu Anh/Lý nhanh hơn 1 trận game nhiều, vào làm lẹ đi!'
       ]
     },
     {
       id: 'melting',
       tag: '🫠 CHIỀU TỐI • TAN CHẢY MEME',
       theme: 'theme-melting',
-      cta: '🧊 Cứu Cú khỏi tan chảy',
       quotes: [
-        'Mình đang tan chảy thành vũng nước xanh lè vì chờ cậu vào học đây này... 🫠',
+        'Mình đang tan chảy thành vũng nước xanh lè vì chờ cậu vào giữ chuỗi đây này... 🫠',
         'Nóng lòng chờ cậu ôn bài quá nên Cú sắp bốc hơi luôn rồi...',
-        'Một bài 3 phút thôi là Cú đông cứng lại bình thường ngay, làm ơn đó!',
+        'Một bài 10 câu thôi là Cú đông cứng lại bình thường ngay, làm ơn đó!',
         'Cậu không vào học là mai chỉ còn lại vũng nước màu xanh trên màn hình thôi...'
       ]
     },
@@ -67,7 +64,6 @@ window.DuoWidget = (function () {
       id: 'guilt',
       tag: '🥺 TỐI • TÂM LÝ CHIẾN',
       theme: 'theme-guilt',
-      cta: '💔 Dỗ Cú bằng 1 bài học',
       quotes: [
         'Những thông báo này có vẻ không hiệu quả nữa rồi. Mình tạm dừng gửi nhé... 💔',
         'Không sao đâu, cậu cứ đi chơi đi... Cú ngồi một mình ôn công thức cũng quen rồi 🥺',
@@ -79,23 +75,21 @@ window.DuoWidget = (function () {
       id: 'panic',
       tag: '😰 KHUYA • SẮP CHÁY STREAK',
       theme: 'theme-panic',
-      cta: '🔥 CỨU STREAK NGAY',
       quotes: [
         'CỨU TÔI!! Ngọn lửa Streak đang tắt dần rồi, đổ mồ hôi hột luôn nè!!',
         'Báo động đỏ! Chỉ còn vài tiếng nữa là chuỗi ngày cày cuốc bay màu!',
-        'Đừng ngủ vội!! Làm 1 bài siêu tốc cứu cái Streak rồi ngủ cho ngon!',
-        'Tim Cú đang đập 200 nhịp/phút rồi! Bấm nút xanh cứu lửa lẹ lên!!'
+        'Đừng ngủ vội!! Làm 10 câu Anh/Lý cứu cái Streak rồi ngủ cho ngon!',
+        'Tim Cú đang đập 200 nhịp/phút rồi! Bấm nút giữ chuỗi lẹ lên!!'
       ]
     },
     {
       id: 'rage',
       tag: '🔥 23H • TỐI HẬU THƯ',
       theme: 'theme-rage',
-      cta: '🚨 HỌC NGAY KẺO TOANG',
       quotes: [
-        'HỌC 5 PHÚT THÔI MÀ, ĐỪNG ĐỂ TAO PHẢI QUA TẬN NHÀ!!',
+        'HỌC 3 PHÚT THÔI MÀ, ĐỪNG ĐỂ TAO PHẢI QUA TẬN NHÀ!!',
         'CÒN CHƯA HỌC HẢ?! Đồng hồ sắp điểm 00:00 rồi đó bạn hiền!!',
-        'Bốc hỏa thật sự rồi nha! Bấm vào làm 10 câu công thức NGAY LẬP TỨC!!',
+        'Bốc hỏa thật sự rồi nha! Bấm vào làm 10 câu Anh/Lý NGAY LẬP TỨC!!',
         'Nhớ lấy cái Streak của bạn! 1 bài thôi, không là Cú dỗi 1 tuần luôn!!'
       ]
     }
@@ -109,18 +103,22 @@ window.DuoWidget = (function () {
     'Đừng để Cú phải qua tận nhà! 🔥'
   ];
 
-  let previewIdx = null; // null = auto by time/streak; 0..7 = user previewing mood
+  let previewIdx = null;
   let quoteOffset = 0;
   let tickTimer = null;
-  let notifInterval = null;
   let toastTimeout = null;
+
+  function todayStr() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
 
   function getNotifCfg() {
     try {
       const saved = JSON.parse(localStorage.getItem(NOTIF_KEY) || 'null');
-      return Object.assign({ enabled: false, time: '20:30', lastSentDate: '' }, saved || {});
+      return Object.assign({ enabled: false, time: '20:30', pushEndpoint: '', pushActive: false }, saved || {});
     } catch {
-      return { enabled: false, time: '20:30', lastSentDate: '' };
+      return { enabled: false, time: '20:30', pushEndpoint: '', pushActive: false };
     }
   }
 
@@ -128,22 +126,174 @@ window.DuoWidget = (function () {
     localStorage.setItem(NOTIF_KEY, JSON.stringify(cfg));
   }
 
+  // ==================== 3-PHASE SEMESTER SCHEDULE FOR STREAK-SAVER ====================
+  // < 2027-01-15: Học kì 1 (Tiếng Anh HK1 & Lý thuyết Vật lí HK1)
+  // 2027-01-15 .. 2027-03-14: Học kì 1 + 2 (Tiếng Anh & Lý thuyết Vật lí HK1 + HK2)
+  // >= 2027-03-15: Cả năm học (Tổng ôn Tiếng Anh & Lý thuyết Vật lí cả năm gồm cả TN + Đúng/Sai)
+  function getSemesterPhase(now = new Date()) {
+    const y = now.getFullYear();
+    const m = now.getMonth() + 1;
+    const d = now.getDate();
+    const ymd = y * 10000 + m * 100 + d;
+
+    if (ymd < 20270115) {
+      return {
+        id: 'hk1',
+        short: 'Học kì 1',
+        label: 'Học kì 1 (Anh HK1 • Lý thuyết Vật lí HK1)',
+        nextHint: 'Tự mở HK1+HK2 từ 15/01/2027'
+      };
+    }
+    if (ymd < 20270315) {
+      return {
+        id: 'hk12',
+        short: 'HK1 + HK2',
+        label: 'HK1 + HK2 (Anh & Lý thuyết Vật lí cả 2 kì)',
+        nextHint: 'Tự mở Tổng ôn Cả năm từ 15/03/2027'
+      };
+    }
+    return {
+      id: 'full',
+      short: 'Cả năm học',
+      label: 'Cả năm học (Tổng ôn Anh & Lý thuyết Vật lí + Đ/S)',
+      nextHint: 'Chế độ tổng ôn cả năm đang bật'
+    };
+  }
+
+  function shuffleArr(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function collectStreakPools(phaseId) {
+    const physBank = window.PHYSICS_THEORY_BANK || [];
+    const engBank = window.ENGLISH_VOCAB_BANK || [];
+    const minedPhys = (window.MINED_THEORY_BANK && window.MINED_THEORY_BANK.physics) || { mcq: [], tf: [] };
+    const minedEng = (window.MINED_THEORY_BANK && window.MINED_THEORY_BANK.english) || { mcq: [], tf: [] };
+
+    let physMcq = [];
+    let physTf = [];
+    let engMcq = [];
+    let engTf = [];
+
+    if (phaseId === 'hk1') {
+      // Vật lí HK1: Chương 1 (Vật lí nhiệt) + Chương 2 (Khí lí tưởng)
+      physMcq = [
+        ...(physBank[0]?.mcq || []),
+        ...(physBank[1]?.mcq || []),
+        ...minedPhys.mcq.filter(q => q.chapter === 'p_c1' || q.chapter === 'p_c2')
+      ];
+      physTf = [...(physBank[0]?.tf || []), ...(physBank[1]?.tf || [])];
+
+      // Tiếng Anh HK1: Unit 1-5 + nửa đầu Ngữ pháp cốt lõi
+      const u2Mcq = engBank[1]?.mcq || [];
+      const gramMcq = engBank[3]?.mcq || [];
+      engMcq = [
+        ...(engBank[0]?.mcq || []),
+        ...u2Mcq.slice(0, Math.ceil(u2Mcq.length / 2)),
+        ...gramMcq.slice(0, Math.ceil(gramMcq.length / 2)),
+        ...minedEng.mcq.filter(q => q.chapter === engBank[0]?.id || q.chapter === engBank[1]?.id)
+      ];
+      engTf = [...(engBank[0]?.tf || []), ...(engBank[1]?.tf || []).slice(0, 1)];
+    } else {
+      // HK1 + HK2 và Cả năm học: toàn bộ 4 chương Lý thuyết Vật lí & toàn bộ Tiếng Anh 12
+      physMcq = [...physBank.flatMap(c => c.mcq || []), ...minedPhys.mcq];
+      physTf = [...physBank.flatMap(c => c.tf || []), ...minedPhys.tf];
+      engMcq = [...engBank.flatMap(u => u.mcq || []), ...minedEng.mcq];
+      engTf = [...engBank.flatMap(u => u.tf || []), ...minedEng.tf];
+    }
+
+    return {
+      physMcq: physMcq.map((q, i) => ({ ...q, qType: 'mcq', uid: `ss_p_${i}_${q.id || i}` })),
+      physTf: physTf.map((q, i) => ({ ...q, qType: 'tf', uid: `ss_ptf_${i}_${q.id || i}` })),
+      engMcq: engMcq.map((q, i) => ({ ...q, qType: 'mcq', uid: `ss_e_${i}_${q.id || i}` })),
+      engTf: engTf.map((q, i) => ({ ...q, qType: 'tf', uid: `ss_etf_${i}_${q.id || i}` }))
+    };
+  }
+
+  function startStreakSaver(mode = 'mix') {
+    const phase = getSemesterPhase();
+    const pools = collectStreakPools(phase.id);
+    let picked = [];
+    let label = '';
+    let subName = 'Giữ chuỗi D4C';
+
+    const includeTf = phase.id === 'full'; // Từ 15/03/2027: tổng ôn cả năm gồm 8 TN + 2 Đ/S!
+
+    if (mode === 'physics') {
+      label = `⚡ Lý thuyết Vật lí — ${phase.short}`;
+      subName = 'Vật lí 12';
+      if (includeTf && pools.physTf.length >= 2) {
+        picked = [...shuffleArr(pools.physMcq).slice(0, 8), ...shuffleArr(pools.physTf).slice(0, 2)];
+      } else {
+        picked = shuffleArr(pools.physMcq).slice(0, 10);
+      }
+    } else if (mode === 'english') {
+      label = `🇬🇧 Tiếng Anh — ${phase.short}`;
+      subName = 'Tiếng Anh 12';
+      if (includeTf && pools.engTf.length >= 2) {
+        picked = [...shuffleArr(pools.engMcq).slice(0, 8), ...shuffleArr(pools.engTf).slice(0, 2)];
+      } else {
+        picked = shuffleArr(pools.engMcq).slice(0, 10);
+      }
+    } else {
+      label = `🎲 Trộn Anh + Lý — ${phase.short}`;
+      subName = 'Tiếng Anh & Vật lí';
+      if (includeTf && pools.physTf.length >= 1 && pools.engTf.length >= 1) {
+        picked = shuffleArr([
+          ...shuffleArr(pools.physMcq).slice(0, 4),
+          ...shuffleArr(pools.engMcq).slice(0, 4),
+          ...shuffleArr(pools.physTf).slice(0, 1),
+          ...shuffleArr(pools.engTf).slice(0, 1)
+        ]);
+      } else {
+        picked = shuffleArr([
+          ...shuffleArr(pools.physMcq).slice(0, 5),
+          ...shuffleArr(pools.engMcq).slice(0, 5)
+        ]);
+      }
+    }
+
+    if (!picked.length) {
+      if (window.showToast) window.showToast('Không tìm thấy câu hỏi giữ chuỗi!');
+      return;
+    }
+
+    if (window.DuoSound) window.DuoSound.pop();
+    if (window.startDuoLesson) {
+      window.startDuoLesson({
+        nodeId: null,
+        title: `Kiểm tra giữ chuỗi: ${label}`,
+        kicker: `🔥 GIỮ CHUỖI STREAK • ${phase.short.toUpperCase()}`,
+        baseXp: 35,
+        isHeartPractice: false,
+        isMistakeDrill: false,
+        isLegendary: false,
+        subjectName: subName,
+        pages: null,
+        questions: picked
+      });
+    }
+  }
+
+  // ==================== MOOD & WIDGET RENDERING ====================
   function getAutoMoodIndex() {
     const s = window.DuoState ? window.DuoState.get() : { daily: { xp: 0 } };
     const streak = window.Store ? window.Store.getStreak() : 1;
     const studiedToday = (s.daily && s.daily.xp > 0);
-    if (studiedToday) {
-      return streak >= 7 ? 1 : 0; // king or cool
-    }
-    const h = new Date().getHours();
-    const m = new Date().getMinutes();
-    const hm = h * 60 + m;
-    if (hm < 11 * 60 + 30) return 2;        // morning
-    if (hm < 17 * 60) return 3;             // sassy
-    if (hm < 19 * 60) return 4;             // melting
-    if (hm < 21 * 60) return 5;             // guilt
-    if (hm < 22 * 60 + 30) return 6;        // panic
-    return 7;                                // rage
+    if (studiedToday) return streak >= 7 ? 1 : 0;
+    const now = new Date();
+    const hm = now.getHours() * 60 + now.getMinutes();
+    if (hm < 11 * 60 + 30) return 2;
+    if (hm < 17 * 60) return 3;
+    if (hm < 19 * 60) return 4;
+    if (hm < 21 * 60) return 5;
+    if (hm < 22 * 60 + 30) return 6;
+    return 7;
   }
 
   function getCurrentMoodObj() {
@@ -169,11 +319,15 @@ window.DuoWidget = (function () {
     const { idx, mood } = getCurrentMoodObj();
     const quote = mood.quotes[(quoteOffset + new Date().getDate()) % mood.quotes.length];
     const cfg = getNotifCfg();
+    const phase = getSemesterPhase();
     const owlHtml = window.DuoMascot ? window.DuoMascot.render(mood.id, 134, s.equippedAcc) : '';
     const showTimer = !studiedToday || previewIdx >= 3;
 
-    // Pick quick-launch action: Smart Coach's weakest next node or first lesson
-    let launchCall = `DuoWidget.quickSaveStreak()`;
+    const pushStatusText = cfg.enabled
+      ? (cfg.pushActive
+          ? `✅ Đẩy ra ngoài màn hình khóa • 3 nấc: <b>16:00 → ${cfg.time} → 22:45</b> (tự im khi đã học)`
+          : `Đang bật nhắc lúc <b>${cfg.time}</b> (bấm "Bật Push ngoài" để nhận khi tắt app)`)
+      : 'Bật để nhận <b>Thông báo đẩy ra màn hình khóa</b> 3 nấc (16:00 → 20:30 → 22:45) kể cả khi tắt App!';
 
     return `
       <section class="d4c-owl-widget ${mood.theme}" id="d4cOwlWidget" aria-label="Widget Cú Xanh D4C">
@@ -210,7 +364,15 @@ window.DuoWidget = (function () {
                 </div>`}
             </div>
 
-            <button class="duo-btn duo-btn-green ow-cta" onclick="${launchCall}">${mood.cta}</button>
+            <div class="ow-phase-pill">
+              📅 <strong>Giữ chuỗi:</strong> ${phase.label} <span style="opacity:.82;">• ${phase.nextHint}</span>
+            </div>
+
+            <div class="ow-streak-picks">
+              <button class="duo-btn duo-btn-green duo-btn-sm ow-pick-btn" onclick="DuoWidget.startStreakSaver('physics')">⚡ Lý thuyết Lý (10c)</button>
+              <button class="duo-btn duo-btn-blue duo-btn-sm ow-pick-btn" onclick="DuoWidget.startStreakSaver('english')">🇬🇧 Tiếng Anh (10c)</button>
+              <button class="duo-btn duo-btn-gold duo-btn-sm ow-pick-btn" onclick="DuoWidget.startStreakSaver('mix')">🎲 Trộn cả 2 (10c)</button>
+            </div>
           </div>
         </div>
 
@@ -218,16 +380,16 @@ window.DuoWidget = (function () {
           <div class="ow-notif-left">
             <span class="ow-notif-ico">🔔</span>
             <div>
-              <div class="ow-notif-title">Cú Xanh Nhắc Học Hàng Ngày</div>
-              <div class="ow-notif-sub">${cfg.enabled ? `Đang bật • Nhắc lúc <b>${cfg.time}</b> nếu chưa học` : 'Bật để Cú Xanh đòi nợ đúng giờ mỗi tối'}</div>
+              <div class="ow-notif-title">Thông Báo Đẩy Ngoài Màn Hình (3 Nấc Cực Bựa)</div>
+              <div class="ow-notif-sub">${pushStatusText}</div>
             </div>
           </div>
           <div class="ow-notif-controls">
-            <input type="time" class="ow-time-input" id="owNotifTime" value="${cfg.time}" onchange="DuoWidget.setRemindTime(this.value)" aria-label="Chọn giờ nhắc học" />
-            <button class="duo-btn duo-btn-sm ${cfg.enabled ? 'duo-btn-green' : 'duo-btn-ghost'}" onclick="DuoWidget.toggleReminders()">
-              ${cfg.enabled ? '✓ Đang bật' : 'Bật nhắc'}
+            <input type="time" class="ow-time-input" id="owNotifTime" value="${cfg.time}" onchange="DuoWidget.setRemindTime(this.value)" aria-label="Chọn giờ nấc 2" title="Giờ nhắc nấc 2 (mặc định 20:30)" />
+            <button class="duo-btn duo-btn-sm ${cfg.enabled && cfg.pushActive ? 'duo-btn-green' : 'duo-btn-ghost'}" onclick="DuoWidget.toggleReminders()">
+              ${cfg.enabled && cfg.pushActive ? '✓ Đang đẩy Push' : '🔔 Bật Push ngoài'}
             </button>
-            <button class="duo-btn duo-btn-sm duo-btn-gold" onclick="DuoWidget.sendTestNotification()" title="Bắn thử thông báo Cú Xanh ngay!">🔔 Test thử</button>
+            <button class="duo-btn duo-btn-sm duo-btn-gold" onclick="DuoWidget.sendTestNotification()" title="Bắn thử thông báo Cú Xanh ra ngoài ngay!">🚀 Test đẩy ra ngoài</button>
           </div>
         </div>
       </section>`;
@@ -261,20 +423,77 @@ window.DuoWidget = (function () {
   }
 
   function quickSaveStreak() {
-    if (window.DuoCoach) {
-      const stats = window.DuoCoach.computeSubjectScores();
-      const sorted = [...stats].sort((a, b) => a.mastery - b.mastery);
-      const target = sorted.find(x => x.nextNode) || sorted[0];
-      if (target && target.nextNode && window.launchPathNode) {
-        window.launchPathNode(target.nextNode.subKey, target.nextNode.unitId, target.nextNode.nodeId, false);
-        return;
-      }
-    }
-    const firstBtn = document.querySelector('#viewLearn .path-node.current, #viewLearn .path-node.open');
-    if (firstBtn) firstBtn.click();
+    startStreakSaver('mix');
   }
 
-  // ==================== NOTIFICATION ENGINE (NATIVE OS + IN-APP DUOLINGO BANNER) ====================
+  // ==================== REAL EXTERNAL WEB PUSH (VAPID + CLOUDFLARE WORKER) ====================
+  function urlBase64ToUint8Array(base64String) {
+    const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+    const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+    const rawData = atob(base64);
+    const out = new Uint8Array(rawData.length);
+    for (let i = 0; i < rawData.length; ++i) out[i] = rawData.charCodeAt(i);
+    return out;
+  }
+
+  async function subscribeExternalPush(remindTime) {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+      return { ok: false, reason: 'no_push_api' };
+    }
+    if (!('Notification' in window)) {
+      return { ok: false, reason: 'no_notif_api' };
+    }
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') {
+      return { ok: false, reason: 'denied' };
+    }
+
+    const reg = await navigator.serviceWorker.ready;
+    let vapidPub = FALLBACK_VAPID_PUB;
+    try {
+      const r = await fetch(`${API_BASE}/api/push/vapid`);
+      const j = await r.json();
+      if (j && j.publicKey) vapidPub = j.publicKey;
+    } catch {}
+
+    let sub = null;
+    try {
+      sub = await reg.pushManager.getSubscription();
+      if (!sub) {
+        sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(vapidPub)
+        });
+      }
+    } catch (err) {
+      return { ok: false, reason: err && err.name ? err.name : 'push_unavailable' };
+    }
+
+    const s = window.DuoState ? window.DuoState.get() : { daily: { xp: 0 }, displayName: '' };
+    const studiedDate = (s.daily && s.daily.xp > 0) ? todayStr() : '';
+    const subJson = sub.toJSON();
+    const headers = { 'Content-Type': 'application/json' };
+    const token = localStorage.getItem('ont12_cloud_token') || '';
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+
+    const resp = await fetch(`${API_BASE}/api/push/subscribe`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        subscription: subJson,
+        remindTime: remindTime || '20:30',
+        tzOffset: -new Date().getTimezoneOffset(),
+        lastStudiedDate: studiedDate,
+        displayName: s.displayName || ''
+      })
+    });
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok || !data.ok) {
+      return { ok: false, reason: data.error || 'server_err' };
+    }
+    return { ok: true, endpoint: subJson.endpoint };
+  }
+
   function showInAppPushBanner(title, body, moodId = 'rage') {
     let banner = document.getElementById('d4cPushBanner');
     if (!banner) {
@@ -290,7 +509,7 @@ window.DuoWidget = (function () {
         <div class="dpb-head"><strong>${title}</strong><span>vừa xong • D4C</span></div>
         <div class="dpb-text">${body}</div>
       </div>
-      <button class="duo-btn duo-btn-green duo-btn-sm" onclick="DuoWidget.dismissBanner();DuoWidget.quickSaveStreak();">Học ngay</button>
+      <button class="duo-btn duo-btn-green duo-btn-sm" onclick="DuoWidget.dismissBanner();DuoWidget.startStreakSaver('mix');">Giữ chuỗi</button>
       <button class="dpb-close" onclick="DuoWidget.dismissBanner()" aria-label="Đóng">✕</button>`;
 
     requestAnimationFrame(() => banner.classList.add('show'));
@@ -304,67 +523,115 @@ window.DuoWidget = (function () {
     if (banner) banner.classList.remove('show');
   }
 
-  async function fireNotification(title, body, moodId = 'rage') {
-    // 1. Always show the iconic Duolingo slide-down banner inside D4C
-    showInAppPushBanner(title, body, moodId);
-
-    // 2. Also fire real OS/Browser Notification if permitted
-    if ('Notification' in window && Notification.permission === 'granted') {
-      try {
-        const reg = navigator.serviceWorker ? await navigator.serviceWorker.getRegistration() : null;
-        const opts = {
-          body,
-          icon: './assets/icon-192.png',
-          badge: './assets/icon-192.png',
-          tag: 'd4c-streak-reminder',
-          renotify: true
-        };
-        if (reg && reg.showNotification) {
-          await reg.showNotification(title, opts);
-        } else {
-          new Notification(title, opts);
-        }
-      } catch {}
-    }
-  }
-
   async function toggleReminders() {
     const cfg = getNotifCfg();
-    if (!cfg.enabled) {
-      if ('Notification' in window && Notification.permission === 'default') {
-        try { await Notification.requestPermission(); } catch {}
+    if (!cfg.enabled || !cfg.pushActive) {
+      if (window.showToast) window.showToast('⏳ Đang kích hoạt Thông báo đẩy ngoài màn hình...');
+      const res = await subscribeExternalPush(cfg.time);
+      if (res.ok) {
+        cfg.enabled = true;
+        cfg.pushActive = true;
+        cfg.pushEndpoint = res.endpoint;
+        saveNotifCfg(cfg);
+        if (window.DuoSound) window.DuoSound.correct();
+        if (window.showToast) window.showToast(`🔔 Đã bật Thông báo ngoài màn hình (16:00 → ${cfg.time} → 22:45)!`);
+      } else if (res.reason === 'denied') {
+        if (window.showToast) window.showToast('⚠️ Bạn đã chặn quyền Thông báo! Hãy bật lại trong Cài đặt trình duyệt.');
+      } else if (res.reason === 'no_push_api' || res.reason === 'no_notif_api') {
+        cfg.enabled = true;
+        cfg.pushActive = false;
+        saveNotifCfg(cfg);
+        if (window.showToast) window.showToast('📱 Trên iPhone, hãy bấm "📲 Cài App" ra màn hình chính trước để nhận thông báo ngoài màn hình khóa!');
+      } else {
+        if (window.showToast) window.showToast(`⚠️ Chưa kết nối được Push: ${res.reason}`);
       }
-      cfg.enabled = true;
-      saveNotifCfg(cfg);
-      if (window.DuoSound) window.DuoSound.correct();
-      if (window.showToast) window.showToast(`🔔 Đã bật Cú Xanh nhắc học mỗi ngày lúc ${cfg.time}!`);
     } else {
       cfg.enabled = false;
+      cfg.pushActive = false;
       saveNotifCfg(cfg);
+      if (cfg.pushEndpoint) {
+        fetch(`${API_BASE}/api/push/unsubscribe`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ endpoint: cfg.pushEndpoint })
+        }).catch(() => {});
+      }
       if (window.DuoSound) window.DuoSound.pop();
-      if (window.showToast) window.showToast('🔕 Đã tạm tắt nhắc học hàng ngày.');
+      if (window.showToast) window.showToast('🔕 Đã tắt thông báo đẩy ngoài màn hình.');
     }
     refreshWidgetDom();
   }
 
-  function setRemindTime(val) {
+  async function setRemindTime(val) {
     if (!val) return;
     const cfg = getNotifCfg();
     cfg.time = val;
     saveNotifCfg(cfg);
+    if (cfg.enabled && cfg.pushActive) {
+      await subscribeExternalPush(val);
+    }
     refreshWidgetDom();
-    if (window.showToast) window.showToast(`⏰ Đã đặt giờ Cú Xanh đòi nợ: ${val}`);
+    if (window.showToast) window.showToast(`⏰ Đã cập nhật lịch 3 nấc: 16:00 → ${val} → 22:45!`);
   }
 
   async function sendTestNotification() {
-    if ('Notification' in window && Notification.permission === 'default') {
-      try { await Notification.requestPermission(); } catch {}
-    }
+    const cfg = getNotifCfg();
     const { mood } = getCurrentMoodObj();
     const title = NOTIF_TITLES[Math.floor(Math.random() * NOTIF_TITLES.length)];
     const pool = [...MOODS[3].quotes, ...MOODS[4].quotes, ...MOODS[5].quotes, ...MOODS[6].quotes, ...MOODS[7].quotes];
     const body = pool[Math.floor(Math.random() * pool.length)];
-    await fireNotification(title, body, mood.id === 'cool' || mood.id === 'king' ? 'rage' : mood.id);
+
+    // Try real external OS Push via Cloudflare Worker first!
+    let endpoint = cfg.pushEndpoint;
+    if (!endpoint && 'Notification' in window && Notification.permission !== 'denied') {
+      const subRes = await subscribeExternalPush(cfg.time);
+      if (subRes.ok) {
+        cfg.enabled = true;
+        cfg.pushActive = true;
+        cfg.pushEndpoint = subRes.endpoint;
+        endpoint = subRes.endpoint;
+        saveNotifCfg(cfg);
+        refreshWidgetDom();
+      }
+    }
+
+    let sentExternal = false;
+    if (endpoint) {
+      try {
+        const r = await fetch(`${API_BASE}/api/push/test`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ endpoint, title, body })
+        });
+        const j = await r.json().catch(() => ({}));
+        if (r.ok && j.ok) sentExternal = true;
+      } catch {}
+    }
+
+    if (sentExternal) {
+      if (window.showToast) window.showToast('🚀 Đã bắn thông báo đẩy ra BÊN NGOÀI màn hình thiết bị!');
+    } else if ('Notification' in window && Notification.permission === 'granted') {
+      try {
+        const reg = navigator.serviceWorker ? await navigator.serviceWorker.getRegistration() : null;
+        const opts = { body, icon: './assets/icon-192.png', badge: './assets/icon-192.png', tag: 'd4c-local-test', renotify: true };
+        if (reg && reg.showNotification) await reg.showNotification(title, opts);
+        else new Notification(title, opts);
+        sentExternal = true;
+      } catch {}
+    }
+
+    // Always also show in-app preview banner so user sees immediate feedback
+    showInAppPushBanner(title, body, mood.id === 'cool' || mood.id === 'king' ? 'rage' : mood.id);
+  }
+
+  function notifyStudiedToday() {
+    const cfg = getNotifCfg();
+    if (!cfg.pushEndpoint) return;
+    fetch(`${API_BASE}/api/push/ping-studied`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ endpoint: cfg.pushEndpoint, date: todayStr() })
+    }).catch(() => {});
   }
 
   function startSchedulers() {
@@ -374,32 +641,21 @@ window.DuoWidget = (function () {
         if (el) el.textContent = formatCountdownToMidnight();
       }, 1000);
     }
-    if (!notifInterval) {
-      notifInterval = setInterval(() => {
-        const cfg = getNotifCfg();
-        if (!cfg.enabled) return;
-        const today = new Date().toISOString().slice(0, 10);
-        if (cfg.lastSentDate === today) return;
-        const s = window.DuoState ? window.DuoState.get() : { daily: { xp: 0 } };
-        if (s.daily && s.daily.xp > 0) return;
-
-        const now = new Date();
-        const [rh, rm] = (cfg.time || '20:30').split(':').map(Number);
-        if (now.getHours() * 60 + now.getMinutes() >= (rh * 60 + rm)) {
-          cfg.lastSentDate = today;
-          saveNotifCfg(cfg);
-          const { mood } = getCurrentMoodObj();
-          const title = NOTIF_TITLES[Math.floor(Math.random() * NOTIF_TITLES.length)];
-          const body = mood.quotes[Math.floor(Math.random() * mood.quotes.length)];
-          fireNotification(title, body, mood.id);
+    // Listen for SW notification click message
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.addEventListener('message', ev => {
+        if (ev.data && ev.data.type === 'D4C_OPEN_STREAK_SAVE') {
+          startStreakSaver('mix');
         }
-      }, 30000);
+      });
     }
   }
 
   startSchedulers();
 
   return {
+    getSemesterPhase,
+    startStreakSaver,
     renderWidgetHtml,
     cycleMood,
     resetAutoMood,
@@ -408,6 +664,7 @@ window.DuoWidget = (function () {
     toggleReminders,
     setRemindTime,
     sendTestNotification,
+    notifyStudiedToday,
     dismissBanner
   };
 })();

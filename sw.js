@@ -1,5 +1,5 @@
 // ==================== ÔNTHILỚP12 SERVICE WORKER (PWA OFFLINE ~2MB) ====================
-const CACHE_NAME = 'onthi12-shell-v17';
+const CACHE_NAME = 'onthi12-shell-v19';
 const EXAM_CACHE_NAME = 'onthi12-exams-v1';
 
 // Core App Shell + Full 1,734 Theory Questions + Full 2,585 ĐGNL Questions (~2 MB total)
@@ -130,4 +130,54 @@ self.addEventListener('fetch', event => {
       })
     );
   }
+});
+
+// ==================== REAL EXTERNAL OS WEB PUSH HANDLERS ====================
+self.addEventListener('push', event => {
+  let data = {
+    title: 'Cú Xanh D4C nhắc nhẹ... 🔥',
+    body: '3 phút làm 10 câu Anh/Lý giữ chuỗi Streak ngay kẻo cháy!',
+    tag: 'd4c-streak-reminder',
+    url: './?streak_save=1'
+  };
+  try {
+    if (event.data) {
+      const parsed = event.data.json();
+      if (parsed && typeof parsed === 'object') data = Object.assign(data, parsed);
+    }
+  } catch {
+    try {
+      const txt = event.data && event.data.text();
+      if (txt) data.body = txt;
+    } catch {}
+  }
+
+  event.waitUntil(
+    self.registration.showNotification(data.title, {
+      body: data.body,
+      icon: './assets/icon-192.png',
+      badge: './assets/icon-192.png',
+      vibrate: [200, 100, 200],
+      tag: data.tag || 'd4c-streak-reminder',
+      renotify: true,
+      data: { url: data.url || './?streak_save=1' }
+    })
+  );
+});
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const targetUrl = (event.notification.data && event.notification.data.url) || './?streak_save=1';
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then(winList => {
+      for (const w of winList) {
+        if ('focus' in w) {
+          w.focus();
+          w.postMessage({ type: 'D4C_OPEN_STREAK_SAVE' });
+          return;
+        }
+      }
+      if (clients.openWindow) return clients.openWindow(targetUrl);
+    })
+  );
 });

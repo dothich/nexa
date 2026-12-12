@@ -1594,6 +1594,29 @@ html, body { overflow-x: clip; }
   padding: 11px 16px !important;
   box-shadow: 0 4px 0 #3D8C00;
 }
+.ow-phase-pill {
+  padding: 7px 11px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.28);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #ffffff;
+}
+.ow-streak-picks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.ow-pick-btn {
+  width: 100%;
+  font-size: 12.5px !important;
+  padding: 9px 8px !important;
+  white-space: nowrap;
+}
+@media (max-width: 560px) {
+  .ow-streak-picks { grid-template-columns: 1fr; }
+}
 
 .ow-notif-bar {
   margin-top: 12px;

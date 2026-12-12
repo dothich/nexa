@@ -915,6 +915,7 @@ function startDuoLesson({ nodeId, title, kicker, baseXp, isHeartPractice, isMist
   setScreen('lesson');
   renderDuoLessonStep();
 }
+window.startDuoLesson = startDuoLesson;
 
 function renderDuoLessonStep() {
   const q = duoLesson.queue[duoLesson.idx];
@@ -1167,6 +1168,7 @@ function nextDuoLessonStep() {
 
 function finishDuoLesson() {
   duoLesson.active = false;
+  if (window.DuoWidget) DuoWidget.notifyStudiedToday();
   const acc = Math.round((duoLesson.answeredRightFirstTry / Math.max(1, duoLesson.totalInitial)) * 100);
   const bonusGems = acc >= 90 ? 20 : acc >= 70 ? 15 : 10;
   const res = DuoState.addRewards({
@@ -2541,6 +2543,7 @@ function submitQuiz() {
   const earnedXp = Math.max(25, Math.round(correct * 3 + parseFloat(score) * 5));
   const earnedGems = parseFloat(score) >= 8 ? 35 : parseFloat(score) >= 5 ? 20 : 10;
   const rew = DuoState.addRewards({ xp: earnedXp, gems: earnedGems, correct, lessons: 1 });
+  if (window.DuoWidget) DuoWidget.notifyStudiedToday();
 
   document.getElementById('statScore').textContent = score;
   document.getElementById('statCorrect').textContent = correct;

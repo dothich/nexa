@@ -1,5 +1,49 @@
-// ==================== ÔNTHILỚP12 CLOUDFLARE WORKER API (D1 SQLite) ====================
+// ==================== D4C CLOUDFLARE WORKER API (D1 SQLite + WEB PUSH CRON) ====================
+import { sendWebPush } from './webpush.js';
 const SESSION_TTL_MS = 90 * 24 * 60 * 60 * 1000; // 90 ngày tự động đăng nhập
+
+const PUSH_SLOTS = {
+  s16: {
+    titles: ['Cú Xanh D4C đang nhìn bạn đấy 😒', 'Cà khịa nhẹ buổi chiều 📱'],
+    bodies: [
+      'Lướt TikTok 2 tiếng rồi mà vẫn bảo "chưa có thời gian" giữ chuỗi D4C à?',
+      'Cầm điện thoại bấm lia lịa mà né mỗi cái icon màu xanh lá là sao nhỉ?',
+      '3 phút làm 10 câu Anh/Lý giữ chuỗi ngay kẻo tối lại quên đó bro!'
+    ]
+  },
+  s20: {
+    titles: ['Thông báo từ D4C... 💔', 'Cú Xanh D4C đang tan chảy 🫠'],
+    bodies: [
+      'Những thông báo này có vẻ không hiệu quả nữa rồi. Mình tạm dừng gửi nhé... 💔',
+      'Mình đang tan chảy thành vũng xanh lè vì chờ cậu làm 10 câu giữ chuỗi đây này... 🫠',
+      'Chuỗi Streak mình với cậu xây bao ngày... cậu nỡ bỏ thật sao? 🥺'
+    ]
+  },
+  s22: {
+    titles: ['CẢNH BÁO MẤT STREAK! 🚨', 'Đừng để Cú phải qua tận nhà! 🔥'],
+    bodies: [
+      'HỌC 3 PHÚT THÔI MÀ, ĐỪNG ĐỂ TAO PHẢI QUA TẬN NHÀ!!',
+      'CÒN CHƯA HỌC HẢ?! Sắp 00:00 cháy sạch chuỗi Streak rồi đó bạn hiền!!',
+      'Tối hậu thư cuối ngày! Bấm vào làm 10 câu Anh/Lý cứu chuỗi NGAY LẬP TỨC!!'
+    ]
+  }
+};
+
+function pickRand(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function localDateAndMin(tzOffsetMin) {
+  const offset = Number.isFinite(tzOffsetMin) ? tzOffsetMin : 420; // mặc định UTC+7 Việt Nam
+  const local = new Date(Date.now() + offset * 60 * 1000);
+  const y = local.getUTCFullYear();
+  const m = String(local.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(local.getUTCDate()).padStart(2, '0');
+  return {
+    dateStr: `${y}-${m}-${d}`,
+    totalMin: local.getUTCHours() * 60 + local.getUTCMinutes()
+  };
+}
 
 function corsHeaders(request) {
   const origin = request.headers.get('Origin') || '*';
@@ -233,9 +277,141 @@ export default {
         return jsonResp(request, { ok: true, sort, weekKey: wk, totalUsers: countRes?.total || users.length, users });
       }
 
+      // ==================== WEB PUSH ENDPOINTS (EXTERNAL OS NOTIFICATIONS) ====================
+      if (path === '/api/push/vapid' && request.method === 'GET') {
+        return jsonResp(request, { ok: true, publicKey: env.VAPID_PUBLIC_KEY || '' });
+      }
+
+      if (path === '/api/push/subscribe' && request.method === 'POST') {
+        const body = await request.json().catch(() => ({}));
+        const sub = body.subscription || body;
+        const endpoint = String(sub.endpoint || '').trim();
+        const p256dh = String(sub.keys?.p256dh || sub.p256dh || '').trim();
+        const auth = String(sub.keys?.auth || sub.auth || '').trim();
+        if (!endpoint || !p256dh || !auth) {
+          return jsonResp(request, { ok: false, error: 'Thiếu thông tin đăng ký Push.' }, 400);
+        }
+        const authed = await getAuthedUser(request, env);
+        const userId = authed ? String(authed.user.id) : '';
+        const displayName = String(body.displayName || authed?.user?.display_name || '').slice(0, 32);
+        const remindTime = /^\d{2}:\d{2}$/.test(String(body.remindTime || '')) ? String(body.remindTime) : '20:30';
+        const tzOffset = Number.isFinite(Number(body.tzOffset)) ? Number(body.tzOffset) : 420;
+        const lastStudied = String(body.lastStudiedDate || '').slice(0, 10);
+        const now = Date.now();
+
+        await env.DB.prepare(
+          `INSERT INTO push_subs (endpoint, p256dh, auth, user_id, display_name, remind_time, tz_offset, last_studied_date, enabled, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?)
+           ON CONFLICT(endpoint) DO UPDATE SET
+             p256dh = excluded.p256dh,
+             auth = excluded.auth,
+             user_id = CASE WHEN excluded.user_id != '' THEN excluded.user_id ELSE push_subs.user_id END,
+             display_name = CASE WHEN excluded.display_name != '' THEN excluded.display_name ELSE push_subs.display_name END,
+             remind_time = excluded.remind_time,
+             tz_offset = excluded.tz_offset,
+             last_studied_date = CASE WHEN excluded.last_studied_date > push_subs.last_studied_date THEN excluded.last_studied_date ELSE push_subs.last_studied_date END,
+             enabled = 1,
+             updated_at = excluded.updated_at`
+        ).bind(endpoint, p256dh, auth, userId, displayName, remindTime, tzOffset, lastStudied, now).run();
+
+        return jsonResp(request, { ok: true, remindTime });
+      }
+
+      if (path === '/api/push/unsubscribe' && request.method === 'POST') {
+        const body = await request.json().catch(() => ({}));
+        const endpoint = String(body.endpoint || '').trim();
+        if (endpoint) {
+          await env.DB.prepare('UPDATE push_subs SET enabled = 0, updated_at = ? WHERE endpoint = ?').bind(Date.now(), endpoint).run();
+        }
+        return jsonResp(request, { ok: true });
+      }
+
+      if (path === '/api/push/ping-studied' && request.method === 'POST') {
+        const body = await request.json().catch(() => ({}));
+        const endpoint = String(body.endpoint || '').trim();
+        const dateStr = String(body.date || localDateAndMin(420).dateStr).slice(0, 10);
+        if (endpoint) {
+          await env.DB.prepare('UPDATE push_subs SET last_studied_date = ?, updated_at = ? WHERE endpoint = ?').bind(dateStr, Date.now(), endpoint).run();
+        }
+        return jsonResp(request, { ok: true, date: dateStr });
+      }
+
+      if (path === '/api/push/test' && request.method === 'POST') {
+        const body = await request.json().catch(() => ({}));
+        const endpoint = String(body.endpoint || '').trim();
+        const row = endpoint
+          ? await env.DB.prepare('SELECT * FROM push_subs WHERE endpoint = ?').bind(endpoint).first()
+          : null;
+        if (!row) {
+          return jsonResp(request, { ok: false, error: 'Thiết bị chưa đăng ký Web Push. Hãy bật nhắc học trước!' }, 404);
+        }
+        const slot = PUSH_SLOTS.s22;
+        const payload = {
+          title: String(body.title || pickRand(slot.titles)),
+          body: String(body.body || pickRand(slot.bodies)),
+          tag: 'd4c-test-' + Date.now(),
+          url: './?streak_save=1'
+        };
+        const res = await sendWebPush(row, payload, env);
+        if (res.status === 404 || res.status === 410) {
+          await env.DB.prepare('DELETE FROM push_subs WHERE endpoint = ?').bind(endpoint).run();
+          return jsonResp(request, { ok: false, error: 'Đăng ký Push cũ đã hết hạn, vui lòng bật lại!' }, 410);
+        }
+        return jsonResp(request, { ok: res.ok, status: res.status, error: res.ok ? undefined : res.text });
+      }
+
       return jsonResp(request, { ok: false, error: 'Not Found' }, 404);
     } catch (err) {
       return jsonResp(request, { ok: false, error: 'Lỗi máy chủ: ' + (err?.message || String(err)) }, 500);
+    }
+  },
+
+  // ==================== CRON TRIGGER (EVERY 15 MIN): 3-STAGE UNHINGED REMINDERS ====================
+  async scheduled(event, env, ctx) {
+    const rowsRes = await env.DB.prepare('SELECT * FROM push_subs WHERE enabled = 1 LIMIT 500').all();
+    const subs = rowsRes.results || [];
+    for (const sub of subs) {
+      try {
+        const { dateStr, totalMin } = localDateAndMin(sub.tz_offset);
+        if (sub.last_studied_date === dateStr) continue; // Đã học hôm nay → tự động im lặng!
+
+        const [rh, rm] = String(sub.remind_time || '20:30').split(':').map(Number);
+        const s2Min = (Number.isFinite(rh) ? rh : 20) * 60 + (Number.isFinite(rm) ? rm : 30);
+
+        // Parse sent slots for today
+        let sentObj = { d: dateStr, slots: [] };
+        try {
+          const parsed = JSON.parse(sub.sent_slots || '{}');
+          if (parsed && parsed.d === dateStr && Array.isArray(parsed.slots)) sentObj = parsed;
+        } catch {}
+
+        // 3 escalating stages: 16:00 (s16) -> remind_time e.g. 20:30 (s20) -> 22:45 (s22)
+        let targetSlot = null;
+        if (totalMin >= 22 * 60 + 45 && !sentObj.slots.includes('s22')) {
+          targetSlot = 's22';
+        } else if (totalMin >= s2Min && totalMin < 22 * 60 + 45 && !sentObj.slots.includes('s20')) {
+          targetSlot = 's20';
+        } else if (totalMin >= 16 * 60 && totalMin < s2Min && !sentObj.slots.includes('s16')) {
+          targetSlot = 's16';
+        }
+        if (!targetSlot) continue;
+
+        const bank = PUSH_SLOTS[targetSlot];
+        const res = await sendWebPush(sub, {
+          title: pickRand(bank.titles),
+          body: pickRand(bank.bodies),
+          tag: `d4c-${dateStr}-${targetSlot}`,
+          url: './?streak_save=1'
+        }, env);
+
+        if (res.status === 404 || res.status === 410) {
+          await env.DB.prepare('DELETE FROM push_subs WHERE endpoint = ?').bind(sub.endpoint).run();
+        } else if (res.ok) {
+          sentObj.slots.push(targetSlot);
+          await env.DB.prepare('UPDATE push_subs SET sent_slots = ?, updated_at = ? WHERE endpoint = ?')
+            .bind(JSON.stringify(sentObj), Date.now(), sub.endpoint).run();
+        }
+      } catch {}
     }
   }
 };
