@@ -238,61 +238,103 @@ D4CGame.register('pc-tower', {
         return true;
       });
 
-      // Draw
-      g.fillStyle = '#0F172A';
+      // Draw lush dark tactical terrain
+      const bg = g.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, '#0B1D1A');
+      bg.addColorStop(1, '#0F172A');
+      g.fillStyle = bg;
       g.fillRect(0, 0, W, H);
 
-      // Path
-      g.strokeStyle = '#334155';
-      g.lineWidth = 30;
+      // Bordered Stone Road
       g.lineCap = 'round';
       g.lineJoin = 'round';
+      g.strokeStyle = '#1E293B';
+      g.lineWidth = 36;
       g.beginPath();
       PATH.forEach((p, i) => i === 0 ? g.moveTo(p.x, p.y) : g.lineTo(p.x, p.y));
       g.stroke();
+      g.strokeStyle = '#334155';
+      g.lineWidth = 28;
+      g.beginPath();
+      PATH.forEach((p, i) => i === 0 ? g.moveTo(p.x, p.y) : g.lineTo(p.x, p.y));
+      g.stroke();
+      // Dashed center lane
+      g.strokeStyle = 'rgba(255,255,255,0.16)';
+      g.lineWidth = 2;
+      g.setLineDash([8, 10]);
+      g.beginPath();
+      PATH.forEach((p, i) => i === 0 ? g.moveTo(p.x, p.y) : g.lineTo(p.x, p.y));
+      g.stroke();
+      g.setLineDash([]);
 
-      // Castle
-      g.fillStyle = '#58CC02';
-      g.fillRect(W - 34, 144, 30, 52);
-      g.font = '22px sans-serif';
+      // Castle with glowing gate
+      g.save();
+      g.shadowColor = '#22C55E';
+      g.shadowBlur = 16;
+      g.fillStyle = '#16A34A';
+      g.fillRect(W - 38, 140, 34, 60);
+      g.restore();
+      g.font = '24px sans-serif';
       g.textAlign = 'center';
-      g.fillText('🏰', W - 19, 178);
+      g.fillText('🏰', W - 21, 178);
 
-      // Pads & Towers
+      // Pads & Detailed Glowing Towers
       PADS.forEach((p, idx) => {
         const tw = towers.find(t => t.padIdx === idx);
         if (!tw) {
-          g.strokeStyle = 'rgba(255,200,0,0.6)';
+          g.strokeStyle = 'rgba(251,191,36,0.75)';
           g.lineWidth = 2;
           g.setLineDash([4, 4]);
-          g.beginPath(); g.arc(p.x, p.y, 18, 0, Math.PI * 2); g.stroke();
+          g.beginPath(); g.arc(p.x, p.y, 19, 0, Math.PI * 2); g.stroke();
           g.setLineDash([]);
-          g.fillStyle = 'rgba(255,200,0,0.5)';
-          g.font = 'bold 16px sans-serif';
-          g.fillText('+', p.x, p.y + 5);
+          g.fillStyle = 'rgba(251,191,36,0.14)';
+          g.beginPath(); g.arc(p.x, p.y, 18, 0, Math.PI * 2); g.fill();
+          g.fillStyle = '#FCD34D';
+          g.font = '900 17px sans-serif';
+          g.fillText('+', p.x, p.y + 6);
         } else {
+          g.save();
+          g.shadowColor = tw.color;
+          g.shadowBlur = 14;
           g.fillStyle = tw.color;
-          g.beginPath(); g.arc(tw.x, tw.y, 18, 0, Math.PI * 2); g.fill();
+          g.beginPath(); g.arc(tw.x, tw.y, 19, 0, Math.PI * 2); g.fill();
+          g.restore();
+          g.strokeStyle = '#FFFFFF';
+          g.lineWidth = 2;
+          g.beginPath(); g.arc(tw.x, tw.y, 19, 0, Math.PI * 2); g.stroke();
           g.fillStyle = '#FFFFFF';
-          g.font = 'bold 12px Nunito, sans-serif';
+          g.font = '900 12px Nunito, sans-serif';
           g.fillText(`Lv${tw.lv}`, tw.x, tw.y + 4);
         }
       });
 
-      // Enemies
+      // Enemies with glow & crisp HP bar
       for (const en of enemies) {
+        g.save();
+        g.shadowColor = '#EF4444';
+        g.shadowBlur = 10;
         g.fillStyle = '#EF4444';
-        g.beginPath(); g.arc(en.x, en.y, 12, 0, Math.PI * 2); g.fill();
-        g.fillStyle = '#1E293B';
-        g.fillRect(en.x - 14, en.y - 20, 28, 4);
+        g.beginPath(); g.arc(en.x, en.y, 12.5, 0, Math.PI * 2); g.fill();
+        g.restore();
+        g.fillStyle = '#FEF08A';
+        g.beginPath(); g.arc(en.x - 4, en.y - 3, 2.3, 0, Math.PI * 2); g.arc(en.x + 4, en.y - 3, 2.3, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#0F172A';
+        g.fillRect(en.x - 15, en.y - 22, 30, 5);
         g.fillStyle = '#22C55E';
-        g.fillRect(en.x - 14, en.y - 20, 28 * Math.max(0, en.hp / en.maxHp), 4);
+        g.fillRect(en.x - 15, en.y - 22, 30 * Math.max(0, en.hp / en.maxHp), 5);
       }
 
-      // Bullets
+      // Glowing Bullets
       for (const b of bullets) {
-        g.fillStyle = b.color;
-        g.beginPath(); g.arc(b.x, b.y, 4.5, 0, Math.PI * 2); g.fill();
+        g.save();
+        g.shadowColor = b.color;
+        g.shadowBlur = 10;
+        g.fillStyle = '#FFFFFF';
+        g.beginPath(); g.arc(b.x, b.y, 5, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = b.color;
+        g.lineWidth = 2.5;
+        g.stroke();
+        g.restore();
       }
 
       rafId = requestAnimationFrame(step);

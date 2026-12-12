@@ -212,69 +212,105 @@ D4CGame.register('pc-meteor', {
       g.save();
       if (shake > 0) g.translate((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10);
 
-      // Night sky gradient
+      // Night sky gradient + nebula glow
       const bg = g.createLinearGradient(0, 0, 0, H);
-      bg.addColorStop(0, '#090D1F');
+      bg.addColorStop(0, '#050816');
+      bg.addColorStop(0.6, '#13163B');
       bg.addColorStop(1, '#1E1B4B');
       g.fillStyle = bg;
       g.fillRect(0, 0, W, H);
 
-      // Stars
+      const neb = g.createRadialGradient(W * 0.25, H * 0.3, 10, W * 0.25, H * 0.3, 180);
+      neb.addColorStop(0, 'rgba(139,92,246,0.22)');
+      neb.addColorStop(1, 'rgba(139,92,246,0)');
+      g.fillStyle = neb;
+      g.fillRect(0, 0, W, H);
+
+      // Twinkling stars
       for (const s of stars) {
-        g.fillStyle = `rgba(255,255,255,${s.a})`;
+        const tw = 0.5 + 0.5 * Math.sin(ts / 350 + s.x);
+        g.fillStyle = `rgba(255,255,255,${s.a * tw})`;
         g.beginPath(); g.arc(s.x, s.y, s.r, 0, Math.PI * 2); g.fill();
       }
 
-      // City skyline & defense turret
-      g.fillStyle = '#1E293B';
+      // Neon City Skyline with illuminated windows
       for (let i = 0; i < 16; i++) {
-        const bh = 18 + ((i * 37) % 28);
-        g.fillRect(i * 50 + 4, H - bh, 40, bh);
+        const bx = i * 50 + 4;
+        const bh = 22 + ((i * 37) % 30);
+        g.fillStyle = '#0F172A';
+        g.fillRect(bx, H - bh, 42, bh);
+        g.strokeStyle = '#334155';
+        g.lineWidth = 1;
+        g.strokeRect(bx, H - bh, 42, bh);
+        g.fillStyle = i % 3 === 0 ? '#FCD34D' : '#38BDF8';
+        for (let wy = H - bh + 5; wy < H - 5; wy += 8) {
+          for (let wx = bx + 6; wx < bx + 36; wx += 10) {
+            if ((wx + wy + i) % 3 !== 0) g.fillRect(wx, wy, 4, 4);
+          }
+        }
       }
-      // Shield dome
+      // Glowing Shield Energy Dome
       if (shields > 0) {
-        g.strokeStyle = shields === 1 ? 'rgba(255,75,75,0.55)' : 'rgba(28,176,246,0.45)';
+        g.save();
+        g.shadowColor = shields === 1 ? '#FF4B4B' : '#38BDF8';
+        g.shadowBlur = 12;
+        g.strokeStyle = shields === 1 ? 'rgba(255,75,75,0.85)' : 'rgba(56,189,248,0.75)';
         g.lineWidth = 3;
-        g.beginPath(); g.moveTo(0, H - 36); g.lineTo(W, H - 36); g.stroke();
+        g.beginPath(); g.moveTo(0, H - 38); g.lineTo(W, H - 38); g.stroke();
+        g.restore();
       }
-      // Laser turret center
-      g.fillStyle = '#58CC02';
-      g.beginPath(); g.arc(W / 2, H - 22, 16, Math.PI, 0); g.fill();
+      // Plasma Laser Turret Center
+      g.save();
+      g.shadowColor = '#58CC02';
+      g.shadowBlur = 14;
+      g.fillStyle = '#22C55E';
+      g.beginPath(); g.arc(W / 2, H - 20, 18, Math.PI, 0); g.fill();
       g.fillStyle = '#89E219';
-      g.fillRect(W / 2 - 4, H - 40, 8, 18);
+      g.fillRect(W / 2 - 5, H - 42, 10, 22);
+      g.restore();
 
-      // Meteor
+      // Glowing Fiery Meteor
       if (meteor.y > -100) {
-        // Flame tail
-        const tail = g.createLinearGradient(meteor.x, meteor.y - 54, meteor.x, meteor.y);
+        const tail = g.createLinearGradient(meteor.x, meteor.y - 68, meteor.x, meteor.y);
         tail.addColorStop(0, 'rgba(255,150,0,0)');
-        tail.addColorStop(1, 'rgba(255,75,75,0.85)');
+        tail.addColorStop(0.6, 'rgba(249,115,22,0.55)');
+        tail.addColorStop(1, 'rgba(255,75,75,0.95)');
         g.fillStyle = tail;
         g.beginPath();
-        g.moveTo(meteor.x - 16, meteor.y);
-        g.lineTo(meteor.x, meteor.y - 56);
-        g.lineTo(meteor.x + 16, meteor.y);
+        g.moveTo(meteor.x - 19, meteor.y);
+        g.lineTo(meteor.x, meteor.y - 70);
+        g.lineTo(meteor.x + 19, meteor.y);
         g.fill();
 
-        // Core rock
-        g.fillStyle = '#F97316';
+        g.save();
+        g.shadowColor = '#F97316';
+        g.shadowBlur = 20;
+        const mGrad = g.createRadialGradient(meteor.x - 6, meteor.y - 6, 3, meteor.x, meteor.y, meteor.r);
+        mGrad.addColorStop(0, '#FEF08A');
+        mGrad.addColorStop(0.55, '#F97316');
+        mGrad.addColorStop(1, '#B91C1C');
+        g.fillStyle = mGrad;
         g.beginPath(); g.arc(meteor.x, meteor.y, meteor.r, 0, Math.PI * 2); g.fill();
-        g.fillStyle = '#FEF08A';
-        g.beginPath(); g.arc(meteor.x - 5, meteor.y - 5, meteor.r * 0.48, 0, Math.PI * 2); g.fill();
+        g.restore();
+
         g.fillStyle = '#FFFFFF';
-        g.font = 'bold 12px Nunito, sans-serif';
+        g.font = '900 12px Nunito, sans-serif';
         g.textAlign = 'center';
-        g.fillText(meteor.sub || '☄️', meteor.x, meteor.y + 38);
+        g.fillText(meteor.sub || '☄️', meteor.x, meteor.y + 39);
       }
 
-      // Laser beam
+      // Twin Plasma Laser Beam
       if (laser) {
-        g.strokeStyle = '#89E219';
-        g.lineWidth = 6;
+        g.save();
+        g.shadowColor = '#89E219';
+        g.shadowBlur = 18;
+        g.strokeStyle = '#58CC02';
+        g.lineWidth = 8;
         g.beginPath(); g.moveTo(laser.x1, laser.y1); g.lineTo(laser.x2, laser.y2); g.stroke();
         g.strokeStyle = '#FFFFFF';
-        g.lineWidth = 2;
+        g.lineWidth = 3;
         g.beginPath(); g.moveTo(laser.x1, laser.y1); g.lineTo(laser.x2, laser.y2); g.stroke();
+        g.restore();
       }
 
       // Particles

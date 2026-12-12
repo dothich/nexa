@@ -238,7 +238,7 @@ window.D4CGame = (function () {
     if (LOADED_SCRIPTS[file]) return Promise.resolve();
     return new Promise((resolve, reject) => {
       const s = document.createElement('script');
-      s.src = `js/games/${file}?v=23`;
+      s.src = `js/games/${file}?v=24`;
       s.onload = () => { LOADED_SCRIPTS[file] = true; resolve(); };
       s.onerror = () => reject(new Error('Không tải được file game ' + file));
       document.head.appendChild(s);
