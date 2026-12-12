@@ -354,6 +354,7 @@ function setScreen(scr) {
   document.getElementById('quizView').classList.toggle('hidden', scr !== 'quiz');
   document.getElementById('coursePopover').classList.add('hidden');
   document.getElementById('nodePopover')?.classList.add('hidden');
+  if (scr === 'shell' && window.DuoCoach) DuoCoach.toggleScratchpad(false);
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
@@ -660,6 +661,7 @@ function renderLearnPath() {
         return `<button class="learn-course-chip ${k === activeCourse ? 'active' : ''}" onclick="selectCourse('${k}')">${m.icon} ${m.short}</button>`;
       }).join('')}
     </div>
+    ${window.DuoCoach ? DuoCoach.renderSmartCoachHtml() : ''}
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px;flex-wrap:wrap;">
       <div>
         <div style="font-size:11.5px;font-weight:900;text-transform:uppercase;color:var(--duo-green-dark);letter-spacing:.06em;">100% Lý thuyết &amp; Hỏi Công thức • ${DuoPaths.getTheoryCount ? DuoPaths.getTheoryCount(activeCourse) : ''} câu (TN + Đúng/Sai)</div>
@@ -2146,6 +2148,11 @@ function renderProfileView() {
       <div class="p-stat-box"><b>⚡ ${s.xp}</b><span>Tổng XP</span></div>
       <div class="p-stat-box"><b>🎯 ${nodesDone}</b><span>Bài lộ trình</span></div>
       <div class="p-stat-box"><b>📝 ${doneCount}</b><span>Đề đã làm (TB ${avg})</span></div>
+    </div>
+
+    <div class="duo-card">
+      <h3 style="font-size:18px;font-weight:900;margin-bottom:6px;">🕸️ Biểu Đồ Năng Lực 5 Môn</h3>
+      ${window.DuoCoach ? DuoCoach.renderRadarChartHtml() : ''}
     </div>
 
     <div class="duo-card">

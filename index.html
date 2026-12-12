@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <link rel="stylesheet" href="styles.css?v=11">
+  <link rel="stylesheet" href="styles.css?v=12">
 </head>
 <body>
   <canvas id="confettiCanvas"></canvas>
@@ -232,6 +232,7 @@
       </div>
       <span class="lesson-combo hidden" id="lessonCombo">🔥 3x</span>
       <div class="lesson-hearts" id="lessonHearts">❤️ 5</div>
+      <button class="lesson-mute" onclick="DuoCoach.toggleScratchpad()" title="Mở Bảng Nháp vẽ tay">✏️</button>
       <button class="lesson-mute" id="btnLessonMute" onclick="toggleSoundUI()" title="Bật/tắt âm thanh">🔊</button>
     </header>
 
@@ -312,6 +313,7 @@
             <button data-mode="exam">Phòng thi</button>
           </div>
           <div class="timer-chip" id="timerBadge">⏱ <span id="timerText">00:00</span></div>
+          <button class="duo-btn duo-btn-sm duo-btn-ghost" onclick="DuoCoach.toggleScratchpad()" title="Mở Bảng Nháp vẽ tay">✏️ Nháp</button>
           <button class="duo-btn duo-btn-sm duo-btn-green" id="btnNavSubmit">Nộp bài</button>
         </div>
       </div>
@@ -473,6 +475,7 @@
   <script src="js/duo-cloud.js?v=7"></script>
   <script src="js/duo-challenge.js?v=11"></script>
   <script src="js/duo-paths.js?v=10"></script>
-  <script src="app.js?v=11"></script>
+  <script src="js/duo-coach.js?v=12"></script>
+  <script src="app.js?v=12"></script>
 </body>
 </html>
