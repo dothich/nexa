@@ -2642,14 +2642,14 @@ function openInstallModal() {
   body.innerHTML = isStandalone ? `
     <div style="text-align:center;padding:12px 0;">
       <div style="font-size:44px;">✅</div>
-      <h3 style="font-size:19px;font-weight:900;margin:8px 0;">Bạn đang dùng phiên bản App ÔnThi12!</h3>
+      <h3 style="font-size:19px;font-weight:900;margin:8px 0;">Bạn đang dùng phiên bản App D4C!</h3>
       <p style="font-size:13.5px;color:var(--text-muted);font-weight:700;">Trọn bộ 1.734 câu Lý thuyết và 2.585 câu ĐGNL đã được lưu sẵn để ôn Offline mọi lúc.</p>
     </div>` : `
     <div style="display:grid;gap:12px;">
       <div style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:var(--duo-green-soft);border:2px solid var(--duo-green);">
-        <img src="assets/icon-192.png" alt="ÔnThi12" width="52" height="52" style="border-radius:12px;flex-shrink:0;" />
+        <img src="assets/icon-192.png" alt="D4C" width="52" height="52" style="border-radius:12px;flex-shrink:0;" />
         <div>
-          <div style="font-weight:900;font-size:15px;color:var(--duo-green-dark);">ÔnThi12 — App Chuẩn Duolingo</div>
+          <div style="font-weight:900;font-size:15px;color:var(--duo-green-dark);">D4C — App Chuẩn Duolingo</div>
           <div style="font-size:12.5px;font-weight:700;color:var(--text-strong);">Mở toàn màn hình không thanh địa chỉ • Học Offline ~2 MB!</div>
         </div>
       </div>
@@ -2675,7 +2675,7 @@ async function triggerNativePwaInstall() {
   const res = await deferredInstallPrompt.userChoice;
   deferredInstallPrompt = null;
   if (res && res.outcome === 'accepted') {
-    showToast('🎉 Đang cài App ÔnThi12 lên màn hình chính!');
+    showToast('🎉 Đang cài App D4C lên màn hình chính!');
     closeModal('installModal');
   }
 }

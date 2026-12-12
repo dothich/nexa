@@ -29,7 +29,7 @@ window.DuoChallenge = (function () {
   function copyChallengeLink(payload) {
     const url = buildUrl(payload);
     const metric = payload.metric === 'acc' ? `${payload.val}% chính xác` : `${payload.val}/10 điểm`;
-    const shareMsg = `⚔️ ${payload.from} thách bạn vượt qua ${metric} (${fmtSec(payload.sec)}) ở bài "${payload.t}" trên ÔnThiLớp12!\n👉 Nhận kèo ngay: ${url}`;
+    const shareMsg = `⚔️ ${payload.from} thách bạn vượt qua ${metric} (${fmtSec(payload.sec)}) ở bài "${payload.t}" trên D4C!\n👉 Nhận kèo ngay: ${url}`;
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(shareMsg).then(() => {
         if (window.showToast) window.showToast('⚔️ Đã sao chép Link Thách đấu! Dán ngay vào Zalo / Messenger nhé!');

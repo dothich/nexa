@@ -1,5 +1,5 @@
 // ==================== ÔNTHILỚP12 SERVICE WORKER (PWA OFFLINE ~2MB) ====================
-const CACHE_NAME = 'onthi12-shell-v13';
+const CACHE_NAME = 'onthi12-shell-v14';
 const EXAM_CACHE_NAME = 'onthi12-exams-v1';
 
 // Core App Shell + Full 1,734 Theory Questions + Full 2,585 ĐGNL Questions (~2 MB total)
