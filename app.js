@@ -122,7 +122,20 @@ const Store = {
     const data = JSON.parse(localStorage.getItem('ont12_streak') || '{"days":0,"last":""}');
     if (data.last === today) return data.days;
     const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
-    data.days = data.last === yesterday ? data.days + 1 : 1;
+    const twoDaysAgo = new Date(Date.now() - 2 * 86400000).toISOString().slice(0, 10);
+    if (data.last === yesterday) {
+      data.days = data.days + 1;
+    } else if (data.last === twoDaysAgo && window.DuoState && DuoState.get().freezes > 0) {
+      // Auto-consume 1 Streak Freeze to protect streak for missed yesterday!
+      const ds = DuoState.get();
+      ds.freezes = Math.max(0, (ds.freezes || 0) - 1);
+      ds.frozenDays = ds.frozenDays || {};
+      ds.frozenDays[yesterday] = true;
+      DuoState.save(ds);
+      data.days = Math.max(1, data.days) + 1;
+    } else {
+      data.days = 1;
+    }
     data.last = today;
     localStorage.setItem('ont12_streak', JSON.stringify(data));
     return data.days;
@@ -461,6 +474,7 @@ function updateAllHUD() {
   document.querySelectorAll('.js-streak').forEach(el => el.textContent = streak);
   document.querySelectorAll('.js-gems').forEach(el => el.textContent = s.gems);
   document.querySelectorAll('.js-hearts').forEach(el => el.textContent = s.hearts);
+  if (window.DuoStreak) DuoStreak.applyHudVipStyle();
 
   // Boost banner
   const boostEl = document.getElementById('boostBanner');
@@ -2174,6 +2188,8 @@ function renderProfileView() {
         ${window.DuoWidget ? DuoWidget.renderNotifSettingsHtml() : ''}
       </div>
     </div>
+
+    ${window.DuoStreak ? DuoStreak.renderCalendarCardHtml('d4cStreakCard') : ''}
 
     <div class="duo-card">
       <h3 style="font-size:18px;font-weight:900;margin-bottom:6px;">🕸️ Biểu Đồ Năng Lực 5 Môn</h3>
