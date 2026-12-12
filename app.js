@@ -661,6 +661,7 @@ function renderLearnPath() {
         return `<button class="learn-course-chip ${k === activeCourse ? 'active' : ''}" onclick="selectCourse('${k}')">${m.icon} ${m.short}</button>`;
       }).join('')}
     </div>
+    ${window.DuoWidget ? DuoWidget.renderWidgetHtml() : ''}
     ${window.DuoCoach ? DuoCoach.renderSmartCoachHtml() : ''}
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px;flex-wrap:wrap;">
       <div>
