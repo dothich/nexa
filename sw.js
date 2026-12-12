@@ -1,5 +1,5 @@
 // ==================== ÔNTHILỚP12 SERVICE WORKER (PWA OFFLINE ~2MB) ====================
-const CACHE_NAME = 'onthi12-shell-v20';
+const CACHE_NAME = 'onthi12-shell-v21';
 const EXAM_CACHE_NAME = 'onthi12-exams-v1';
 
 // Core App Shell + Full 1,734 Theory Questions + Full 2,585 ĐGNL Questions (~2 MB total)
@@ -18,6 +18,7 @@ const CORE_ASSETS = [
   './js/duo-challenge.js',
   './js/duo-coach.js',
   './js/duo-widget.js',
+  './js/duo-blitz.js',
   './js/duo-paths.js',
   './data.js',
   './data-tf.js',

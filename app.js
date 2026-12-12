@@ -577,6 +577,7 @@ function updateAllHUD() {
         <h3>Công cụ ôn nhanh</h3>
       </div>
       <div style="display:grid;gap:8px;">
+        <button class="duo-btn duo-btn-gold duo-btn-sm" style="width:100%;" onclick="DuoBlitz.openLauncher()">⚡ Đấu Trường 60 Giây</button>
         <button class="duo-btn duo-btn-ghost duo-btn-sm" style="width:100%;" onclick="openFormulasModal('${activeCourse}')">📖 Sổ tay ${cm.short}</button>
         <button class="duo-btn duo-btn-ghost duo-btn-sm" style="width:100%;color:var(--duo-red);" onclick="startHeartPractice()">❤️ Luyện hồi tim (+1 ♥)</button>
         <button class="duo-btn duo-btn-blue duo-btn-sm" style="width:100%;" onclick="switchTab('bank')">📚 Kho 688 Đề Bộ GD</button>
@@ -665,6 +666,7 @@ function renderLearnPath() {
     </div>
     ${window.DuoWidget ? DuoWidget.renderWidgetHtml() : ''}
     ${window.DuoCoach ? DuoCoach.renderSmartCoachHtml() : ''}
+    ${window.DuoBlitz ? DuoBlitz.renderLauncherCardHtml() : ''}
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px;flex-wrap:wrap;">
       <div>
         <div style="font-size:11.5px;font-weight:900;text-transform:uppercase;color:var(--duo-green-dark);letter-spacing:.06em;">100% Lý thuyết &amp; Hỏi Công thức • ${DuoPaths.getTheoryCount ? DuoPaths.getTheoryCount(activeCourse) : ''} câu (TN + Đúng/Sai)</div>
