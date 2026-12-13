@@ -2264,6 +2264,164 @@ html, body { overflow-x: clip; }
   box-shadow: 0 8px 0 rgba(15, 23, 42, 0.14), 0 14px 32px rgba(28, 176, 246, 0.16);
 }
 
+/* ==================== PRE-GAME MULTI-SUBJECT PICKER ==================== */
+.arcade-sub-picker {
+  max-width: 780px;
+  width: 100%;
+  margin: auto;
+  display: grid;
+  gap: 16px;
+}
+.asp-hero {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 20px;
+  border-radius: 20px;
+  background: var(--surface-soft);
+  border: 2px solid var(--border);
+}
+.asp-mascot { flex-shrink: 0; }
+.asp-hero-txt { min-width: 0; }
+.asp-kicker {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 900;
+  color: var(--duo-green-dark);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 4px;
+}
+.asp-hero-txt h2 {
+  font-family: var(--font-head);
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--text-strong);
+  margin: 0 0 4px;
+  line-height: 1.28;
+}
+.asp-hero-txt p {
+  font-size: 13.5px;
+  color: var(--text-muted);
+  font-weight: 600;
+  margin: 0;
+  line-height: 1.45;
+}
+.asp-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.asp-quick-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.asp-summary-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--duo-green-soft);
+  color: var(--duo-green-dark);
+  font-size: 13px;
+  font-weight: 800;
+}
+.asp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: 12px;
+}
+.asp-card {
+  position: relative;
+  padding: 14px 16px;
+  border-radius: 18px;
+  border: 2.5px solid var(--border);
+  background: var(--bg);
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+  box-shadow: 0 4px 0 var(--border);
+  user-select: none;
+}
+.asp-card:hover { transform: translateY(-2px); border-color: var(--asp-col, var(--duo-green)); }
+.asp-card.selected {
+  border-color: var(--asp-col, var(--duo-green));
+  box-shadow: 0 4px 0 var(--asp-col, var(--duo-green));
+  background: color-mix(in srgb, var(--asp-col, #58CC02) 10%, var(--bg));
+}
+.asp-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.asp-ico { font-size: 28px; line-height: 1; }
+.asp-top-right { display: flex; align-items: center; gap: 6px; }
+.asp-only-btn {
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
+}
+.asp-only-btn:hover {
+  border-color: var(--asp-col, var(--duo-green));
+  color: var(--asp-col, var(--duo-green));
+}
+.asp-check {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  border: 2px solid var(--border-strong);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 900;
+  color: #fff;
+  background: transparent;
+}
+.asp-card.selected .asp-check {
+  background: var(--asp-col, var(--duo-green));
+  border-color: var(--asp-col, var(--duo-green));
+}
+.asp-name {
+  font-family: var(--font-head);
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--text-strong);
+  margin-bottom: 2px;
+}
+.asp-subdesc {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.asp-count {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--text-muted);
+}
+.asp-card.selected .asp-count { color: var(--asp-col, var(--duo-green-dark)); }
+.asp-foot {
+  display: flex;
+  justify-content: center;
+  padding-top: 4px;
+}
+.asp-start-btn {
+  width: 100%;
+  max-width: 440px;
+  font-size: 16px !important;
+}
+@media (max-width: 560px) {
+  .asp-hero { flex-direction: column; text-align: center; padding: 14px; }
+  .asp-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .asp-card { padding: 12px; }
+  .asp-name { font-size: 14.5px; }
+}
+
 /* ==================== CLASSIC 6×6 MONOPOLY PERIMETER BOARD ==================== */
 .mp-wrap {
   max-width: 920px;

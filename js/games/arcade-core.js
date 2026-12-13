@@ -1,30 +1,48 @@
 // ==================== D4C GAME ARCADE CORE (8 PC GAMES + 8 MOBILE GAMES) ====================
 window.D4CGame = (function () {
   const BEST_KEY = 'd4c_arcade_best_v1';
+  const SUBS_KEY = 'd4c_arcade_subs_v1';
+  const UNITS_KEY = 'd4c_arcade_units_v1';
   const REGISTRY = {};
   const LOADED_SCRIPTS = {};
   let activePlatform = (typeof window !== 'undefined' && window.innerWidth <= 820) ? 'mobile' : 'pc';
   let activeGameId = null;
   let activeCleanup = null;
+  let activeSubjects = null; // null = all available; array = active selected subject IDs for running game
+  let activeUnitGroups = null;
+
+  const SUBJECT_DEFS = [
+    { id: 'toan',   icon: '📐', name: 'Toán 12',           short: 'Toán', color: '#1CB0F6' },
+    { id: 'vat-li', icon: '⚡', name: 'Vật lí 12',         short: 'Lý',   color: '#FF9600' },
+    { id: 'hoa',    icon: '🧪', name: 'Hóa học 12',        short: 'Hóa',  color: '#58CC02' },
+    { id: 'anh',    icon: '🇬🇧', name: 'Tiếng Anh 12',      short: 'Anh',  color: '#CE82FF' },
+    { id: 'dgnl',   icon: '🧠', name: 'Đánh giá năng lực', short: 'ĐGNL', color: '#6366F1' }
+  ];
+
+  const TYPING_GROUPS = [
+    { id: 'u13',  icon: '🌱', name: 'Unit 1 – 3',  short: 'U1–3',  desc: 'Life Stories • Culture • Green Living', units: ['Unit 1', 'Unit 2', 'Unit 3'], color: '#58CC02' },
+    { id: 'u46',  icon: '🏙️', name: 'Unit 4 – 6',  short: 'U4–6',  desc: 'Urbanisation • Work • AI',              units: ['Unit 4', 'Unit 5', 'Unit 6'], color: '#1CB0F6' },
+    { id: 'u710', icon: '🌍', name: 'Unit 7 – 10', short: 'U7–10', desc: 'Media • Wildlife • Lifelong Learning',  units: ['Unit 7', 'Unit 8', 'Unit 9', 'Unit 10'], color: '#CE82FF' }
+  ];
 
   const CATALOG = [
     // ---------- 8 PC GAMES ----------
-    { id: 'pc-meteor',      platform: 'pc', num: 1,  file: 'pc-meteor.js',      icon: '☄️', name: 'Mưa Thiên Thạch Công Thức',  desc: 'Bắn laser phá thiên thạch mang câu hỏi/công thức trước khi rơi xuống thành phố! (Phím 1–4)', tags: ['Canvas 60fps', 'Phím 1–4', '4 môn'], color: '#1CB0F6' },
-    { id: 'pc-typeracer',   platform: 'pc', num: 2,  file: 'pc-typeracer.js',   icon: '⌨️', name: 'Đua Gõ Siêu Tốc',           desc: 'Gõ chuẩn từ vựng Tiếng Anh 12 theo nghĩa Việt để tăng tốc vượt xe Trâu Xanh Bot! (Đo WPM)', tags: ['Bàn phím', 'Tiếng Anh 12', 'WPM'], color: '#58CC02' },
-    { id: 'pc-tower',       platform: 'pc', num: 4,  file: 'pc-tower.js',       icon: '🏰', name: 'Thủ Thành Tri Thức',        desc: 'Trả lời đúng kiếm Vàng xây & nâng cấp 3 loại Tháp Toán/Lý/Hóa chặn 5 sóng quái vật!', tags: ['Tower Defense', 'Canvas', '4 môn'], color: '#FF9600' },
-    { id: 'pc-millionaire', platform: 'pc', num: 5,  file: 'pc-millionaire.js', icon: '💰', name: 'Ai Là Triệu Phú THPT',      desc: '15 câu thang tiền thưởng, 3 mốc an toàn & đủ 4 quyền trợ giúp: 50:50, Hỏi Trâu Xanh, Đổi câu, Khán giả!', tags: ['15 câu', '4 trợ giúp', 'Tổng hợp'], color: '#FFC800' },
-    { id: 'pc-boss',        platform: 'pc', num: 6,  file: 'pc-boss.js',        icon: '⚔️', name: 'Đấu Boss Chương (RPG)',     desc: 'Hạ gục 4 Trùm cuối: Tích Phân, Hạt Nhân, Polymer, Ngữ Pháp bằng combo chí mạng & kỹ năng!', tags: ['RPG', 'Kỹ năng', '4 Boss'], color: '#CE82FF' },
-    { id: 'pc-minesweeper', platform: 'pc', num: 8,  file: 'pc-minesweeper.js', icon: '💣', name: 'Dò Mìn Lý Thuyết',          desc: 'Bàn cờ Dò Mìn 9×9 chuẩn flood-fill; bấm trúng bom được 1 cơ hội gỡ bom bằng câu Đúng/Sai 10s!', tags: ['Dò mìn 9×9', 'Đúng/Sai', 'Chiến thuật'], color: '#FF4B4B' },
-    { id: 'pc-snake',       platform: 'pc', num: 9,  file: 'pc-snake.js',       icon: '🐍', name: 'Rắn Săn Đáp Án',            desc: 'Lái rắn bằng WASD / Mũi tên ăn đúng quả táo A/B/C/D tương ứng câu hỏi trên bảng!', tags: ['WASD / Mũi tên', 'Canvas', '4 môn'], color: '#10B981' },
-    { id: 'pc-monopoly',    platform: 'pc', num: 10, file: 'pc-monopoly.js',    icon: '🗺️', name: 'Cờ Tỉ Phú Ôn Thi',          desc: 'Đổ xúc xắc quanh bàn cờ 20 ô trường/Sở GD, giải câu hỏi để mua đất & đấu 1v1 với Trâu Xanh Bot!', tags: ['Bàn cờ 6×6', 'Xúc xắc 3D', '5 môn'], color: '#6366F1' },
+    { id: 'pc-meteor',      platform: 'pc', num: 1,  poolType: 'mcq',    file: 'pc-meteor.js',      icon: '☄️', name: 'Mưa Thiên Thạch Công Thức',  desc: 'Bắn laser phá thiên thạch mang câu hỏi/công thức trước khi rơi xuống thành phố! (Phím 1–4)', tags: ['Canvas 60fps', 'Phím 1–4', 'Chọn môn'], color: '#1CB0F6' },
+    { id: 'pc-typeracer',   platform: 'pc', num: 2,  poolType: 'typing', file: 'pc-typeracer.js',   icon: '⌨️', name: 'Đua Gõ Siêu Tốc',           desc: 'Gõ chuẩn từ vựng Tiếng Anh 12 theo nghĩa Việt để tăng tốc vượt xe Trâu Xanh Bot! (Đo WPM)', tags: ['Bàn phím', 'Tiếng Anh 12', 'Chọn Unit'], color: '#58CC02' },
+    { id: 'pc-tower',       platform: 'pc', num: 4,  poolType: 'mcq',    file: 'pc-tower.js',       icon: '🏰', name: 'Thủ Thành Tri Thức',        desc: 'Trả lời đúng kiếm Vàng xây & nâng cấp 3 loại Tháp chặn 5 sóng quái vật!', tags: ['Tower Defense', 'Canvas', 'Chọn môn'], color: '#FF9600' },
+    { id: 'pc-millionaire', platform: 'pc', num: 5,  poolType: 'mcq',    file: 'pc-millionaire.js', icon: '💰', name: 'Ai Là Triệu Phú THPT',      desc: '15 câu thang tiền thưởng, 3 mốc an toàn & đủ 4 quyền trợ giúp: 50:50, Hỏi Trâu Xanh, Đổi câu, Khán giả!', tags: ['15 câu', '4 trợ giúp', 'Chọn môn'], color: '#FFC800' },
+    { id: 'pc-boss',        platform: 'pc', num: 6,  poolType: 'mcq',    file: 'pc-boss.js',        icon: '⚔️', name: 'Đấu Boss Chương (RPG)',     desc: 'Hạ gục Trùm cuối các môn bằng combo chí mạng & thanh Nộ đặc biệt!', tags: ['RPG', 'Kỹ năng', '5 Boss'], color: '#CE82FF' },
+    { id: 'pc-minesweeper', platform: 'pc', num: 8,  poolType: 'tf',     file: 'pc-minesweeper.js', icon: '💣', name: 'Dò Mìn Lý Thuyết',          desc: 'Bàn cờ Dò Mìn 9×9 chuẩn flood-fill; bấm trúng bom được 1 cơ hội gỡ bom bằng câu Đúng/Sai 10s!', tags: ['Dò mìn 9×9', 'Đúng/Sai', 'Chọn môn'], color: '#FF4B4B' },
+    { id: 'pc-snake',       platform: 'pc', num: 9,  poolType: 'mcq',    file: 'pc-snake.js',       icon: '🐍', name: 'Rắn Săn Đáp Án',            desc: 'Lái rắn bằng WASD / Mũi tên ăn đúng quả táo A/B/C/D tương ứng câu hỏi trên bảng!', tags: ['WASD / Mũi tên', 'Canvas', 'Chọn môn'], color: '#10B981' },
+    { id: 'pc-monopoly',    platform: 'pc', num: 10, poolType: 'mcq',    file: 'pc-monopoly.js',    icon: '🗺️', name: 'Cờ Tỉ Phú Ôn Thi',          desc: 'Đổ xúc xắc quanh bàn cờ 20 ô trường/Sở GD, giải câu hỏi để mua đất & đấu 1v1 với Trâu Xanh Bot!', tags: ['Bàn cờ 6×6', 'Xúc xắc 3D', 'Chọn môn'], color: '#6366F1' },
 
     // ---------- 6 MOBILE GAMES (#1, #2, #5, #6, #7, #8) ----------
-    { id: 'mob-tinder',     platform: 'mobile', num: 1, file: 'mob-tinder.js',  icon: '👆', name: 'Quẹt Đúng / Sai Siêu Tốc', desc: 'Vuốt PHẢI = Đúng, vuốt TRÁI = Sai với hàng trăm nhận định lý thuyết & bẫy công thức!', tags: ['Vuốt 1 ngón', 'Đúng/Sai', 'Combo'], color: '#FF4B4B' },
-    { id: 'mob-balloon',    platform: 'mobile', num: 2, file: 'mob-balloon.js', icon: '🎈', name: 'Bắn Bóng Đáp Án',          desc: '4 quả bóng bay mang 4 đáp án bay lên liên tục; chạm vỡ đúng bóng trước khi bay mất!', tags: ['Chạm nhanh', 'Canvas dọc', '4 môn'], color: '#1CB0F6' },
-    { id: 'mob-runner',     platform: 'mobile', num: 5, file: 'mob-runner.js',  icon: '🏃', name: 'Chạy Đua Vượt Cổng',       desc: 'Vuốt trái/phải chuyển 3 làn đường đưa Trâu Xanh chui đúng cổng đáp án đang lao tới!', tags: ['3 làn dọc', 'Vuốt làn', 'Canvas'], color: '#58CC02' },
-    { id: 'mob-bomb',       platform: 'mobile', num: 6, file: 'mob-bomb.js',    icon: '💣', name: 'Gỡ Bom 15 Giây',           desc: 'Chạm cắt đúng 1 trong 4 sợi dây màu (Đỏ/Xanh/Vàng/Tím) trước khi quả bom phát nổ!', tags: ['Cắt dây SVG', 'Hồi hộp', '4 môn'], color: '#EA580C' },
-    { id: 'mob-tower',      platform: 'mobile', num: 7, file: 'mob-tower.js',   icon: '🗼', name: 'Xây Tháp Công Thức',       desc: 'Mỗi câu trả lời đúng thả thêm 1 tầng tháp vút lên vũ trụ — lập kỷ lục tầng cao nhất!', tags: ['Xây tháp', 'Canvas dọc', '4 môn'], color: '#A855F7' },
-    { id: 'mob-slot',       platform: 'mobile', num: 8, file: 'mob-slot.js',    icon: '🎰', name: 'Máy Quay Xèng Ôn Tập',     desc: 'Quay 3 cuộn chọn Môn – Hệ số thưởng (x2/x3/x5/JACKPOT x8!) rồi giải câu hỏi ăn nổ hũ!', tags: ['Quay xèng', 'Nổ hũ 💎', '4 môn'], color: '#FFC800' }
+    { id: 'mob-tinder',     platform: 'mobile', num: 1, poolType: 'tf',  file: 'mob-tinder.js',  icon: '👆', name: 'Quẹt Đúng / Sai Siêu Tốc', desc: 'Vuốt PHẢI = Đúng, vuốt TRÁI = Sai với hàng trăm nhận định lý thuyết & bẫy công thức!', tags: ['Vuốt 1 ngón', 'Đúng/Sai', 'Chọn môn'], color: '#FF4B4B' },
+    { id: 'mob-balloon',    platform: 'mobile', num: 2, poolType: 'mcq', file: 'mob-balloon.js', icon: '🎈', name: 'Bắn Bóng Đáp Án',          desc: '4 quả bóng bay mang 4 đáp án bay lên liên tục; chạm vỡ đúng bóng trước khi bay mất!', tags: ['Chạm nhanh', 'Canvas dọc', 'Chọn môn'], color: '#1CB0F6' },
+    { id: 'mob-runner',     platform: 'mobile', num: 5, poolType: 'mcq', file: 'mob-runner.js',  icon: '🏃', name: 'Chạy Đua Vượt Cổng',       desc: 'Vuốt trái/phải chuyển 3 làn đường đưa Trâu Xanh chui đúng cổng đáp án đang lao tới!', tags: ['3 làn dọc', 'Vuốt làn', 'Chọn môn'], color: '#58CC02' },
+    { id: 'mob-bomb',       platform: 'mobile', num: 6, poolType: 'mcq', file: 'mob-bomb.js',    icon: '💣', name: 'Gỡ Bom 15 Giây',           desc: 'Chạm cắt đúng 1 trong 4 sợi dây màu (Đỏ/Xanh/Vàng/Tím) trước khi quả bom phát nổ!', tags: ['Cắt dây SVG', 'Hồi hộp', 'Chọn môn'], color: '#EA580C' },
+    { id: 'mob-tower',      platform: 'mobile', num: 7, poolType: 'mcq', file: 'mob-tower.js',   icon: '🗼', name: 'Xây Tháp Công Thức',       desc: 'Mỗi câu trả lời đúng thả thêm 1 tầng tháp vút lên vũ trụ — lập kỷ lục tầng cao nhất!', tags: ['Xây tháp', 'Canvas dọc', 'Chọn môn'], color: '#A855F7' },
+    { id: 'mob-slot',       platform: 'mobile', num: 8, poolType: 'mcq', file: 'mob-slot.js',    icon: '🎰', name: 'Máy Quay Xèng Ôn Tập',     desc: 'Quay 3 cuộn chọn Môn – Hệ số thưởng (x2/x3/x5/JACKPOT x8!) rồi giải câu hỏi ăn nổ hũ!', tags: ['Quay xèng', 'Nổ hũ 💎', 'Chọn môn'], color: '#FFC800' }
   ];
 
   // Curated Grade 12 English Vocabulary for Type Racer & Memory
@@ -113,24 +131,43 @@ window.D4CGame = (function () {
     return { prev, isNew, best: Math.max(prev, score) };
   }
 
-  // ==================== UNIFIED DATA FEEDER ====================
-  function getMcqPool(sub = 'all') {
+  // ==================== UNIFIED DATA FEEDER (MULTI-SUBJECT AWARE) ====================
+  function buildMcqPools() {
     const mined = window.MINED_THEORY_BANK || {};
-    const pools = {
-      toan: [...(window.MATH_THEORY_BANK || []).flatMap(c => c.mcq || []), ...(mined.math?.mcq || [])].map(q => ({ ...q, _sub: 'Toán 12' })),
-      'vat-li': [...(window.PHYSICS_THEORY_BANK || []).flatMap(c => c.mcq || []), ...(mined.physics?.mcq || [])].map(q => ({ ...q, _sub: 'Vật lí 12' })),
-      hoa: [...(window.CHEM_THEORY_BANK || []).flatMap(c => c.mcq || []), ...(window.QUIZ_DATA || []), ...(window.QUIZ_B13_DATA || []), ...(mined.chemistry?.mcq || [])].map(q => ({ ...q, _sub: 'Hóa 12' })),
-      anh: [...(window.ENGLISH_VOCAB_BANK || []).flatMap(u => u.mcq || []), ...(mined.english?.mcq || [])].map(q => ({ ...q, _sub: 'Tiếng Anh 12' }))
+    const dgnlBankMcq = (window.DGNL_BANK || []).flatMap(c => c.mcq || []);
+    const dgnlSubMcq = Object.values(window.DGNL_SUBJECTS_BANK || {}).flat();
+    const dgnlLogicMcq = (window.DGNL_LOGIC_BANK || []).filter(q => q && !String(q.question || '').includes('<table'));
+    return {
+      toan: [...(window.MATH_THEORY_BANK || []).flatMap(c => c.mcq || []), ...(mined.math?.mcq || [])].map(q => ({ ...q, _sub: 'Toán 12', _subId: 'toan' })),
+      'vat-li': [...(window.PHYSICS_THEORY_BANK || []).flatMap(c => c.mcq || []), ...(mined.physics?.mcq || [])].map(q => ({ ...q, _sub: 'Vật lí 12', _subId: 'vat-li' })),
+      hoa: [...(window.CHEM_THEORY_BANK || []).flatMap(c => c.mcq || []), ...(window.QUIZ_DATA || []), ...(window.QUIZ_B13_DATA || []), ...(mined.chemistry?.mcq || [])].map(q => ({ ...q, _sub: 'Hóa 12', _subId: 'hoa' })),
+      anh: [...(window.ENGLISH_VOCAB_BANK || []).flatMap(u => u.mcq || []), ...(mined.english?.mcq || [])].map(q => ({ ...q, _sub: 'Tiếng Anh 12', _subId: 'anh' })),
+      dgnl: [...dgnlBankMcq, ...dgnlSubMcq, ...dgnlLogicMcq].map(q => ({ ...q, _sub: 'ĐGNL', _subId: 'dgnl' }))
     };
-    const raw = sub === 'all' ? [...pools.toan, ...pools['vat-li'], ...pools.hoa, ...pools.anh] : (pools[sub] || []);
+  }
+
+  function getMcqPool(sub = 'all') {
+    const pools = buildMcqPools();
+    let raw = [];
+    if (Array.isArray(sub)) {
+      raw = sub.flatMap(k => pools[k] || []);
+    } else if (sub === '_raw_all') {
+      raw = Object.values(pools).flat();
+    } else if (sub === 'all') {
+      const keys = (Array.isArray(activeSubjects) && activeSubjects.length) ? activeSubjects : Object.keys(pools);
+      raw = keys.flatMap(k => pools[k] || []);
+    } else {
+      raw = pools[sub] || [];
+    }
     return raw.filter(q =>
       q && Array.isArray(q.options) && q.options.length === 4 &&
       typeof q.answer === 'number' && q.answer >= 0 && q.answer <= 3 &&
-      !q.crops && !q.image && !q.passage && String(q.question || '').length <= 290
+      !q.crops && !q.image && !q.passage && !String(q.question || '').includes('<table') &&
+      String(q.question || '').length <= 290
     );
   }
 
-  function getTfStatements(sub = 'all') {
+  function buildTfPools() {
     const mined = window.MINED_THEORY_BANK || {};
     const extract = (arr, label) => {
       const out = [];
@@ -144,13 +181,46 @@ window.D4CGame = (function () {
       }
       return out;
     };
-    const pools = {
+    return {
       toan: [...extract((window.MATH_THEORY_BANK || []).flatMap(c => c.tf || []), 'Toán 12'), ...extract(mined.math?.tf, 'Toán 12')],
       'vat-li': [...extract((window.PHYSICS_THEORY_BANK || []).flatMap(c => c.tf || []), 'Vật lí 12'), ...extract(mined.physics?.tf, 'Vật lí 12')],
       hoa: [...extract((window.CHEM_THEORY_BANK || []).flatMap(c => c.tf || []), 'Hóa 12'), ...extract(window.QUIZ_TF_DATA, 'Hóa 12'), ...extract(window.QUIZ_B13_TF_DATA, 'Hóa 12')],
-      anh: extract((window.ENGLISH_VOCAB_BANK || []).flatMap(u => u.tf || []), 'Tiếng Anh 12')
+      anh: extract((window.ENGLISH_VOCAB_BANK || []).flatMap(u => u.tf || []), 'Tiếng Anh 12'),
+      dgnl: extract((window.DGNL_BANK || []).flatMap(c => c.tf || []), 'ĐGNL')
     };
-    return sub === 'all' ? [...pools.toan, ...pools['vat-li'], ...pools.hoa, ...pools.anh] : (pools[sub] || []);
+  }
+
+  function getTfStatements(sub = 'all') {
+    const pools = buildTfPools();
+    if (Array.isArray(sub)) return sub.flatMap(k => pools[k] || []);
+    if (sub === '_raw_all') return Object.values(pools).flat();
+    if (sub === 'all') {
+      const keys = (Array.isArray(activeSubjects) && activeSubjects.length) ? activeSubjects : Object.keys(pools);
+      return keys.flatMap(k => pools[k] || []);
+    }
+    return pools[sub] || [];
+  }
+
+  function getTypingWords(groupIds = null) {
+    const keys = Array.isArray(groupIds) ? groupIds : (Array.isArray(activeUnitGroups) && activeUnitGroups.length ? activeUnitGroups : TYPING_GROUPS.map(g => g.id));
+    const allowedUnits = new Set(TYPING_GROUPS.filter(g => keys.includes(g.id)).flatMap(g => g.units));
+    const filtered = TYPING_WORDS.filter(w => allowedUnits.has(w.unit));
+    return filtered.length ? filtered : TYPING_WORDS;
+  }
+
+  function loadSavedPicker(key, validIds) {
+    try {
+      const raw = JSON.parse(localStorage.getItem(key) || 'null');
+      if (Array.isArray(raw)) {
+        const clean = raw.filter(id => validIds.includes(id));
+        if (clean.length) return clean;
+      }
+    } catch {}
+    return validIds.slice();
+  }
+
+  function savePicker(key, list) {
+    try { localStorage.setItem(key, JSON.stringify(list)); } catch {}
   }
 
   function getPairsPool(mode = 'all') {
@@ -255,7 +325,7 @@ window.D4CGame = (function () {
     if (LOADED_SCRIPTS[file]) return Promise.resolve();
     return new Promise((resolve, reject) => {
       const s = document.createElement('script');
-      s.src = `js/games/${file}?v=28`;
+      s.src = `js/games/${file}?v=30`;
       s.onload = () => { LOADED_SCRIPTS[file] = true; resolve(); };
       s.onerror = () => reject(new Error('Không tải được file game ' + file));
       document.head.appendChild(s);
@@ -266,10 +336,171 @@ window.D4CGame = (function () {
     REGISTRY[id] = impl;
   }
 
-  async function launch(id) {
+  function getPickerOptionsForGame(meta) {
+    if (meta.poolType === 'typing') {
+      return TYPING_GROUPS.map(g => ({
+        ...g,
+        count: TYPING_WORDS.filter(w => g.units.includes(w.unit)).length,
+        unitLabel: 'từ'
+      }));
+    }
+    return SUBJECT_DEFS.map(s => ({
+      ...s,
+      count: meta.poolType === 'tf' ? getTfStatements(s.id).length : getMcqPool(s.id).length,
+      unitLabel: 'câu'
+    })).filter(s => s.count > 0);
+  }
+
+  function formatSelectionSummary(meta, selectedIds) {
+    const opts = getPickerOptionsForGame(meta);
+    if (!selectedIds || !selectedIds.length || selectedIds.length >= opts.length) {
+      return meta.poolType === 'typing' ? `Tất cả (${opts.length} nhóm Unit)` : `Tất cả (${opts.length} môn)`;
+    }
+    return opts.filter(o => selectedIds.includes(o.id)).map(o => o.short).join(' + ');
+  }
+
+  function showSubjectPicker(id) {
+    const meta = CATALOG.find(g => g.id === id);
+    if (!meta) return;
+    cleanupActive();
+    const stage = ensureStageDom();
+    stage.classList.remove('hidden');
+
+    const isTyping = meta.poolType === 'typing';
+    const opts = getPickerOptionsForGame(meta);
+    const validIds = opts.map(o => o.id);
+    const storeKey = isTyping ? UNITS_KEY : SUBS_KEY;
+    let picked = loadSavedPicker(storeKey, validIds);
+
+    stage.innerHTML = `
+      <header class="as-topbar">
+        <button class="duo-btn duo-btn-sm duo-btn-ghost" onclick="D4CGame.exit()">← Khu Game</button>
+        <div class="as-title">${meta.icon} ${meta.name}</div>
+        <div class="as-right"><span class="blitz-pill">🎯 ${isTyping ? 'Chọn Unit' : 'Chọn Môn'}</span></div>
+      </header>
+      <div class="as-body" id="asBody"></div>`;
+
+    const bodyEl = document.getElementById('asBody');
+
+    function renderPicker() {
+      const allSelected = picked.length === validIds.length;
+      const totalItems = opts.filter(o => picked.includes(o.id)).reduce((s, o) => s + o.count, 0);
+      const unitWord = isTyping ? 'từ vựng' : 'câu hỏi';
+      const itemWord = isTyping ? 'nhóm Unit' : 'môn';
+      const mascotHtml = window.DuoMascot ? window.DuoMascot.render('happy', 76, window.DuoState ? window.DuoState.get().equippedAcc : []) : '🐃';
+
+      bodyEl.innerHTML = `
+        <div class="arcade-sub-picker">
+          <div class="asp-hero">
+            <div class="asp-mascot">${mascotHtml}</div>
+            <div class="asp-hero-txt">
+              <span class="asp-kicker">${meta.icon} ${meta.name}</span>
+              <h2>${isTyping ? 'Chọn các Unit Tiếng Anh muốn đua gõ!' : 'Chọn môn muốn ôn trước khi vào game!'}</h2>
+              <p>Bấm vào từng thẻ để <b>chọn nhiều môn</b>, bấm nút <b>"Chỉ chọn"</b> để đánh đúng 1 môn, hoặc chọn <b>Tất cả</b>.</p>
+            </div>
+          </div>
+
+          <div class="asp-toolbar">
+            <div class="asp-quick-btns">
+              <button class="duo-btn duo-btn-sm ${allSelected ? 'duo-btn-green' : 'duo-btn-ghost'}" id="aspBtnAll">
+                🌟 Chọn tất cả (${validIds.length} ${itemWord})
+              </button>
+              <button class="duo-btn duo-btn-sm duo-btn-ghost" id="aspBtnClear">
+                🧹 Bỏ chọn hết
+              </button>
+            </div>
+            <div class="asp-summary-pill">
+              Đã chọn: <b>${picked.length}/${validIds.length}</b> ${itemWord} • <b>${totalItems}</b> ${unitWord}
+            </div>
+          </div>
+
+          <div class="asp-grid">
+            ${opts.map(o => {
+              const on = picked.includes(o.id);
+              return `
+                <div class="asp-card ${on ? 'selected' : ''}" style="--asp-col:${o.color};" data-asp-toggle="${o.id}" role="button" tabindex="0">
+                  <div class="asp-card-top">
+                    <span class="asp-ico">${o.icon}</span>
+                    <div class="asp-top-right">
+                      <button type="button" class="asp-only-btn" data-asp-only="${o.id}" title="Chỉ chơi riêng ${o.name}">Chỉ chọn</button>
+                      <span class="asp-check">${on ? '✓' : ''}</span>
+                    </div>
+                  </div>
+                  <div class="asp-name">${o.name}</div>
+                  ${o.desc ? `<div class="asp-subdesc">${o.desc}</div>` : ''}
+                  <div class="asp-count">${o.count} ${o.unitLabel} sẵn sàng</div>
+                </div>`;
+            }).join('')}
+          </div>
+
+          <div class="asp-foot">
+            <button class="duo-btn duo-btn-green duo-btn-lg asp-start-btn" id="aspBtnStart" ${picked.length === 0 ? 'disabled' : ''}>
+              ${picked.length === 0 ? '⚠️ Hãy chọn ít nhất 1 ' + itemWord : `🚀 BẮT ĐẦU CHƠI (${formatSelectionSummary(meta, picked)})`}
+            </button>
+          </div>
+        </div>`;
+
+      document.getElementById('aspBtnAll').addEventListener('click', () => {
+        picked = validIds.slice();
+        savePicker(storeKey, picked);
+        if (window.DuoSound) window.DuoSound.pop();
+        renderPicker();
+      });
+      document.getElementById('aspBtnClear').addEventListener('click', () => {
+        picked = [];
+        if (window.DuoSound) window.DuoSound.pop();
+        renderPicker();
+      });
+      bodyEl.querySelectorAll('[data-asp-only]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          picked = [btn.dataset.aspOnly];
+          savePicker(storeKey, picked);
+          if (window.DuoSound) window.DuoSound.pop();
+          renderPicker();
+        });
+      });
+      bodyEl.querySelectorAll('[data-asp-toggle]').forEach(card => {
+        const toggle = () => {
+          const sid = card.dataset.aspToggle;
+          if (picked.includes(sid)) picked = picked.filter(x => x !== sid);
+          else picked = [...picked, sid];
+          if (picked.length) savePicker(storeKey, picked);
+          if (window.DuoSound) window.DuoSound.pop();
+          renderPicker();
+        };
+        card.addEventListener('click', toggle);
+        card.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+        });
+      });
+      document.getElementById('aspBtnStart').addEventListener('click', () => {
+        if (!picked.length) return;
+        savePicker(storeKey, picked);
+        if (isTyping) activeUnitGroups = picked.slice();
+        else activeSubjects = picked.slice();
+        startGameNow(id);
+      });
+    }
+
+    renderPicker();
+  }
+
+  async function startGameNow(id) {
     const meta = CATALOG.find(g => g.id === id);
     if (!meta) return;
     if (window.DuoSound) window.DuoSound.pop();
+
+    const isTyping = meta.poolType === 'typing';
+    const opts = getPickerOptionsForGame(meta);
+    const validIds = opts.map(o => o.id);
+    if (isTyping) {
+      if (!activeUnitGroups || !activeUnitGroups.length) activeUnitGroups = loadSavedPicker(UNITS_KEY, validIds);
+    } else {
+      if (!activeSubjects || !activeSubjects.length) activeSubjects = loadSavedPicker(SUBS_KEY, validIds);
+    }
+    const chosenIds = isTyping ? activeUnitGroups.slice() : activeSubjects.slice();
+    const summaryLabel = formatSelectionSummary(meta, chosenIds);
 
     const stage = ensureStageDom();
     stage.classList.remove('hidden');
@@ -283,7 +514,10 @@ window.D4CGame = (function () {
       activeGameId = id;
       stage.innerHTML = `
         <header class="as-topbar">
-          <button class="duo-btn duo-btn-sm duo-btn-ghost" onclick="D4CGame.exit()">← Thoát Game</button>
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+            <button class="duo-btn duo-btn-sm duo-btn-ghost" onclick="D4CGame.exit()">← Thoát</button>
+            <button class="duo-btn duo-btn-sm duo-btn-ghost" onclick="D4CGame.launch('${id}', false)" title="Đổi môn học đang chơi">📚 ${summaryLabel}</button>
+          </div>
           <div class="as-title">${meta.icon} ${meta.name}</div>
           <div class="as-right" id="asTopRight"></div>
         </header>
@@ -294,8 +528,11 @@ window.D4CGame = (function () {
       activeCleanup = impl.mount(bodyEl, {
         meta,
         topRightEl,
+        selectedSubjects: chosenIds,
+        subjectSummary: summaryLabel,
         finish: (opts) => finishGame(id, meta, opts),
-        replay: () => launch(id),
+        replay: () => startGameNow(id),
+        changeSubjects: () => showSubjectPicker(id),
         exit: () => exit(),
         renderMath: (el) => { if (window.renderMathIn) window.renderMathIn(el); }
       });
@@ -307,6 +544,14 @@ window.D4CGame = (function () {
           <button class="duo-btn duo-btn-blue" onclick="D4CGame.exit()">Quay lại Khu Game</button>
         </div>`;
     }
+  }
+
+  function launch(id, skipPicker = false) {
+    const meta = CATALOG.find(g => g.id === id);
+    if (!meta) return;
+    if (window.DuoSound) window.DuoSound.pop();
+    if (skipPicker) startGameNow(id);
+    else showSubjectPicker(id);
   }
 
   function cleanupActive() {
@@ -356,19 +601,22 @@ window.D4CGame = (function () {
           <div class="cstat-box gold"><div class="cstat-lbl">THƯỞNG D4C</div><div class="cstat-val">+${earnedXp} XP • +${earnedGems} 💎</div></div>
         </div>
         <div class="blitz-res-actions">
-          <button class="duo-btn duo-btn-green duo-btn-lg" onclick="D4CGame.launch('${id}')">🔄 Chơi lại</button>
-          <button class="duo-btn duo-btn-ghost duo-btn-lg" onclick="D4CGame.exit()">🎮 Về Khu Game</button>
+          <button class="duo-btn duo-btn-green duo-btn-lg" onclick="D4CGame.launch('${id}', true)">🔄 Chơi lại</button>
+          <button class="duo-btn duo-btn-blue duo-btn-lg" onclick="D4CGame.launch('${id}', false)">📚 Đổi môn</button>
+          <button class="duo-btn duo-btn-ghost duo-btn-lg" onclick="D4CGame.exit()">🎮 Khu Game</button>
         </div>
       </div>`;
   }
 
   return {
     CATALOG,
+    SUBJECT_DEFS,
     TYPING_WORDS,
     SORT_PUZZLES,
     shuffle,
     getMcqPool,
     getTfStatements,
+    getTypingWords,
     getPairsPool,
     renderHub,
     setPlatform,

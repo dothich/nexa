@@ -2,12 +2,25 @@
 D4CGame.register('pc-boss', {
   mount(bodyEl, ctx) {
     const LETTERS = ['A', 'B', 'C', 'D'];
-    const BOSSES = [
-      { id: 'toan',   name: 'Trùm Tích Phân & Đạo Hàm', icon: '👹', sub: 'Toán 12',      hp: 1000, col: '#1CB0F6' },
-      { id: 'vat-li', name: 'Trùm Hạt Nhân & Từ Trường', icon: '⚡', sub: 'Vật lí 12',    hp: 1000, col: '#FF9600' },
-      { id: 'hoa',    name: 'Trùm Polymer & Điện Hóa',   icon: '🧪', sub: 'Hóa học 12',   hp: 1000, col: '#58CC02' },
-      { id: 'anh',    name: 'Trùm Ngữ Pháp THPT',        icon: '🐉', sub: 'Tiếng Anh 12', hp: 900,  col: '#CE82FF' }
+    const ALL_BOSSES = [
+      { id: 'toan',   name: 'Trùm Tích Phân & Đạo Hàm', icon: '👹', sub: 'Toán 12',           hp: 1000, col: '#1CB0F6' },
+      { id: 'vat-li', name: 'Trùm Hạt Nhân & Từ Trường', icon: '⚡', sub: 'Vật lí 12',         hp: 1000, col: '#FF9600' },
+      { id: 'hoa',    name: 'Trùm Polymer & Điện Hóa',   icon: '🧪', sub: 'Hóa học 12',        hp: 1000, col: '#58CC02' },
+      { id: 'anh',    name: 'Trùm Ngữ Pháp THPT',        icon: '🐉', sub: 'Tiếng Anh 12',      hp: 900,  col: '#CE82FF' },
+      { id: 'dgnl',   name: 'Trùm Tư Duy ĐGNL',          icon: '🧠', sub: 'Đánh giá năng lực', hp: 1000, col: '#6366F1' }
     ];
+    const pickedIds = Array.isArray(ctx.selectedSubjects) && ctx.selectedSubjects.length ? ctx.selectedSubjects : ALL_BOSSES.map(b => b.id);
+    const BOSSES = ALL_BOSSES.filter(b => pickedIds.includes(b.id));
+    if (BOSSES.length > 1) {
+      BOSSES.unshift({
+        id: 'mix',
+        name: `Liên Minh ${BOSSES.length} Trùm (${ctx.subjectSummary || 'Tổng hợp'})`,
+        icon: '👑',
+        sub: ctx.subjectSummary || 'Tổng hợp các môn đã chọn',
+        hp: 1200,
+        col: '#EF4444'
+      });
+    }
 
     let alive = true;
     let boss = null;
@@ -52,7 +65,7 @@ D4CGame.register('pc-boss', {
       doubleDmg = false;
       shieldOn = false;
       hits = 0;
-      pool = D4CGame.shuffle(D4CGame.getMcqPool(b.id));
+      pool = D4CGame.shuffle(b.id === 'mix' ? D4CGame.getMcqPool(pickedIds) : D4CGame.getMcqPool(b.id));
       if (pool.length < 5) pool = D4CGame.shuffle(D4CGame.getMcqPool('all'));
       idx = 0;
       renderArena();
@@ -225,7 +238,8 @@ D4CGame.register('pc-boss', {
       }, 600);
     }
 
-    renderSelect();
+    if (BOSSES.length === 1) startBattle(BOSSES[0]);
+    else renderSelect();
     return () => { alive = false; };
   }
 });

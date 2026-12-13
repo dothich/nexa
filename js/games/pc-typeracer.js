@@ -1,8 +1,9 @@
 // ==================== PC #2: ĐUA GÕ SIÊU TỐC (ENGLISH TYPE RACER — WPM) ====================
 D4CGame.register('pc-typeracer', {
   mount(bodyEl, ctx) {
-    const TOTAL = 12;
-    const words = D4CGame.shuffle(D4CGame.TYPING_WORDS).slice(0, TOTAL);
+    const rawWords = D4CGame.getTypingWords();
+    const TOTAL = Math.min(12, rawWords.length);
+    const words = D4CGame.shuffle(rawWords).slice(0, TOTAL);
     let idx = 0;
     let typedChars = 0;
     let totalKeystrokes = 0;

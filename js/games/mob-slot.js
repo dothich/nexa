@@ -2,12 +2,16 @@
 D4CGame.register('mob-slot', {
   mount(bodyEl, ctx) {
     const LETTERS = ['A', 'B', 'C', 'D'];
-    const SUBS = [
+    const ALL_SUBS = [
       { id: 'toan',   label: '📐 Toán 12' },
       { id: 'vat-li', label: '⚡ Vật lí 12' },
       { id: 'hoa',    label: '🧪 Hóa 12' },
-      { id: 'anh',    label: '🇬🇧 Anh 12' }
+      { id: 'anh',    label: '🇬🇧 Anh 12' },
+      { id: 'dgnl',   label: '🧠 ĐGNL' }
     ];
+    const pickedIds = Array.isArray(ctx.selectedSubjects) && ctx.selectedSubjects.length ? ctx.selectedSubjects : ALL_SUBS.map(s => s.id);
+    const SUBS = ALL_SUBS.filter(s => pickedIds.includes(s.id));
+    if (!SUBS.length) SUBS.push(...ALL_SUBS);
     const MODES = ['📖 Lý thuyết', '⚡ Công thức', '🔥 Bẫy đề'];
     const MULTS = [
       { label: 'x2 💎', mult: 2 },
@@ -29,7 +33,7 @@ D4CGame.register('mob-slot', {
         <div class="duo-card" style="background:linear-gradient(135deg,#4C1D95,#9D174D);color:#fff;border:3px solid #FCD34D;text-align:center;padding:16px;">
           <div style="font-size:12px;font-weight:900;color:#FCD34D;letter-spacing:.06em;margin-bottom:10px;">🎰 MÁY QUAY XÈNG NỔ HŨ D4C</div>
           <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;">
-            <div id="slR0" style="padding:14px 6px;border-radius:14px;background:#0F172A;border:2.5px solid #FCD34D;font-weight:900;font-size:13px;">📐 Toán 12</div>
+            <div id="slR0" style="padding:14px 6px;border-radius:14px;background:#0F172A;border:2.5px solid #FCD34D;font-weight:900;font-size:13px;">${SUBS[0].label}</div>
             <div id="slR1" style="padding:14px 6px;border-radius:14px;background:#0F172A;border:2.5px solid #FCD34D;font-weight:900;font-size:13px;">⚡ Công thức</div>
             <div id="slR2" style="padding:14px 6px;border-radius:14px;background:#0F172A;border:2.5px solid #FCD34D;font-weight:900;font-size:14px;color:#FCD34D;">x2 💎</div>
           </div>
