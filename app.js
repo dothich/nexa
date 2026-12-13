@@ -592,6 +592,7 @@ function updateAllHUD() {
         <h3>Công cụ ôn nhanh</h3>
       </div>
       <div style="display:grid;gap:8px;">
+        <button class="duo-btn duo-btn-blue duo-btn-sm" style="width:100%;" onclick="DuoScanner.open()">📸 Scan Đề Từ Ảnh (AI)</button>
         <button class="duo-btn duo-btn-gold duo-btn-sm" style="width:100%;" onclick="DuoBlitz.openLauncher()">⚡ Đấu Trường 60 Giây</button>
         <button class="duo-btn duo-btn-ghost duo-btn-sm" style="width:100%;" onclick="openFormulasModal('${activeCourse}')">📖 Sổ tay ${cm.short}</button>
         <button class="duo-btn duo-btn-ghost duo-btn-sm" style="width:100%;color:var(--duo-red);" onclick="startHeartPractice()">❤️ Luyện hồi tim (+1 ♥)</button>
@@ -1268,6 +1269,8 @@ function renderBankView() {
   if (!BANK_SUBJECT_KEYS.includes(hubSubject)) hubSubject = 'toan';
   const cfg = getHubConfig(hubSubject);
   const doneMap = Store.getDoneMap();
+  const scanAnchor = document.getElementById('bankScannerAnchor');
+  if (scanAnchor && window.DuoScanner) scanAnchor.innerHTML = DuoScanner.renderSavedBannerHtml();
 
   // Subject switcher pills
   document.getElementById('bankSubjectPills').innerHTML = BANK_SUBJECT_KEYS.map(k => {
@@ -2340,6 +2343,7 @@ function launchInteractiveQuiz(cfg) {
   setScreen('quiz');
   renderQuiz();
 }
+window.launchInteractiveQuiz = launchInteractiveQuiz;
 
 function saveQuizDraft() {
   if (!quizState.exam || quizState.submitted || quizState.exam.id.includes('quick') || quizState.exam.id === 'pt-all-moet') return;
@@ -2370,14 +2374,15 @@ function renderQuestion() {
   let bodyHtml = '';
   if (q.qType === 'mcq') {
     const chosen = quizState.answers[keyId];
-    const reveal = quizState.submitted || (quizState.mode === 'practice' && chosen !== undefined);
+    const hasKey = typeof q.answer === 'number' && q.answer >= 0 && q.answer <= 3;
+    const reveal = hasKey && (quizState.submitted || (quizState.mode === 'practice' && chosen !== undefined));
     const opts = (q.options || ['A','B','C','D']).map((opt, idx) => {
       let cls = 'opt';
       if (reveal) {
         if (idx === q.answer) cls += ' correct';
         else if (idx === chosen && chosen !== q.answer) cls += ' wrong';
       } else if (idx === chosen) cls += ' selected';
-      const dis = (quizState.mode === 'practice' && chosen !== undefined) || quizState.submitted ? 'disabled' : '';
+      const dis = (hasKey && quizState.mode === 'practice' && chosen !== undefined) || quizState.submitted ? 'disabled' : '';
       return `<button class="${cls}" data-opt="${idx}" ${dis}><span class="opt-letter">${LETTERS[idx]}</span><span>${isCropped ? `Chọn ${LETTERS[idx]}` : opt}</span></button>`;
     }).join('');
     let exp = '';
@@ -2386,13 +2391,16 @@ function renderQuestion() {
         : chosen === q.answer ? `Chính xác! Đáp án đúng: <strong>${LETTERS[q.answer]}</strong>.`
         : `Chưa đúng. Đáp án đúng: <strong>${LETTERS[q.answer]}</strong>.`;
       exp = `<div class="explain-box">${msg}${q.explain ? `<div style="margin-top:6px;"><strong>Lời giải:</strong> ${q.explain}</div>` : ''}</div>`;
+    } else if (!hasKey && quizState.submitted) {
+      exp = `<div class="explain-box">📝 <strong>Đề không bật giải đáp án:</strong> Bạn đã chọn <strong>${chosen !== undefined ? LETTERS[chosen] : 'chưa chọn'}</strong> — hãy tự đối chiếu với đáp án của thầy/cô nhé!</div>`;
     }
     bodyHtml = `<div class="${isCropped ? 'options-compact' : 'options'}">${opts}</div>${exp}`;
   } else if (q.qType === 'tf') {
     const obj = quizState.answers[keyId] || {};
     bodyHtml = `<div class="tf-list">` + (q.items || []).map((it, idx) => {
       const val = obj[idx];
-      const reveal = quizState.submitted || (quizState.mode === 'practice' && val !== undefined);
+      const hasKey = typeof it.answer === 'boolean';
+      const reveal = hasKey && (quizState.submitted || (quizState.mode === 'practice' && val !== undefined));
       let rCls = 'tf-row' + (reveal && val !== undefined ? (val === it.answer ? ' ok' : ' err') : '');
       let tCls = 'tf-btn', fCls = 'tf-btn';
       if (reveal) {
@@ -2401,7 +2409,7 @@ function renderQuestion() {
       } else {
         if (val === true) tCls += ' active'; if (val === false) fCls += ' active';
       }
-      const dis = (quizState.mode === 'practice' && val !== undefined) || quizState.submitted ? 'disabled' : '';
+      const dis = (hasKey && quizState.mode === 'practice' && val !== undefined) || quizState.submitted ? 'disabled' : '';
       const exp = reveal ? `<div class="tf-explain"><strong>Đáp án: ${it.answer ? 'Đúng' : 'Sai'}.</strong> ${it.explain && it.explain !== 'Đúng.' && it.explain !== 'Sai.' && it.explain !== q.explain ? it.explain : ''}</div>` : '';
       return `
         <div class="${rCls}">
@@ -2419,14 +2427,15 @@ function renderQuestion() {
     }
   } else {
     const val = quizState.answers[keyId] || '';
+    const hasKey = Boolean(String(q.answer || '').trim());
     const reveal = quizState.submitted || (quizState.mode === 'practice' && quizState.answers[keyId + '_checked']);
-    const isOk = checkShortAnswer(q, val);
+    const isOk = hasKey && checkShortAnswer(q, val);
     bodyHtml = `
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
         <input type="text" id="shortInput" class="duo-short-inp" style="max-width:260px;" value="${String(val).replace(/"/g, '&quot;')}" placeholder="Nhập kết quả..." ${quizState.submitted ? 'disabled' : ''} />
-        ${quizState.mode === 'practice' && !quizState.submitted ? `<button class="duo-btn duo-btn-blue duo-btn-sm" id="btnCheckShort">Kiểm tra</button>` : ''}
+        ${hasKey && quizState.mode === 'practice' && !quizState.submitted ? `<button class="duo-btn duo-btn-blue duo-btn-sm" id="btnCheckShort">Kiểm tra</button>` : ''}
       </div>
-      ${reveal ? `<div class="explain-box">${isOk ? 'Chính xác!' : `Chưa đúng. Đáp án đúng là <strong>${q.answer}</strong>.`}${q.explain ? `<div style="margin-top:6px;"><strong>Lời giải:</strong> ${q.explain}</div>` : ''}</div>` : ''}`;
+      ${reveal ? `<div class="explain-box">${!hasKey ? `📝 <strong>Đề không bật giải đáp án:</strong> Đáp số bạn nhập là <strong>${val || '(bỏ trống)'}</strong>.` : (isOk ? 'Chính xác!' : `Chưa đúng. Đáp án đúng là <strong>${q.answer}</strong>.`)}${q.explain ? `<div style="margin-top:6px;"><strong>Lời giải:</strong> ${q.explain}</div>` : ''}</div>` : ''}`;
   }
 
   const qContent = isCropped ? `<div class="q-crop-frame" id="qCropFrame"></div>` : `<div class="q-text">${q.question}</div>${imgHtml}`;
@@ -2553,18 +2562,22 @@ function submitQuiz() {
 
   quizState.questions.forEach(q => {
     if (q.qType === 'mcq') {
+      if (typeof q.answer !== 'number') return; // Unkeyed scanned question
       const w = isMoet ? 0.25 : 0.5;
       maxPts += w;
       if (quizState.answers[q.uid] === q.answer) { pts += w; correct++; } else { wrong++; DuoState.recordMistake(q, quizState.exam.subject); }
     } else if (q.qType === 'tf') {
+      const keyedItems = (q.items || []).filter(it => typeof it.answer === 'boolean');
+      if (!keyedItems.length) return; // Unkeyed scanned TF
       const w = isMoet ? 1.0 : 2.0;
       maxPts += w;
       const obj = quizState.answers[q.uid] || {};
       let r = 0;
-      (q.items || []).forEach((it, i) => { if (obj[i] === it.answer) r++; });
-      pts += tfTable[r] * w;
-      if (r === 4) correct++; else { wrong++; DuoState.recordMistake(q, quizState.exam.subject); }
+      (q.items || []).forEach((it, i) => { if (typeof it.answer === 'boolean' && obj[i] === it.answer) r++; });
+      pts += tfTable[Math.min(4, r)] * w;
+      if (r === keyedItems.length) correct++; else { wrong++; DuoState.recordMistake(q, quizState.exam.subject); }
     } else {
+      if (!String(q.answer || '').trim()) return; // Unkeyed scanned short answer
       const w = isSci ? 0.25 : 0.5;
       maxPts += w;
       if (checkShortAnswer(q, quizState.answers[q.uid])) { pts += w; correct++; } else { wrong++; DuoState.recordMistake(q, quizState.exam.subject); }

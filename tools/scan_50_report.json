@@ -1,0 +1,9 @@
+{
+  "mode": "offline",
+  "imagesTested": 50,
+  "imagesCompressedOk": 50,
+  "maxCompressedKb": 320.8,
+  "normalizerPassed": 50,
+  "normalizerTotal": 50,
+  "webImagesCount": 0
+}

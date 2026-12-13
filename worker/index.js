@@ -1,5 +1,6 @@
-// ==================== D4C CLOUDFLARE WORKER API (D1 SQLite + WEB PUSH CRON) ====================
+// ==================== D4C CLOUDFLARE WORKER API (D1 SQLite + WEB PUSH CRON + AI EXAM SCANNER) ====================
 import { sendWebPush } from './webpush.js';
+import { handleScanExam } from './scanner.js';
 const SESSION_TTL_MS = 90 * 24 * 60 * 60 * 1000; // 90 ngày tự động đăng nhập
 
 const PUSH_SLOTS = {
@@ -144,7 +145,16 @@ export default {
 
     try {
       if (path === '/api/health' && request.method === 'GET') {
-        return jsonResp(request, { ok: true, service: 'onthi12-api', weekKey: currentWeekKey() });
+        return jsonResp(request, {
+          ok: true,
+          service: 'onthi12-api',
+          weekKey: currentWeekKey(),
+          scannerReady: Boolean(env.GEMINI_API_KEY)
+        });
+      }
+
+      if (path === '/api/scan-exam' && request.method === 'POST') {
+        return await handleScanExam(request, env, jsonResp);
       }
 
       if (path === '/api/register' && request.method === 'POST') {
