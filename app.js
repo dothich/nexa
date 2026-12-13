@@ -322,11 +322,66 @@ async function fetchExamData(folder, examId) {
   return data;
 }
 
+function parseNumericToken(raw) {
+  const s = String(raw ?? '').replace(/\$/g, '').trim();
+  if (!s) return { str: '', num: NaN };
+  // Bỏ tiền tố kiểu "x =", "V =", "Đáp án:" nếu có
+  const stripped = s.replace(/^(?:đáp\s*(?:án|số)|kết\s*quả|[a-zA-Z]\s*=)\s*[:=≈]?\s*/i, '').trim();
+  // Trích giá trị số thuần túy (bỏ toàn bộ đơn vị như "lít", "cm", "m/s", "kJ", "%", ...)
+  const m = stripped.match(/^([+-]?\d+(?:[.,]\d+)?(?:\s*\/\s*[+-]?\d+(?:[.,]\d+)?)?)/);
+  if (!m) {
+    const clean = stripped.replace(/,/g, '.').replace(/\s+/g, '').toLowerCase();
+    return { str: clean, num: NaN };
+  }
+  const tok = m[1].replace(/,/g, '.').replace(/\s+/g, '');
+  if (tok.includes('/')) {
+    const [a, b] = tok.split('/').map(Number);
+    if (Number.isFinite(a) && Number.isFinite(b) && b !== 0) {
+      return { str: tok, num: a / b };
+    }
+  }
+  const val = Number(tok);
+  return { str: tok, num: Number.isFinite(val) ? val : NaN };
+}
+
+function extractShortUnit(q) {
+  if (!q) return '';
+  if (q.unit && String(q.unit).trim()) return String(q.unit).trim();
+  // Nếu đề cũ lỡ ghi đơn vị dính sau số trong q.answer (VD: "300 lít")
+  const ansStr = String(q.answer || '').replace(/\$/g, '').trim();
+  const am = ansStr.match(/^[+-]?\d+(?:[.,]\d+)?\s+([A-Za-zÀ-ỹ°%Ωµμ/\^\d²³\-\.]{1,20})$/);
+  if (am && am[1]) return am[1].trim();
+  // Nhận diện yêu cầu đơn vị từ câu hỏi (VD: "theo đơn vị lít", "tính bằng cm", "(đơn vị: kJ)")
+  const qStr = String(q.question || '');
+  const qm = qStr.match(/(?:theo\s+đơn\s+vị|đơn\s+vị(?:\s+là|\s*[:])|tính\s+(?:theo|bằng)\s+(?:đơn\s+vị\s+)?)\s*([A-Za-zÀ-ỹ°%Ωµμ/\^\d²³\-\.]{1,20})/i);
+  if (qm && qm[1]) {
+    const cand = qm[1].replace(/[.,;:?!\)]+$/, '').trim();
+    if (cand && !/^(nào|bao|nhiêu|sau|đây|trên)$/i.test(cand)) return cand;
+  }
+  return '';
+}
+
+function formatShortAnswerDisplay(q) {
+  const parsed = parseNumericToken(q?.answer);
+  const base = Number.isFinite(parsed.num) ? String(parsed.num).replace('.', ',') : String(q?.answer || '').trim();
+  const unit = extractShortUnit(q);
+  return unit ? `${base} (đơn vị: ${unit})` : base;
+}
+
 function checkShortAnswer(q, userVal) {
   if (!userVal || !String(userVal).trim()) return false;
-  const clean = String(userVal).trim().replace(',', '.').replace(/\s+/g, '');
-  const accepts = (q.accept || [q.answer]).map(a => String(a).trim().replace(',', '.'));
-  return accepts.includes(clean);
+  const u = parseNumericToken(userVal);
+  if (!u.str) return false;
+  const rawList = Array.isArray(q.accept) && q.accept.length ? q.accept : [q.answer];
+  for (const cand of rawList) {
+    if (cand === null || cand === undefined || !String(cand).trim()) continue;
+    const c = parseNumericToken(cand);
+    if (Number.isFinite(u.num) && Number.isFinite(c.num)) {
+      if (Math.abs(u.num - c.num) <= 1e-6) return true;
+    }
+    if (c.str && u.str === c.str) return true;
+  }
+  return false;
 }
 
 function buildPassageHtml(q, pages, idxNum, btnId) {
@@ -1022,9 +1077,16 @@ function renderDuoLessonStep() {
         </div>
       </div>`).join('') + `</div>`;
   } else {
+    const sUnit = extractShortUnit(q);
     inputHtml = `
       <div style="margin-top:8px;">
-        <input type="text" id="lessonShortInput" class="short-input" placeholder="Nhập đáp án (VD: 4 hoặc 1,25)..." autocomplete="off" />
+        <div class="nx-short-row">
+          <input type="text" inputmode="decimal" id="lessonShortInput" class="short-input" placeholder="Chỉ nhập số (VD: 300 hoặc 12,5)..." autocomplete="off" />
+          ${sUnit ? `<span class="nx-short-unit-pill">${sUnit}</span>` : ''}
+        </div>
+        <div style="font-size:12px;font-weight:700;color:var(--text-muted);margin-top:6px;">
+          💡 Chỉ cần điền <b>số</b>${sUnit ? ` theo đơn vị <b>${sUnit}</b> (không cần gõ "${sUnit}")` : ' (không cần gõ đơn vị)'}.
+        </div>
       </div>`;
   }
 
@@ -2287,7 +2349,7 @@ function renderProfileView() {
             🛡️ Lỗi cần vá (Admin)
           </button>
           <button class="duo-btn duo-btn-blue duo-btn-sm" onclick="forceUpdateApp()">
-            🔄 Cập nhật bản mới (v38)
+            🔄 Cập nhật bản mới (v39)
           </button>
         </div>
         ${window.DuoWidget ? DuoWidget.renderNotifSettingsHtml() : ''}
@@ -2536,12 +2598,17 @@ function renderQuestion() {
     const hasKey = Boolean(String(q.answer || '').trim());
     const reveal = quizState.submitted || (quizState.mode === 'practice' && quizState.answers[keyId + '_checked']);
     const isOk = hasKey && checkShortAnswer(q, val);
+    const sUnit = extractShortUnit(q);
     bodyHtml = `
-      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-        <input type="text" id="shortInput" class="duo-short-inp" style="max-width:260px;" value="${String(val).replace(/"/g, '&quot;')}" placeholder="Nhập kết quả..." ${quizState.submitted ? 'disabled' : ''} />
+      <div class="nx-short-row">
+        <input type="text" inputmode="decimal" id="shortInput" class="duo-short-inp" style="max-width:240px;" value="${String(val).replace(/"/g, '&quot;')}" placeholder="Chỉ điền số..." ${quizState.submitted ? 'disabled' : ''} />
+        ${sUnit ? `<span class="nx-short-unit-pill">${sUnit}</span>` : ''}
         ${hasKey && quizState.mode === 'practice' && !quizState.submitted ? `<button class="duo-btn duo-btn-blue duo-btn-sm" id="btnCheckShort">Kiểm tra</button>` : ''}
       </div>
-      ${reveal ? `<div class="explain-box">${!hasKey ? `📝 <strong>Đề không bật giải đáp án:</strong> Đáp số bạn nhập là <strong>${val || '(bỏ trống)'}</strong>.` : (isOk ? 'Chính xác!' : `Chưa đúng. Đáp án đúng là <strong>${q.answer}</strong>.`)}${q.explain ? `<div style="margin-top:6px;"><strong>Lời giải:</strong> ${q.explain}</div>` : ''}</div>` : ''}`;
+      <div style="font-size:12px;font-weight:700;color:var(--text-muted);margin-top:6px;">
+        💡 Chỉ cần nhập <b>giá trị số</b>${sUnit ? ` (đơn vị đề yêu cầu: <b>${sUnit}</b> — không cần gõ chữ "${sUnit}")` : ' (không cần gõ đơn vị)'}.
+      </div>
+      ${reveal ? `<div class="explain-box">${!hasKey ? `📝 <strong>Đề không bật giải đáp án:</strong> Đáp số bạn nhập là <strong>${val || '(bỏ trống)'}</strong>.` : (isOk ? 'Chính xác!' : `Chưa đúng. Đáp án đúng là <strong>${formatShortAnswerDisplay(q)}</strong>.`)}${q.explain ? `<div style="margin-top:6px;"><strong>Lời giải:</strong> ${q.explain}</div>` : ''}</div>` : ''}`;
   }
 
   const qContent = isCropped ? `<div class="q-crop-frame" id="qCropFrame"></div>` : `<div class="q-text">${q.question}</div>${imgHtml}`;
@@ -3257,3 +3324,10 @@ if (window.DuoChallenge) {
   const incomingCh = DuoChallenge.parseFromUrl();
   if (incomingCh) setTimeout(() => DuoChallenge.showIncomingCard(incomingCh), 350);
 }
+// Tự mở Camera bắn ảnh sang Laptop nếu mở từ mã QR (?scan_sync=CODE)
+try {
+  const syncParam = new URLSearchParams(window.location.search).get('scan_sync');
+  if (syncParam && window.DuoScanner && DuoScanner.openPhoneSender) {
+    setTimeout(() => DuoScanner.openPhoneSender(syncParam), 260);
+  }
+} catch {}

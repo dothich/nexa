@@ -4,7 +4,154 @@ import { sendWebPush } from './webpush.js';
 import { handleScanExam } from './scanner.js';
 
 export class ScanProxyDO extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.sockets = new Set();
+    this.photos = null;
+    this.seq = 0;
+  }
+
+  async ensureLoaded() {
+    if (this.photos !== null) return;
+    const saved = await this.ctx.storage.get('sync_room_v1');
+    if (saved && saved.expiresAt > Date.now() && Array.isArray(saved.photos)) {
+      this.photos = saved.photos;
+      this.seq = Number(saved.seq) || saved.photos.length;
+    } else {
+      this.photos = [];
+      this.seq = 0;
+    }
+  }
+
+  async persistRoom() {
+    // Lưu tối đa 16 ảnh vào storage dự phòng (RAM giữ đủ 20 ảnh), tự hết hạn sau 45 phút
+    try {
+      await this.ctx.storage.put('sync_room_v1', {
+        photos: this.photos.slice(-16),
+        seq: this.seq,
+        expiresAt: Date.now() + 45 * 60 * 1000
+      });
+    } catch {}
+  }
+
+  broadcast(payload) {
+    const msg = JSON.stringify(payload);
+    for (const ws of [...this.sockets]) {
+      try {
+        ws.send(msg);
+      } catch {
+        this.sockets.delete(ws);
+      }
+    }
+  }
+
   async fetch(request) {
+    const url = new URL(request.url);
+    const p = url.pathname;
+
+    if (p.startsWith('/_sync/')) {
+      await this.ensureLoaded();
+
+      // WebSocket real-time channel (Laptop & Điện thoại đồng bộ < 100ms)
+      if (p === '/_sync/ws') {
+        if ((request.headers.get('Upgrade') || '').toLowerCase() !== 'websocket') {
+          return jsonResp(request, { ok: false, error: 'Expected WebSocket upgrade' }, 426);
+        }
+        const pair = new WebSocketPair();
+        const [client, server] = Object.values(pair);
+        server.accept();
+        this.sockets.add(server);
+
+        try {
+          server.send(JSON.stringify({
+            type: 'init',
+            seq: this.seq,
+            peers: this.sockets.size,
+            photos: this.photos
+          }));
+        } catch {}
+
+        server.addEventListener('message', evt => {
+          try {
+            const msg = JSON.parse(String(evt.data || '{}'));
+            if (msg.type === 'ping') server.send(JSON.stringify({ type: 'pong', ts: Date.now(), peers: this.sockets.size }));
+          } catch {}
+        });
+        const cleanup = () => {
+          this.sockets.delete(server);
+          this.broadcast({ type: 'peers', peers: this.sockets.size });
+        };
+        server.addEventListener('close', cleanup);
+        server.addEventListener('error', cleanup);
+        this.broadcast({ type: 'peers', peers: this.sockets.size });
+
+        return new Response(null, { status: 101, webSocket: client });
+      }
+
+      if (p === '/_sync/state' && request.method === 'GET') {
+        const after = Number(url.searchParams.get('after') || 0);
+        const delta = after > 0 ? this.photos.filter(ph => (ph.seq || 0) > after) : this.photos;
+        return jsonResp(request, {
+          ok: true,
+          seq: this.seq,
+          total: this.photos.length,
+          peers: this.sockets.size,
+          photos: delta
+        });
+      }
+
+      if (p === '/_sync/photo' && request.method === 'POST') {
+        const body = await request.json().catch(() => ({}));
+        const dataUrl = String(body.dataUrl || '').trim();
+        if (!dataUrl.startsWith('data:image/') || dataUrl.length > 900000) {
+          return jsonResp(request, { ok: false, error: 'Ảnh không hợp lệ hoặc vượt quá giới hạn dung lượng.' }, 400);
+        }
+        if (this.photos.length >= 20) {
+          return jsonResp(request, { ok: false, error: 'Phiên chụp đã đạt tối đa 20 trang!' }, 400);
+        }
+        this.seq += 1;
+        const photo = {
+          id: String(body.id || `sp_${Date.now()}_${this.seq}`).slice(0, 64),
+          seq: this.seq,
+          dataUrl,
+          rot: Number(body.rot) || 0,
+          name: String(body.name || `Ảnh điện thoại ${this.seq}`).slice(0, 80),
+          sourceTag: 'PHONE',
+          sentAt: Number(body.sentAt) || Date.now(),
+          receivedAt: Date.now()
+        };
+        this.photos.push(photo);
+        // Broadcast tức thì qua WebSocket trước khi await storage -> độ trễ < 50ms!
+        this.broadcast({ type: 'photo_added', seq: this.seq, total: this.photos.length, photo });
+        this.ctx.waitUntil(this.persistRoom());
+        return jsonResp(request, {
+          ok: true,
+          id: photo.id,
+          seq: this.seq,
+          total: this.photos.length,
+          peers: this.sockets.size,
+          receivedAt: photo.receivedAt
+        });
+      }
+
+      if (p.startsWith('/_sync/photo/') && request.method === 'DELETE') {
+        const photoId = decodeURIComponent(p.slice('/_sync/photo/'.length));
+        this.photos = this.photos.filter(ph => ph.id !== photoId);
+        this.broadcast({ type: 'photo_removed', id: photoId, total: this.photos.length });
+        this.ctx.waitUntil(this.persistRoom());
+        return jsonResp(request, { ok: true, id: photoId, total: this.photos.length });
+      }
+
+      if (p === '/_sync/clear' && request.method === 'POST') {
+        this.photos = [];
+        this.broadcast({ type: 'cleared', total: 0 });
+        this.ctx.waitUntil(this.persistRoom());
+        return jsonResp(request, { ok: true, total: 0 });
+      }
+
+      return jsonResp(request, { ok: false, error: 'Not Found' }, 404);
+    }
+
     return await handleScanExam(request, this.env, jsonResp);
   }
 }
@@ -58,7 +205,7 @@ function corsHeaders(request) {
   return {
     'Access-Control-Allow-Origin': origin,
     'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Admin-Key',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Admin-Key, X-Key-Slot',
     'Access-Control-Max-Age': '86400',
     'Vary': 'Origin'
   };
@@ -164,11 +311,51 @@ export default {
 
       if (path === '/api/scan-exam' && request.method === 'POST') {
         if (env.SCAN_PROXY) {
-          const id = env.SCAN_PROXY.idFromName('us-west-scanner-v1');
+          const slotRaw = Number(request.headers.get('X-Key-Slot') || 0);
+          const slot = Number.isFinite(slotRaw) ? Math.abs(Math.floor(slotRaw)) % 3 : 0;
+          const id = env.SCAN_PROXY.idFromName(`us-west-scanner-slot-${slot}`);
           const stub = env.SCAN_PROXY.get(id, { locationHint: 'wnam' });
           return await stub.fetch(request);
         }
         return await handleScanExam(request, env, jsonResp);
+      }
+
+      // ==================== REALTIME PHONE -> LAPTOP PHOTO SYNC (< 3s VIA DURABLE OBJECT + WS) ====================
+      if (path === '/api/scan-sync/account-room') {
+        const authed = await getAuthedUser(request, env);
+        if (!authed) return jsonResp(request, { ok: false, error: 'Chưa đăng nhập.' }, 401);
+        await env.DB.prepare(`CREATE TABLE IF NOT EXISTS active_scan_rooms (
+          username TEXT PRIMARY KEY,
+          code TEXT NOT NULL,
+          updated_at INTEGER NOT NULL
+        )`).run();
+        if (request.method === 'POST') {
+          const body = await request.json().catch(() => ({}));
+          const code = String(body.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+          if (code.length < 4) return jsonResp(request, { ok: false, error: 'Mã phòng không hợp lệ.' }, 400);
+          await env.DB.prepare(
+            `INSERT INTO active_scan_rooms (username, code, updated_at) VALUES (?, ?, ?)
+             ON CONFLICT(username) DO UPDATE SET code=excluded.code, updated_at=excluded.updated_at`
+          ).bind(authed.user.username, code, Date.now()).run();
+          return jsonResp(request, { ok: true, code });
+        }
+        if (request.method === 'GET') {
+          const row = await env.DB.prepare('SELECT code, updated_at FROM active_scan_rooms WHERE username = ?')
+            .bind(authed.user.username).first();
+          const fresh = row && (Date.now() - Number(row.updated_at) < 30 * 60 * 1000);
+          return jsonResp(request, { ok: true, code: fresh ? row.code : null, updatedAt: fresh ? row.updated_at : null });
+        }
+      }
+
+      const syncMatch = path.match(/^\/api\/scan-sync\/([A-Za-z0-9]{4,10})(\/.*)$/);
+      if (syncMatch && env.SCAN_PROXY) {
+        const roomCode = syncMatch[1].toUpperCase();
+        const subPath = syncMatch[2];
+        const doId = env.SCAN_PROXY.idFromName(`sync-room-${roomCode}`);
+        const stub = env.SCAN_PROXY.get(doId, { locationHint: 'apac' });
+        const fwdUrl = new URL(request.url);
+        fwdUrl.pathname = `/_sync${subPath}`;
+        return await stub.fetch(new Request(fwdUrl.toString(), request));
       }
 
       if (path === '/api/register' && request.method === 'POST') {

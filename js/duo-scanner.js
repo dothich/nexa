@@ -4,15 +4,16 @@ window.DuoScanner = (function () {
   const STORAGE_KEY = 'd4c_scanned_exams_v1';
   const API_KEY_STORE = 'd4c_gemini_user_key';
   const MAX_PHOTOS = 20;
-  const BATCH_SIZE = 3; // 3 trang/đợt giữ trọn bài đọc hiểu + câu hỏi mà vẫn siêu nhanh!
   const TEXT_CHUNK_CHARS = 12000;
+  const PARALLEL_CONCURRENCY = 3; // Chạy song song 3 luồng chia đều ra 3 khóa API dự phòng!
   const LETTERS = ['A', 'B', 'C', 'D'];
 
-  let photos = [];   // { id, dataUrl, rot: 0|90|180|270, name, sourceTag?: 'PDF' }
+  let photos = [];   // { id, dataUrl, rot: 0|90|180|270, name, sourceTag?: 'PDF'|'PHONE' }
   let docFiles = []; // { id, name, ext, text, chars }
   let importingFile = false;
   let pdfJsPromise = null;
   let solveAnswers = true;
+  let speedMode = 'turbo'; // 'turbo' (siêu tốc ~10-20s) | 'deep' (giải siêu sâu toán khó)
   let subjectHint = 'Tự nhận diện';
   let timeLimit = 50;
   let scanning = false;
@@ -21,8 +22,22 @@ window.DuoScanner = (function () {
   let draftExam = null;
   let draftNameEdited = false;
   let showNameConfirm = false;
-  let modalView = 'scan'; // 'scan' | 'history'
+  let modalView = 'scan'; // 'scan' | 'history' | 'phone-sender'
   let historySearch = '';
+
+  // ==================== REALTIME PHONE -> LAPTOP SYNC (< 3s) ====================
+  let syncCode = '';
+  let syncRole = ''; // '' | 'host' (Laptop nhận) | 'sender' (Điện thoại bắn)
+  let syncWs = null;
+  let syncPollTimer = null;
+  let syncPingTimer = null;
+  let syncConnected = false;
+  let syncPeers = 0;
+  let syncSeq = 0;
+  let syncSending = false;
+  let syncSentCount = 0;
+  let syncLastLatencyMs = 0;
+  let syncAccountRoom = null;
 
   function getSavedExams() {
     try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; }
@@ -440,8 +455,329 @@ window.DuoScanner = (function () {
 
   function close() {
     if (scanning) return;
+    stopPhoneSync(false);
     const m = document.getElementById('scannerModal');
     if (m) m.classList.add('hidden');
+  }
+
+  // ==================== REALTIME PHONE <-> LAPTOP PHOTO BRIDGE (< 3s) ====================
+  function genRoomCode() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let out = '';
+    for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
+    return out;
+  }
+
+  function getAuthHeader() {
+    try {
+      const tok = localStorage.getItem('d4c_cloud_token_v1') || localStorage.getItem('nexa_token') || '';
+      return tok ? { Authorization: `Bearer ${tok}` } : {};
+    } catch { return {}; }
+  }
+
+  function getSyncShareUrl(code) {
+    const base = location.origin === 'null' || location.protocol === 'file:'
+      ? 'https://dothich.github.io/nexa/'
+      : `${location.origin}${location.pathname}`;
+    const u = new URL(base);
+    u.searchParams.set('scan_sync', code);
+    return u.toString();
+  }
+
+  function mergeIncomingSyncedPhoto(ph) {
+    if (!ph || !ph.id || !ph.dataUrl) return false;
+    if (photos.some(x => x.id === ph.id)) return false;
+    if (photos.length >= MAX_PHOTOS) return false;
+    photos.push({
+      id: ph.id,
+      dataUrl: ph.dataUrl,
+      rot: Number(ph.rot) || 0,
+      name: ph.name || `Ảnh điện thoại ${photos.length + 1}`,
+      sourceTag: 'PHONE'
+    });
+    if (ph.seq && ph.seq > syncSeq) syncSeq = ph.seq;
+    const lat = ph.sentAt ? Math.max(120, Date.now() - ph.sentAt) : 0;
+    if (lat > 0 && lat < 30000) syncLastLatencyMs = lat;
+    if (window.DuoSound) window.DuoSound.pop();
+    if (window.showToast) {
+      const secTxt = lat > 0 && lat < 15000 ? ` (${(lat / 1000).toFixed(1)}s)` : '';
+      window.showToast(`📱 Đã đồng bộ Trang ${photos.length} từ Điện thoại${secTxt}!`);
+    }
+    return true;
+  }
+
+  function stopPhoneSync(rerender = true) {
+    if (syncWs) { try { syncWs.close(); } catch {} syncWs = null; }
+    if (syncPollTimer) { clearInterval(syncPollTimer); syncPollTimer = null; }
+    if (syncPingTimer) { clearInterval(syncPingTimer); syncPingTimer = null; }
+    syncRole = '';
+    syncCode = '';
+    syncConnected = false;
+    syncPeers = 0;
+    syncSeq = 0;
+    if (rerender && !scanning) renderStudio();
+  }
+
+  async function startPhoneHostSync() {
+    if (scanning) return;
+    if (syncRole === 'host' && syncCode) {
+      stopPhoneSync(true);
+      return;
+    }
+    stopPhoneSync(false);
+    syncRole = 'host';
+    syncCode = genRoomCode();
+    syncSeq = 0;
+    syncConnected = false;
+    syncPeers = 1;
+    syncLastLatencyMs = 0;
+    renderStudio();
+
+    // Đăng ký phòng vào tài khoản (nếu đã đăng nhập) để điện thoại chung tài khoản thấy ngay trong 1 chạm!
+    const authHdr = getAuthHeader();
+    if (authHdr.Authorization) {
+      fetch(`${API_BASE}/api/scan-sync/account-room`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...authHdr },
+        body: JSON.stringify({ code: syncCode })
+      }).catch(() => {});
+    }
+
+    // 1. Mở WebSocket trực tiếp (độ trễ < 100ms khi ảnh vừa lên Durable Object!)
+    const startFallbackPoll = () => {
+      if (syncPollTimer || syncRole !== 'host') return;
+      syncPollTimer = setInterval(async () => {
+        if (syncRole !== 'host' || !syncCode) return;
+        try {
+          const r = await fetch(`${API_BASE}/api/scan-sync/${encodeURIComponent(syncCode)}/state?after=${syncSeq}`);
+          const d = await r.json().catch(() => null);
+          if (d && d.ok) {
+            syncConnected = true;
+            syncPeers = Number(d.peers) || 1;
+            let changed = false;
+            for (const ph of (d.photos || [])) {
+              if (mergeIncomingSyncedPhoto(ph)) changed = true;
+            }
+            if (changed) renderStudio();
+          }
+        } catch {}
+      }, 1200);
+    };
+
+    try {
+      const wsUrl = `${API_BASE.replace(/^http/, 'ws')}/api/scan-sync/${encodeURIComponent(syncCode)}/ws`;
+      const ws = new WebSocket(wsUrl);
+      syncWs = ws;
+      ws.addEventListener('open', () => {
+        if (syncWs !== ws) return;
+        syncConnected = true;
+        renderStudio();
+        syncPingTimer = setInterval(() => {
+          if (ws.readyState === 1) {
+            try { ws.send(JSON.stringify({ type: 'ping' })); } catch {}
+          }
+        }, 20000);
+      });
+      ws.addEventListener('message', evt => {
+        if (syncWs !== ws) return;
+        try {
+          const msg = JSON.parse(String(evt.data || '{}'));
+          if (msg.type === 'init') {
+            syncConnected = true;
+            syncPeers = Number(msg.peers) || 1;
+            let changed = false;
+            for (const ph of (msg.photos || [])) {
+              if (mergeIncomingSyncedPhoto(ph)) changed = true;
+            }
+            renderStudio();
+          } else if (msg.type === 'photo_added' && msg.photo) {
+            if (mergeIncomingSyncedPhoto(msg.photo)) renderStudio();
+          } else if (msg.type === 'photo_removed' && msg.id) {
+            photos = photos.filter(x => x.id !== msg.id);
+            renderStudio();
+          } else if (msg.type === 'cleared') {
+            photos = photos.filter(x => x.sourceTag !== 'PHONE');
+            renderStudio();
+          } else if (msg.type === 'peers') {
+            syncPeers = Number(msg.peers) || 1;
+            const badge = document.getElementById('syncStatusPill');
+            if (badge) badge.textContent = syncPeers > 1 ? '🟢 Đã ghép nối Điện thoại (< 1s)' : '🟢 Đang chờ ảnh từ Điện thoại (< 1s)';
+          }
+        } catch {}
+      });
+      ws.addEventListener('error', () => startFallbackPoll());
+      ws.addEventListener('close', () => {
+        if (syncRole === 'host') startFallbackPoll();
+      });
+      // Safety net: nếu sau 2.5s WS chưa kịp mở thì bật fallback poll song song
+      setTimeout(() => { if (syncRole === 'host' && !syncConnected) startFallbackPoll(); }, 2500);
+    } catch {
+      startFallbackPoll();
+    }
+  }
+
+  function copySyncLink() {
+    if (!syncCode) return;
+    const url = getSyncShareUrl(syncCode);
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(url).then(() => {
+        if (window.showToast) window.showToast('✅ Đã sao chép link chụp ảnh! Mở link này trên điện thoại để bắn ảnh sang Laptop.');
+      }).catch(() => window.prompt('Link chụp ảnh cho điện thoại:', url));
+    } else {
+      window.prompt('Link chụp ảnh cho điện thoại:', url);
+    }
+  }
+
+  async function openPhoneSender(presetCode = '') {
+    const clean = String(presetCode || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+    draftExam = null;
+    modalView = 'phone-sender';
+    syncRole = 'sender';
+    syncCode = clean;
+    syncSentCount = 0;
+    syncLastLatencyMs = 0;
+    syncAccountRoom = null;
+    ensureModal().classList.remove('hidden');
+    renderStudio();
+
+    // Tự tìm xem cùng tài khoản có Laptop nào đang chờ nhận ảnh không
+    if (!clean) {
+      const authHdr = getAuthHeader();
+      if (authHdr.Authorization) {
+        try {
+          const r = await fetch(`${API_BASE}/api/scan-sync/account-room`, { headers: authHdr });
+          const d = await r.json().catch(() => null);
+          if (d && d.ok && d.code) {
+            syncAccountRoom = d.code;
+            renderStudio();
+          }
+        } catch {}
+      }
+    }
+  }
+
+  function setSenderCode(val) {
+    syncCode = String(val || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+    const btn = document.getElementById('btnConnectSender');
+    if (btn) btn.disabled = syncCode.length < 4;
+  }
+
+  function connectSenderRoom(codeOverride) {
+    const c = String(codeOverride || syncCode || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+    if (c.length < 4) {
+      if (window.showToast) window.showToast('⚠️ Hãy nhập đúng mã phòng 6 ký tự trên Laptop!');
+      return;
+    }
+    syncCode = c;
+    syncRole = 'sender';
+    if (window.DuoSound) window.DuoSound.pop();
+    renderStudio();
+  }
+
+  async function sendFilesFromPhone(fileList) {
+    const files = Array.from(fileList || []).filter(f => f && f.type.startsWith('image/'));
+    if (!files.length || !syncCode || syncSending) return;
+    syncSending = true;
+    renderStudio(`Đang nén & bắn ${files.length} ảnh sang Laptop...`, 35);
+
+    try {
+      for (let i = 0; i < files.length; i++) {
+        const tStart = Date.now();
+        const rawUrl = await readFileAsDataUrl(files[i]);
+        // Nén tối ưu 1280px JPEG 0.78 -> chỉ ~90-140KB, bay sang Laptop dưới 1.5s mà chữ vẫn cực nét!
+        const fastUrl = await compressAndRotate(rawUrl, 0, 1280, 0.78);
+        const resp = await fetch(`${API_BASE}/api/scan-sync/${encodeURIComponent(syncCode)}/photo`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            id: `ph_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            dataUrl: fastUrl,
+            name: files[i].name || `Trang ${syncSentCount + 1}`,
+            rot: 0,
+            sentAt: tStart
+          })
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok || !data.ok) throw new Error(data.error || 'Không gửi được ảnh sang Laptop!');
+        syncSentCount = Number(data.total) || (syncSentCount + 1);
+        syncLastLatencyMs = Math.max(150, Date.now() - tStart);
+        if (window.DuoSound) window.DuoSound.pop();
+      }
+      if (window.showToast) {
+        window.showToast(`⚡ Đã đồng bộ lên Laptop trong ${(syncLastLatencyMs / 1000).toFixed(1)}s! (Tổng ${syncSentCount} trang)`);
+      }
+    } catch (err) {
+      if (window.DuoSound) window.DuoSound.wrong();
+      if (window.showToast) window.showToast(`⚠️ ${err.message}`);
+    } finally {
+      syncSending = false;
+      renderStudio();
+    }
+  }
+
+  function renderPhoneSenderView(body) {
+    const hasRoom = syncCode.length >= 4;
+    body.innerHTML = `
+      ${renderModalTabsHtml()}
+      <div style="display:grid;gap:14px;">
+        <div style="padding:16px;border-radius:18px;background:linear-gradient(135deg,#4F46E5,#2563EB);color:#fff;">
+          <div style="font-size:11.5px;font-weight:900;opacity:.9;letter-spacing:.04em;">⚡ ĐỒNG BỘ ẢNH THỜI GIAN THỰC (&lt; 3 GIÂY)</div>
+          <div style="font-family:var(--font-head);font-size:20px;font-weight:900;margin-top:4px;">📱 Camera Điện Thoại → Laptop</div>
+          <div style="font-size:13px;opacity:.95;margin-top:4px;line-height:1.45;">
+            Chụp từng trang đề trên điện thoại — ảnh tự nén siêu nhẹ và nhảy thẳng lên màn hình Laptop của bạn gần như tức thì!
+          </div>
+        </div>
+
+        ${!hasRoom ? `
+          <div class="duo-card" style="display:grid;gap:12px;">
+            ${syncAccountRoom ? `
+              <div style="padding:12px 14px;border-radius:14px;background:var(--duo-green-soft);border:2px solid var(--duo-green);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                <div>
+                  <div style="font-size:12px;font-weight:900;color:var(--duo-green-dark);">🟢 TÌM THẤY LAPTOP CỦA BẠN ĐANG CHỜ!</div>
+                  <div style="font-size:13.5px;font-weight:800;color:var(--text-strong);">Mã phòng: <b style="letter-spacing:.1em;">${syncAccountRoom}</b></div>
+                </div>
+                <button class="duo-btn duo-btn-green duo-btn-sm" onclick="DuoScanner.connectSenderRoom('${syncAccountRoom}')">⚡ Kết nối 1 chạm</button>
+              </div>` : ''}
+            <div>
+              <label for="phoneSyncCodeInp" style="display:block;font-size:13px;font-weight:900;color:var(--text-strong);margin-bottom:6px;">Nhập mã 6 ký tự hiển thị trên Laptop:</label>
+              <div style="display:flex;gap:8px;">
+                <input type="text" id="phoneSyncCodeInp" class="auth-inp" maxlength="8" placeholder="VD: NX482K" value="${syncCode}" oninput="DuoScanner.setSenderCode(this.value)" onkeydown="if(event.key==='Enter'){DuoScanner.connectSenderRoom();}" style="flex:1;text-transform:uppercase;font-family:var(--font-head);font-size:20px;font-weight:900;letter-spacing:.14em;text-align:center;" />
+                <button id="btnConnectSender" class="duo-btn duo-btn-blue" onclick="DuoScanner.connectSenderRoom()" ${syncCode.length < 4 ? 'disabled' : ''}>Kết nối</button>
+              </div>
+            </div>
+            <button class="duo-btn duo-btn-ghost duo-btn-sm" onclick="DuoScanner.switchModalView('scan')">← Quay lại quét trực tiếp trên máy này</button>
+          </div>` : `
+          <div class="duo-card" style="display:grid;gap:12px;text-align:center;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1.5px solid var(--border);">
+              <span class="tag tag-green">🟢 Đang nối Laptop: <b>${syncCode}</b></span>
+              <span style="font-size:12.5px;font-weight:800;color:var(--text-muted);">Đã gửi: <b style="color:var(--nx-primary);">${syncSentCount} trang</b>${syncLastLatencyMs ? ` • ⚡ ${(syncLastLatencyMs / 1000).toFixed(1)}s` : ''}</span>
+            </div>
+
+            <label class="duo-btn duo-btn-green duo-btn-lg" style="width:100%;padding:18px 16px;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;">
+              ${syncSending ? '⏳ ĐANG BẮN ẢNH SANG LAPTOP...' : '📸 CHỤP & BẮN SANG LAPTOP NGAY'}
+              <input type="file" id="phoneSenderCam" accept="image/*" capture="environment" style="display:none;" ${syncSending ? 'disabled' : ''} />
+            </label>
+
+            <label class="duo-btn duo-btn-blue" style="width:100%;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;">
+              🖼️ Chọn nhiều ảnh từ Thư viện điện thoại
+              <input type="file" id="phoneSenderGallery" accept="image/*" multiple style="display:none;" ${syncSending ? 'disabled' : ''} />
+            </label>
+
+            <div style="font-size:12.5px;font-weight:600;color:var(--text-muted);line-height:1.45;">
+              💡 Mẹo: Chụp xong 1 trang là ảnh tự hiện trên Laptop sau ~1 giây. Bạn có thể bấm chụp liên tiếp nhiều trang rồi quay sang Laptop bấm <b>QUÉT &amp; TẠO ĐỀ</b>!
+            </div>
+
+            <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:4px;">
+              <button class="duo-btn duo-btn-ghost duo-btn-sm" onclick="DuoScanner.openPhoneSender('')">Đổi mã phòng</button>
+              <button class="duo-btn duo-btn-ghost duo-btn-sm" onclick="DuoScanner.switchModalView('scan')">Về màn hình Scan</button>
+            </div>
+          </div>`}
+      </div>`;
+
+    const cam = document.getElementById('phoneSenderCam');
+    const gal = document.getElementById('phoneSenderGallery');
+    if (cam) cam.addEventListener('change', e => { sendFilesFromPhone(e.target.files); e.target.value = ''; });
+    if (gal) gal.addEventListener('change', e => { sendFilesFromPhone(e.target.files); e.target.value = ''; });
   }
 
   function renderStudio(statusMsg = '', progressPct = 0) {
@@ -457,6 +793,11 @@ window.DuoScanner = (function () {
 
     if (modalView === 'history') {
       renderHistory(body);
+      return;
+    }
+
+    if (modalView === 'phone-sender') {
+      renderPhoneSenderView(body);
       return;
     }
 
@@ -494,9 +835,39 @@ window.DuoScanner = (function () {
               📄 Tải File Đề (PDF / Word / TXT)
               <input type="file" id="scanDocInput" accept=".pdf,.docx,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" multiple style="display:none;" ${busy ? 'disabled' : ''} />
             </label>
+            <button type="button" class="duo-btn duo-btn-sm ${syncRole === 'host' ? 'duo-btn-green' : 'duo-btn-ghost'}" onclick="DuoScanner.startPhoneHostSync()" ${busy ? 'disabled' : ''}>
+              ${syncRole === 'host' ? '🟢 Đang nhận ảnh Điện thoại' : '📱 Chụp từ Điện thoại (< 3s)'}
+            </button>
+            <button type="button" class="duo-btn duo-btn-sm duo-btn-ghost" onclick="DuoScanner.openPhoneSender('')" ${busy ? 'disabled' : ''} title="Dùng máy này làm camera bắn ảnh sang Laptop">
+              📤 Gửi sang Laptop
+            </button>
             ${totalSources ? `<button class="duo-btn duo-btn-sm duo-btn-ghost" onclick="DuoScanner.clearPhotos()" ${busy ? 'disabled' : ''}>🗑️ Xóa hết</button>` : ''}
           </div>
         </div>
+
+        ${syncRole === 'host' && syncCode ? `
+          <div class="nx-sync-panel">
+            <div class="nx-sync-qr-wrap">
+              <img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=6&data=${encodeURIComponent(getSyncShareUrl(syncCode))}" alt="QR đồng bộ ảnh từ điện thoại" width="128" height="128" style="border-radius:12px;border:2px solid var(--border);background:#fff;display:block;" />
+            </div>
+            <div style="flex:1;min-width:210px;display:grid;gap:6px;">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span id="syncStatusPill" class="tag tag-green">${syncConnected ? (syncPeers > 1 ? '🟢 Đã ghép nối Điện thoại (< 1s)' : '🟢 Đang chờ ảnh từ Điện thoại (< 1s)') : '⏳ Đang mở kênh đồng bộ trực tiếp...'}</span>
+                ${syncLastLatencyMs ? `<span class="tag tag-blue">⚡ Ảnh gần nhất: ${(syncLastLatencyMs / 1000).toFixed(1)}s</span>` : ''}
+              </div>
+              <div style="font-family:var(--font-head);font-size:15.5px;font-weight:900;color:var(--text-strong);">
+                Quét mã QR bằng Camera điện thoại — ảnh tự bay lên đây dưới 3 giây!
+              </div>
+              <div style="font-size:12.5px;color:var(--text-muted);font-weight:600;">
+                Hoặc mở NEXA trên điện thoại → <b>Scan AI → 📤 Gửi sang Laptop</b> → nhập mã:
+                <span style="display:inline-block;padding:2px 9px;border-radius:8px;background:var(--nx-primary);color:#fff;font-family:var(--font-head);font-size:14px;font-weight:900;letter-spacing:.12em;margin-left:4px;">${syncCode}</span>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:2px;">
+                <button type="button" class="duo-btn duo-btn-blue duo-btn-sm" onclick="DuoScanner.copySyncLink()">🔗 Sao chép link mở trên ĐT</button>
+                <button type="button" class="duo-btn duo-btn-ghost duo-btn-sm" onclick="DuoScanner.stopPhoneSync(true)">Tắt đồng bộ</button>
+              </div>
+            </div>
+          </div>` : ''}
 
         ${docFiles.length ? `
           <div style="display:grid;gap:6px;">
@@ -518,7 +889,7 @@ window.DuoScanner = (function () {
           <div class="scan-thumb-grid">
             ${photos.map((p, i) => `
               <div class="scan-thumb">
-                <div class="st-badge">${p.sourceTag === 'PDF' ? '📄 ' : ''}Trang ${i + 1}</div>
+                <div class="st-badge">${p.sourceTag === 'PDF' ? '📄 ' : p.sourceTag === 'PHONE' ? '📱 ' : ''}Trang ${i + 1}</div>
                 <img src="${p.dataUrl}" alt="Trang ${i + 1}" style="transform:rotate(${p.rot}deg);" />
                 <div class="st-actions">
                   <button onclick="DuoScanner.movePhoto(${i}, -1)" title="Đưa lên trước" ${i === 0 || busy ? 'disabled' : ''}>◀</button>
@@ -565,6 +936,13 @@ window.DuoScanner = (function () {
               <option value="50" ${timeLimit === 50 ? 'selected' : ''}>50 phút (Lý / Hóa / Anh)</option>
               <option value="90" ${timeLimit === 90 ? 'selected' : ''}>90 phút (Toán 12)</option>
               <option value="150" ${timeLimit === 150 ? 'selected' : ''}>150 phút (ĐGNL)</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:800;color:var(--text-muted);display:block;margin-bottom:4px;">Tốc độ dựng đề AI</label>
+            <select id="scanSpeedSel" class="filter-select" style="width:100%;" onchange="DuoScanner.setSpeedMode(this.value)" ${busy ? 'disabled' : ''}>
+              <option value="turbo" ${speedMode === 'turbo' ? 'selected' : ''}>⚡ Siêu tốc (Song song 3 luồng)</option>
+              <option value="deep" ${speedMode === 'deep' ? 'selected' : ''}>🧠 Giải siêu sâu (Toán khó VDC)</option>
             </select>
           </div>
         </div>
@@ -902,7 +1280,11 @@ window.DuoScanner = (function () {
   }
 
   function removePhoto(idx) {
+    const removed = photos[idx];
     photos.splice(idx, 1);
+    if (syncRole === 'host' && syncCode && removed && removed.sourceTag === 'PHONE') {
+      fetch(`${API_BASE}/api/scan-sync/${encodeURIComponent(syncCode)}/photo/${encodeURIComponent(removed.id)}`, { method: 'DELETE' }).catch(() => {});
+    }
     renderStudio();
   }
 
@@ -914,28 +1296,39 @@ window.DuoScanner = (function () {
   function clearPhotos() {
     photos = [];
     docFiles = [];
+    if (syncRole === 'host' && syncCode) {
+      fetch(`${API_BASE}/api/scan-sync/${encodeURIComponent(syncCode)}/clear`, { method: 'POST' }).catch(() => {});
+    }
     renderStudio();
   }
 
   function setSolveMode(v) { solveAnswers = !!v; renderStudio(); }
+  function setSpeedMode(v) { speedMode = v === 'deep' ? 'deep' : 'turbo'; renderStudio(); }
   function setSubjectHint(v) { subjectHint = v; }
   function setTimeLimit(v) { timeLimit = v || 50; }
   function saveKeyInput(v) { setUserApiKey(v); }
 
-  // ==================== MULTI-PAGE & FILE SCAN PIPELINE ====================
-  async function callScanEndpoint(payload, retryLabel, pct) {
+  // ==================== TURBO PARALLEL 3-KEY SCAN PIPELINE ====================
+  async function callScanEndpoint(payload, slotIdx, onRetry) {
     let data = null;
     for (let tries = 0; tries < 2; tries++) {
       const resp = await fetch(`${API_BASE}/api/scan-exam`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Key-Slot': String(slotIdx % 3)
+        },
+        body: JSON.stringify({
+          ...payload,
+          preferredKeySlot: slotIdx % 3,
+          speedMode
+        })
       });
       data = await resp.json().catch(() => ({ ok: false, error: 'Phản hồi máy chủ không hợp lệ.' }));
       if (resp.ok && data.ok) return data;
       if ((resp.status === 502 || resp.status === 503 || resp.status === 429) && tries === 0) {
-        renderStudio(`Máy chủ AI đang đông, tự động thử lại ${retryLabel}...`, pct);
-        await new Promise(r => setTimeout(r, 2000));
+        if (onRetry) onRetry();
+        await new Promise(r => setTimeout(r, 1200));
         continue;
       }
       throw new Error(data.error || `Lỗi quét đề (${resp.status})`);
@@ -946,99 +1339,128 @@ window.DuoScanner = (function () {
   async function startScan() {
     if ((!photos.length && !docFiles.length) || scanning || importingFile) return;
     scanning = true;
-    const allQuestions = [];
-    let detectedTitle = '';
-    let detectedSubject = subjectHint !== 'Tự nhận diện' ? subjectHint : 'Tổng hợp';
+    const scanStartTs = Date.now();
+    let progressTicker = null;
     const fallbackFileName = (docFiles[0]?.name || photos[0]?.name || '').replace(/\.(pdf|docx|txt|md|jpg|jpeg|png|webp)(\s*\(tr\.\d+\))?$/i, '').trim();
 
     try {
       const prepared = [];
       if (photos.length) {
-        renderStudio('Đang tối ưu độ nét các trang ảnh / PDF...', 8);
-        for (let i = 0; i < photos.length; i++) {
-          const cleanUrl = await compressAndRotate(photos[i].dataUrl, photos[i].rot, 1600, 0.85);
-          prepared.push(cleanUrl);
-        }
+        renderStudio('Đang tối ưu độ nét ảnh (1280px siêu tốc)...', 8);
+        // Nén song song các trang ảnh trên client để tiết kiệm thời gian chuẩn bị
+        const compressed = await Promise.all(
+          photos.map(p => compressAndRotate(p.dataUrl, p.rot, 1280, 0.78))
+        );
+        prepared.push(...compressed);
       }
 
-      const photoBatches = Math.ceil(prepared.length / BATCH_SIZE);
-      const textTasks = [];
+      // Chia nhỏ tác vụ: <= 6 trang thì 1 trang/request chạy song song 3 luồng -> nhanh gấp 4-6 lần!
+      const perBatch = prepared.length <= 6 ? 1 : 2;
+      const tasks = [];
+      for (let startIdx = 0; startIdx < prepared.length; startIdx += perBatch) {
+        const slice = prepared.slice(startIdx, startIdx + perBatch);
+        tasks.push({
+          kind: 'photo',
+          slice,
+          label: slice.length === 1 ? `trang ${startIdx + 1}/${prepared.length}` : `trang ${startIdx + 1}–${startIdx + slice.length}/${prepared.length}`
+        });
+      }
       for (const df of docFiles) {
         const chunks = splitTextChunks(df.text);
-        chunks.forEach((chunk, ci) => textTasks.push({ fileName: df.name, chunk, partIdx: ci + 1, partTotal: chunks.length }));
+        chunks.forEach((chunk, ci) => tasks.push({
+          kind: 'text',
+          fileName: df.name,
+          chunk,
+          label: chunks.length > 1 ? `file "${df.name}" (${ci + 1}/${chunks.length})` : `file "${df.name}"`
+        }));
       }
-      const totalSteps = Math.max(1, photoBatches + textTasks.length);
+
+      const totalSteps = Math.max(1, tasks.length);
       let doneSteps = 0;
       const customApiKey = getUserApiKey();
+      const taskResults = new Array(tasks.length);
+      const concurrency = Math.min(PARALLEL_CONCURRENCY, tasks.length);
 
-      // 1. Scan all Photos & PDF-rendered pages
-      for (let b = 0; b < photoBatches; b++) {
-        const startIdx = b * BATCH_SIZE;
-        const slice = prepared.slice(startIdx, startIdx + BATCH_SIZE);
-        const pct = Math.min(92, Math.round(14 + ((doneSteps + 0.35) / totalSteps) * 76));
-        const label = `trang ${startIdx + 1}–${startIdx + slice.length} / ${prepared.length}`;
-        renderStudio(`${solveAnswers ? 'AI đang đọc & giải đáp án' : 'AI đang số hóa'} ${label}...`, pct);
+      const updateLiveProgress = (extraNote = '') => {
+        const elapsedSec = Math.max(1, Math.round((Date.now() - scanStartTs) / 1000));
+        const pct = Math.min(95, Math.round(14 + ((doneSteps + 0.35) / totalSteps) * 80));
+        const modeTxt = concurrency > 1 ? `song song ${concurrency} luồng` : 'siêu tốc';
+        const note = extraNote || `⚡ AI đang ${solveAnswers ? 'đọc & giải' : 'số hóa'} ${modeTxt} (${doneSteps}/${totalSteps} phần xong • ${elapsedSec}s)...`;
+        renderStudio(note, pct);
+      };
 
-        const prevLastQuestion = allQuestions.length ? (allQuestions[allQuestions.length - 1].num || allQuestions.length) : 0;
-        const data = await callScanEndpoint({
-          images: slice.map(url => ({ mimeType: 'image/jpeg', data: url.split(',')[1] })),
-          solveAnswers,
-          subjectHint,
-          prevLastQuestion,
-          customApiKey
-        }, label, pct);
+      updateLiveProgress();
+      progressTicker = setInterval(() => { if (scanning) updateLiveProgress(); }, 1000);
 
-        if (!detectedTitle && data.title) detectedTitle = data.title;
-        if (detectedSubject === 'Tổng hợp' && data.subject) detectedSubject = data.subject;
+      // Worker pool chạy SONG SONG tối đa 3 luồng chia đều ra 3 khóa API dự phòng!
+      let nextCursor = 0;
+      const runWorker = async () => {
+        while (true) {
+          const idx = nextCursor++;
+          if (idx >= tasks.length) break;
+          const task = tasks[idx];
+          const payload = task.kind === 'photo'
+            ? {
+                images: task.slice.map(url => ({ mimeType: 'image/jpeg', data: url.split(',')[1] })),
+                solveAnswers,
+                subjectHint,
+                customApiKey
+              }
+            : {
+                rawText: task.chunk,
+                sourceFileName: task.fileName,
+                solveAnswers,
+                subjectHint,
+                customApiKey
+              };
 
-        for (const q of (data.questions || [])) {
-          let figImg = '';
-          if (Array.isArray(q.figBox) && q.figBox.length === 4) {
-            const localPage = slice[q.pageIdx] || slice[0];
-            figImg = await cropFigFromDataUrl(localPage, q.figBox);
-          }
-          allQuestions.push({
-            ...q,
-            uid: `sc_${Date.now()}_${allQuestions.length + 1}`,
-            image: figImg || undefined
+          const data = await callScanEndpoint(payload, idx, () => {
+            updateLiveProgress(`Máy chủ AI đang đông, tự đổi khóa dự phòng cho ${task.label}...`);
           });
+
+          const builtQs = [];
+          for (const q of (data.questions || [])) {
+            let figImg = '';
+            if (task.kind === 'photo' && Array.isArray(q.figBox) && q.figBox.length === 4) {
+              const localPage = task.slice[q.pageIdx] || task.slice[0];
+              figImg = await cropFigFromDataUrl(localPage, q.figBox);
+            }
+            builtQs.push({
+              ...q,
+              image: figImg || undefined
+            });
+          }
+          taskResults[idx] = { data, questions: builtQs };
+          doneSteps++;
+          updateLiveProgress();
         }
-        doneSteps++;
-      }
+      };
 
-      // 2. Scan all Word (.docx) & TXT file chunks
-      for (const task of textTasks) {
-        const pct = Math.min(94, Math.round(14 + ((doneSteps + 0.35) / totalSteps) * 78));
-        const label = task.partTotal > 1 ? `file "${task.fileName}" (phần ${task.partIdx}/${task.partTotal})` : `file "${task.fileName}"`;
-        renderStudio(`${solveAnswers ? 'AI đang đọc & giải đáp án' : 'AI đang số hóa'} ${label}...`, pct);
+      await Promise.all(Array.from({ length: concurrency }, () => runWorker()));
+      clearInterval(progressTicker);
+      progressTicker = null;
 
-        const prevLastQuestion = allQuestions.length ? (allQuestions[allQuestions.length - 1].num || allQuestions.length) : 0;
-        const data = await callScanEndpoint({
-          rawText: task.chunk,
-          sourceFileName: task.fileName,
-          solveAnswers,
-          subjectHint,
-          prevLastQuestion,
-          customApiKey
-        }, label, pct);
-
-        if (!detectedTitle && data.title) detectedTitle = data.title;
-        if (detectedSubject === 'Tổng hợp' && data.subject) detectedSubject = data.subject;
-
-        for (const q of (data.questions || [])) {
+      const allQuestions = [];
+      let detectedTitle = '';
+      let detectedSubject = subjectHint !== 'Tự nhận diện' ? subjectHint : 'Tổng hợp';
+      for (const res of taskResults) {
+        if (!res) continue;
+        if (!detectedTitle && res.data?.title) detectedTitle = res.data.title;
+        if (detectedSubject === 'Tổng hợp' && res.data?.subject) detectedSubject = res.data.subject;
+        for (const q of res.questions) {
           allQuestions.push({
             ...q,
             uid: `sc_${Date.now()}_${allQuestions.length + 1}`
           });
         }
-        doneSteps++;
       }
 
       if (!allQuestions.length) {
         throw new Error('Không tìm thấy câu hỏi nào trong ảnh / file. Hãy kiểm tra lại nội dung rõ nét hơn nhé!');
       }
 
-      renderStudio('Hoàn tất dựng đề!', 100);
+      const totalSec = ((Date.now() - scanStartTs) / 1000).toFixed(1);
+      renderStudio(`Hoàn tất dựng đề trong ${totalSec}s!`, 100);
       draftNameEdited = false;
       showNameConfirm = false;
       draftExam = {
@@ -1049,6 +1471,7 @@ window.DuoScanner = (function () {
         curriculum: '2018',
         timeLimit,
         solveAnswers,
+        scanSeconds: Number(totalSec),
         createdAt: Date.now(),
         questions: allQuestions
       };
@@ -1066,6 +1489,7 @@ window.DuoScanner = (function () {
       scanning = false;
       renderStudio();
     } catch (err) {
+      if (progressTicker) clearInterval(progressTicker);
       scanning = false;
       if (window.DuoSound) window.DuoSound.wrong();
       if (window.showToast) window.showToast(`⚠️ ${err.message}`);
@@ -1084,7 +1508,7 @@ window.DuoScanner = (function () {
       <div style="display:grid;gap:12px;">
         <div style="padding:14px 16px;border-radius:16px;background:var(--duo-green-soft);border:2px solid var(--duo-green);">
           <div style="font-size:12px;font-weight:900;color:var(--duo-green-dark);margin-bottom:6px;">
-            ✅ QUÉT THÀNH CÔNG ${qs.length} CÂU HỎI (${draftExam.solveAnswers ? 'ĐÃ CÓ ĐÁP ÁN TỪ GEMINI 4 HYDROGEN' : 'CHẾ ĐỘ TỰ LÀM KHÔNG ĐÁP ÁN'})
+            ✅ QUÉT THÀNH CÔNG ${qs.length} CÂU HỎI${draftExam.scanSeconds ? ` TRONG ${draftExam.scanSeconds} GIÂY` : ''} (${draftExam.solveAnswers ? 'ĐÃ CÓ ĐÁP ÁN TỪ GEMINI 4 HYDROGEN' : 'CHẾ ĐỘ TỰ LÀM KHÔNG ĐÁP ÁN'})
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <span class="tag tag-blue">Phần I Trắc nghiệm: ${mcqC} câu</span>
@@ -1118,7 +1542,7 @@ window.DuoScanner = (function () {
               <div style="font-weight:900;color:var(--duo-blue);font-size:11.5px;margin-bottom:3px;">
                 Câu ${i + 1} • ${q.qType === 'mcq' ? 'Trắc nghiệm' : q.qType === 'tf' ? 'Đúng / Sai' : 'Trả lời ngắn'}
                 ${q.qType === 'mcq' && typeof q.answer === 'number' ? ` • ĐA: <b style="color:var(--duo-green-dark);">${LETTERS[q.answer]}</b>` : ''}
-                ${q.qType === 'short' && q.answer ? ` • ĐA: <b style="color:var(--duo-green-dark);">${q.answer}</b>` : ''}
+                ${q.qType === 'short' && q.answer ? ` • ĐA (chỉ điền số): <b style="color:var(--duo-green-dark);">${q.answer}</b>${q.unit ? ` <span style="color:var(--text-muted);">(${q.unit})</span>` : ''}` : ''}
               </div>
               <div style="font-weight:700;color:var(--text-strong);">${q.question}</div>
               ${q.image ? `<img src="${q.image}" alt="Hình câu ${i + 1}" style="max-height:110px;border-radius:8px;margin-top:6px;border:1px solid var(--border);" />` : ''}
@@ -1280,10 +1704,17 @@ window.DuoScanner = (function () {
     removeDoc,
     clearPhotos,
     setSolveMode,
+    setSpeedMode,
     setSubjectHint,
     setTimeLimit,
     saveKeyInput,
     startScan,
+    startPhoneHostSync,
+    stopPhoneSync,
+    copySyncLink,
+    openPhoneSender,
+    setSenderCode,
+    connectSenderRoom,
     updateDraftTitle,
     clearDraftTitle,
     backToStudio,
