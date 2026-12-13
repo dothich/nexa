@@ -683,6 +683,7 @@ function renderLearnPath() {
     ${window.DuoWidget ? DuoWidget.renderWidgetHtml() : ''}
     ${window.DuoCoach ? DuoCoach.renderSmartCoachHtml() : ''}
     ${window.DuoBlitz ? DuoBlitz.renderLauncherCardHtml() : ''}
+    ${window.DuoScanner ? DuoScanner.renderSavedBannerHtml() : ''}
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px;flex-wrap:wrap;">
       <div>
         <div style="font-size:11.5px;font-weight:900;text-transform:uppercase;color:var(--duo-green-dark);letter-spacing:.06em;">100% Lý thuyết &amp; Hỏi Công thức • ${DuoPaths.getTheoryCount ? DuoPaths.getTheoryCount(activeCourse) : ''} câu (TN + Đúng/Sai)</div>
@@ -2189,7 +2190,7 @@ function renderProfileView() {
             ${DuoSound.isMuted() ? '🔇 Âm thanh: Đang tắt (Bấm để bật)' : '🔊 Âm thanh: Đang bật (Bấm để tắt)'}
           </button>
           <button class="duo-btn duo-btn-blue duo-btn-sm" onclick="forceUpdateApp()">
-            🔄 Cập nhật bản mới (v30)
+            🔄 Cập nhật bản mới (v31)
           </button>
         </div>
         ${window.DuoWidget ? DuoWidget.renderNotifSettingsHtml() : ''}

@@ -517,6 +517,7 @@ window.DuoScanner = (function () {
     const next = getSavedExams().filter(x => x.id !== examId);
     saveExamsList(next);
     if (window.renderBankView && window.activeTab === 'bank') window.renderBankView();
+    if (window.renderLearnPath) window.renderLearnPath();
     if (window.showToast) window.showToast('🗑️ Đã xóa đề tự scan.');
   }
 
