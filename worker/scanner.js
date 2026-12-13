@@ -85,6 +85,12 @@ ${solveRule}`;
 
 function fixBalancedDollar(str) {
   let s = String(str || '').trim();
+  // Repair LaTeX commands mangled when JSON.parse interprets \t, \f, \b, \r as control chars
+  s = s
+    .replace(/\t(ext|imes|an|o\b|heta|au|riangle|op)/g, '\\t$1')
+    .replace(/\f(rac|orall)/g, '\\f$1')
+    .replace(/\x08(eta|ar|egin|inom|ig|ot)/g, '\\b$1')
+    .replace(/\r(ight|ho|angle|m\b|ef)/g, '\\r$1');
   // Normalize \( ... \) and \[ ... \] into $...$ for KaTeX auto-render consistency
   s = s.replace(/\\\(([\s\S]*?)\\\)/g, '$$$1$$').replace(/\\\[([\s\S]*?)\\\]/g, '$$$1$$');
   // Replace escaped \$ temporarily to count real math $
