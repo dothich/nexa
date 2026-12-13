@@ -413,7 +413,83 @@ function buildPassageHtml(q, pages, idxNum, btnId) {
     </div>`;
 }
 
-// ==================== SCREEN & TAB ROUTING ====================
+// ==================== SCREEN, TAB ROUTING & ANTI-EXIT GUARD (v41) ====================
+let pendingSwReload = false;
+const ACTIVE_QUIZ_SESSION_KEY = 'nexa_active_quiz_v1';
+const ACTIVE_QUIZ_CACHE_KEY = 'nexa_active_exam_cache_v1';
+
+function isUserActivelyStudying() {
+  return (activeScreen === 'quiz' && !!quizState.exam && !quizState.submitted)
+    || (activeScreen === 'lesson' && !!duoLesson.active);
+}
+
+function clearActiveQuizPointer() {
+  try {
+    localStorage.removeItem(ACTIVE_QUIZ_SESSION_KEY);
+    localStorage.removeItem(ACTIVE_QUIZ_CACHE_KEY);
+  } catch {}
+}
+
+function getActiveQuizPointer() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(ACTIVE_QUIZ_SESSION_KEY) || 'null');
+    if (!raw || !raw.examId || !raw.savedAt) return null;
+    if (Date.now() - Number(raw.savedAt) > 24 * 60 * 60 * 1000) return null;
+    return raw;
+  } catch { return null; }
+}
+
+function renderResumeSessionBannerHtml() {
+  const ptr = getActiveQuizPointer();
+  if (!ptr) return '';
+  const minsAgo = Math.max(1, Math.round((Date.now() - ptr.savedAt) / 60000));
+  const timeStr = minsAgo < 60 ? `${minsAgo} phút trước` : `${Math.round(minsAgo / 60)} giờ trước`;
+  return `
+    <div id="resumeSessionBanner" style="padding:14px 18px;border-radius:18px;background:linear-gradient(135deg,color-mix(in srgb,var(--nx-primary) 12%,var(--surface)),color-mix(in srgb,var(--duo-gold) 12%,var(--surface)));border:2px solid var(--nx-primary);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;box-shadow:0 8px 22px rgba(79,70,229,0.14);">
+      <div style="min-width:0;flex:1;">
+        <div style="font-size:11px;font-weight:900;color:var(--nx-primary);letter-spacing:.05em;">🔄 KHÔI PHỤC BÀI LÀM DỞ (${timeStr})</div>
+        <div style="font-family:var(--font-head);font-size:16px;font-weight:900;color:var(--text-strong);margin-top:2px;">${ptr.title || 'Đề thi NEXA'}</div>
+        <div style="font-size:12.5px;font-weight:700;color:var(--text-muted);margin-top:2px;">Đang ở Câu ${(ptr.currentIdx || 0) + 1} / ${ptr.total || '?'} • Đã trả lời ${ptr.doneCount || 0} câu • Đã tự lưu nháp an toàn</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="duo-btn duo-btn-green duo-btn-sm" onclick="resumeInterruptedQuiz()">▶️ Tiếp tục làm ngay</button>
+        <button class="duo-btn duo-btn-ghost duo-btn-sm" onclick="dismissInterruptedQuiz()">Bỏ qua</button>
+      </div>
+    </div>`;
+}
+
+async function resumeInterruptedQuiz() {
+  const ptr = getActiveQuizPointer();
+  if (!ptr) return;
+  // Ưu tiên mở tức thì (0ms, dùng được cả khi mất mạng) từ bản cache của phiên đang làm dở!
+  try {
+    const cached = JSON.parse(localStorage.getItem(ACTIVE_QUIZ_CACHE_KEY) || 'null');
+    if (cached && cached.id === ptr.examId && Array.isArray(cached.questions) && cached.questions.length) {
+      launchInteractiveQuiz({
+        ...cached,
+        questions: cached.questions.map(q => ({ ...q }))
+      });
+      return;
+    }
+  } catch {}
+  if (ptr.isCommunityOrScan && window.DuoScanner?.launchCommunityExam) {
+    await DuoScanner.launchCommunityExam(ptr.examId);
+    return;
+  }
+  if (ptr.subKey && BANK_SUBJECT_KEYS.includes(ptr.subKey)) {
+    await openInteractiveExam(ptr.subKey, ptr.examId);
+    return;
+  }
+  dismissInterruptedQuiz();
+}
+window.resumeInterruptedQuiz = resumeInterruptedQuiz;
+
+function dismissInterruptedQuiz() {
+  clearActiveQuizPointer();
+  document.getElementById('resumeSessionBanner')?.remove();
+}
+window.dismissInterruptedQuiz = dismissInterruptedQuiz;
+
 function setScreen(scr) {
   activeScreen = scr;
   document.getElementById('appShell').classList.toggle('hidden', scr !== 'shell');
@@ -423,7 +499,22 @@ function setScreen(scr) {
   document.body.classList.toggle('in-quiz-room', scr === 'quiz');
   document.getElementById('coursePopover').classList.add('hidden');
   document.getElementById('nodePopover')?.classList.add('hidden');
-  if (scr === 'shell' && window.DuoCoach) DuoCoach.toggleScratchpad(false);
+  if (scr === 'quiz' || scr === 'lesson') {
+    // Đẩy history guard chống nút Back / vuốt cạnh trái điện thoại làm thoát ngang bài thi!
+    try {
+      if (!history.state || history.state.nexaGuard !== scr) {
+        history.pushState({ nexaGuard: scr }, '');
+      }
+    } catch {}
+  }
+  if (scr === 'shell') {
+    if (window.DuoCoach) DuoCoach.toggleScratchpad(false);
+    if (pendingSwReload) {
+      pendingSwReload = false;
+      setTimeout(() => window.location.reload(), 120);
+      return;
+    }
+  }
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
@@ -785,6 +876,7 @@ function renderLearnPath() {
   }
 
   let html = `
+    ${renderResumeSessionBannerHtml()}
     <div class="nx-bento-top">
       ${window.DuoWidget ? DuoWidget.renderWidgetHtml() : ''}
       ${renderCommandStatusBento(state, cm)}
@@ -1396,7 +1488,7 @@ async function renderUserCommunityBank() {
           </div>
         </div>
         <div class="exam-card-title">${ex.title}</div>
-        <div class="exam-card-meta">👤 ${ex.author || 'Thành viên NEXA'} • ${ex.questionCount || 0} câu • ⏱ ${ex.timeLimit || 50}p${dt ? ` • ${dt}` : ''}</div>
+        <div class="exam-card-meta">👤 ${ex.author || ex.authorName || 'Thành viên NEXA'} • ${ex.questionCount || ex.qCount || 0} câu • ⏱ ${ex.timeLimit || 50}p${dt ? ` • ${dt}` : ''}</div>
         <div class="exam-card-actions" style="display:flex;gap:6px;flex-wrap:wrap;">
           <button class="duo-btn duo-btn-green duo-btn-sm" style="flex:1;" onclick="DuoScanner.launchCommunityExam('${ex.id}')">${isDone ? 'Làm lại đề' : '🚀 Vào phòng thi'}</button>
           <button class="duo-btn duo-btn-blue duo-btn-sm" onclick="DuoScanner.openVerifyForExam('${ex.id}')" title="Tra mạng &amp; kiểm chứng chuẩn xác lại đề này">🎯 Chuẩn xác</button>
@@ -2351,7 +2443,7 @@ function renderProfileView() {
             🛡️ Lỗi cần vá (Admin)
           </button>
           <button class="duo-btn duo-btn-blue duo-btn-sm" onclick="forceUpdateApp()">
-            🔄 Cập nhật bản mới (v40)
+            🔄 Cập nhật bản mới (v41)
           </button>
         </div>
         ${window.DuoWidget ? DuoWidget.renderNotifSettingsHtml() : ''}
@@ -2501,6 +2593,13 @@ function launchInteractiveQuiz(cfg) {
       quizState.answers = draft.answers;
       quizState.flags = draft.flags || {};
       quizState.seconds = draft.seconds || 0;
+      if (Number.isInteger(draft.currentIdx) && draft.currentIdx >= 0 && draft.currentIdx < cfg.questions.length) {
+        quizState.currentIdx = draft.currentIdx;
+      }
+      if (draft.mode === 'practice' || draft.mode === 'exam') {
+        quizState.mode = draft.mode;
+        document.querySelectorAll('#modeSwitch button').forEach(b => b.classList.toggle('active', b.dataset.mode === quizState.mode));
+      }
     }
   } catch {}
 
@@ -2514,17 +2613,48 @@ function launchInteractiveQuiz(cfg) {
   const tBadge = document.getElementById('timerBadge');
   const tText = document.getElementById('timerText');
   if (tBadge) tBadge.classList.remove('timer-warn');
-  if (tText) tText.textContent = formatTime(quizState.limitSeconds - quizState.seconds);
+  if (tText) tText.textContent = quizState.mode === 'exam' ? formatTime(quizState.limitSeconds - quizState.seconds) : formatTime(quizState.seconds);
   setScreen('quiz');
+  saveQuizDraft();
   renderQuiz();
 }
 window.launchInteractiveQuiz = launchInteractiveQuiz;
 
 function saveQuizDraft() {
   if (!quizState.exam || quizState.submitted || quizState.exam.id.includes('quick') || quizState.exam.id === 'pt-all-moet') return;
-  localStorage.setItem(`ont12_draft_${quizState.exam.id}`, JSON.stringify({
-    answers: quizState.answers, flags: quizState.flags, seconds: quizState.seconds
-  }));
+  try {
+    localStorage.setItem(`ont12_draft_${quizState.exam.id}`, JSON.stringify({
+      answers: quizState.answers,
+      flags: quizState.flags,
+      seconds: quizState.seconds,
+      currentIdx: quizState.currentIdx,
+      mode: quizState.mode
+    }));
+    const isCommunityOrScan = typeof quizState.exam.id === 'string' && (quizState.exam.id.startsWith('scan_') || quizState.exam.id.startsWith('uex_'));
+    const doneCount = Object.keys(quizState.answers || {}).filter(k => !k.endsWith('_checked')).length;
+    localStorage.setItem(ACTIVE_QUIZ_SESSION_KEY, JSON.stringify({
+      examId: quizState.exam.id,
+      subKey: quizState.exam.challengeMeta?.sub || '',
+      title: quizState.exam.title || 'Đề thi NEXA',
+      subject: quizState.exam.subject || '',
+      isCommunityOrScan,
+      currentIdx: quizState.currentIdx,
+      total: quizState.questions.length,
+      doneCount,
+      savedAt: Date.now()
+    }));
+    // Lưu cache phiên đề đang mở để khôi phục 0ms nếu điện thoại bị tắt app nền / reload bất ngờ
+    const existingCache = localStorage.getItem(ACTIVE_QUIZ_CACHE_KEY);
+    if (!existingCache || !existingCache.includes(`"id":"${quizState.exam.id}"`)) {
+      const cacheStr = JSON.stringify(quizState.exam);
+      if (cacheStr.length < 700000) {
+        localStorage.setItem(ACTIVE_QUIZ_CACHE_KEY, cacheStr);
+      } else {
+        const leanExam = { ...quizState.exam, questions: quizState.questions.map(q => { const c = { ...q }; delete c.image; return c; }) };
+        localStorage.setItem(ACTIVE_QUIZ_CACHE_KEY, JSON.stringify(leanExam));
+      }
+    }
+  } catch {}
 }
 
 function formatTime(sec) {
@@ -2688,6 +2818,7 @@ function goTo(idx) {
   const nextG = quizState.questions[idx]?.passageGroup;
   if (nextG && nextG !== prevG) passageCollapsed = false;
   quizState.currentIdx = idx;
+  saveQuizDraft();
   renderQuiz();
   // KHÔNG tự cuộn tuốt lên đầu trang khi bấm Câu tiếp/Câu trước!
   // Chỉ chỉnh nhẹ về mép trên thẻ câu hỏi NẾU mép trên đang bị khuất lên phía trên khung nhìn (khi câu trước quá dài)
@@ -2743,6 +2874,7 @@ function renderPalette() {
 function submitQuiz() {
   quizState.submitted = true;
   localStorage.removeItem(`ont12_draft_${quizState.exam.id}`);
+  clearActiveQuizPointer();
   const tfTable = [0, 0.1, 0.25, 0.5, 1.0];
   const isSci = quizState.exam.type === 'physics-moet' || quizState.exam.type === 'chemistry-moet';
   const isMoet = isSci || quizState.exam.type === 'math-moet' || quizState.exam.type === 'english-moet';
@@ -2952,20 +3084,60 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   let swReloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (swReloaded) return;
+    // TUYỆT ĐỐI KHÔNG RELOAD cắt ngang khi người dùng đang làm bài thi hoặc trạm luyện!
+    if (isUserActivelyStudying()) {
+      pendingSwReload = true;
+      showToast('✨ Đã tải sẵn bản cập nhật mới — sẽ tự áp dụng sau khi bạn làm xong bài này!');
+      return;
+    }
     swReloaded = true;
     window.location.reload();
   });
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(reg => {
-      try { reg.update(); } catch {}
+      try { if (!isUserActivelyStudying()) reg.update(); } catch {}
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') {
+          if (isUserActivelyStudying()) {
+            // Chuyển app sang máy tính/Zalo rồi quay lại -> lưu nháp an toàn, KHÔNG kích hoạt SW reload!
+            saveQuizDraft();
+            return;
+          }
           try { reg.update(); } catch {}
+        } else if (isUserActivelyStudying()) {
+          saveQuizDraft();
         }
       });
     }).catch(() => {});
   });
 }
+
+// Bảo vệ chống bấm nút Back / vuốt cạnh trái điện thoại hoặc F5 làm thoát ngang bài thi!
+window.addEventListener('popstate', () => {
+  if (!isUserActivelyStudying()) return;
+  const ok = confirm('⚠️ Bạn đang làm bài dở! Có chắc chắn muốn thoát ra không?\n(Đáp án đã chọn vẫn được lưu tự động để làm tiếp sau)');
+  if (!ok) {
+    try { history.pushState({ nexaGuard: activeScreen }, ''); } catch {}
+    return;
+  }
+  if (activeScreen === 'quiz') {
+    saveQuizDraft();
+    clearActiveQuizPointer();
+  } else if (activeScreen === 'lesson') {
+    duoLesson.active = false;
+  }
+  setScreen('shell');
+  updateAllHUD();
+  if (activeTab === 'learn') renderLearnPath();
+  else if (activeTab === 'bank') renderBankView();
+});
+
+window.addEventListener('beforeunload', e => {
+  if (!isUserActivelyStudying()) return;
+  if (activeScreen === 'quiz') saveQuizDraft();
+  e.preventDefault();
+  e.returnValue = '';
+});
 
 // ==================== AUTH MODAL (REGISTER / LOGIN / AUTO-LOGIN) ====================
 function openAuthModal(mode = 'register') {
@@ -3151,6 +3323,7 @@ window.setDailyGoalUI = setDailyGoalUI;
 setInterval(() => {
   if (activeScreen === 'quiz' && quizState.exam && !quizState.submitted) {
     quizState.seconds++;
+    if (quizState.seconds % 10 === 0) saveQuizDraft();
     const badge = document.getElementById('timerBadge');
     if (quizState.mode === 'exam') {
       const rem = quizState.limitSeconds - quizState.seconds;
@@ -3190,9 +3363,19 @@ document.getElementById('btnExamChallenge')?.addEventListener('click', () => {
 
 // Exam room buttons
 document.getElementById('btnExamExit').addEventListener('click', () => {
+  if (!quizState.submitted) {
+    const doneCnt = Object.keys(quizState.answers || {}).filter(k => !k.endsWith('_checked')).length;
+    if (doneCnt > 0 || quizState.seconds >= 5) {
+      const ok = confirm(`Thoát phòng thi bây giờ? (Bạn đã trả lời ${doneCnt}/${quizState.questions.length} câu — toàn bộ bài làm vẫn được tự lưu nháp để mở lại làm tiếp!)`);
+      if (!ok) return;
+    }
+    saveQuizDraft();
+    clearActiveQuizPointer();
+  }
   setScreen('shell');
   updateAllHUD();
-  if (activeTab === 'bank') renderBankView();
+  if (activeTab === 'learn') renderLearnPath();
+  else if (activeTab === 'bank') renderBankView();
 });
 document.querySelectorAll('#modeSwitch button').forEach(b => b.addEventListener('click', () => {
   if (quizState.submitted) return;
