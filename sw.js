@@ -1,5 +1,5 @@
 // ==================== ÔNTHILỚP12 SERVICE WORKER (PWA OFFLINE ~2MB) ====================
-const CACHE_NAME = 'onthi12-shell-v24';
+const CACHE_NAME = 'onthi12-shell-v25';
 const EXAM_CACHE_NAME = 'onthi12-exams-v1';
 
 // Core App Shell + Full 1,734 Theory Questions + Full 2,585 ĐGNL Questions (~2 MB total)
@@ -29,6 +29,12 @@ const CORE_ASSETS = [
   './js/games/pc-minesweeper.js',
   './js/games/pc-snake.js',
   './js/games/pc-monopoly.js',
+  './js/games/mob-tinder.js',
+  './js/games/mob-balloon.js',
+  './js/games/mob-runner.js',
+  './js/games/mob-bomb.js',
+  './js/games/mob-tower.js',
+  './js/games/mob-slot.js',
   './js/duo-paths.js',
   './data.js',
   './data-tf.js',

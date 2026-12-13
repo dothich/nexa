@@ -16,7 +16,15 @@ window.D4CGame = (function () {
     { id: 'pc-boss',        platform: 'pc', num: 6,  file: 'pc-boss.js',        icon: '⚔️', name: 'Đấu Boss Chương (RPG)',     desc: 'Hạ gục 4 Trùm cuối: Tích Phân, Hạt Nhân, Polymer, Ngữ Pháp bằng combo chí mạng & kỹ năng!', tags: ['RPG', 'Kỹ năng', '4 Boss'], color: '#CE82FF' },
     { id: 'pc-minesweeper', platform: 'pc', num: 8,  file: 'pc-minesweeper.js', icon: '💣', name: 'Dò Mìn Lý Thuyết',          desc: 'Bàn cờ Dò Mìn 9×9 chuẩn flood-fill; bấm trúng bom được 1 cơ hội gỡ bom bằng câu Đúng/Sai 10s!', tags: ['Dò mìn 9×9', 'Đúng/Sai', 'Chiến thuật'], color: '#FF4B4B' },
     { id: 'pc-snake',       platform: 'pc', num: 9,  file: 'pc-snake.js',       icon: '🐍', name: 'Rắn Săn Đáp Án',            desc: 'Lái rắn bằng WASD / Mũi tên ăn đúng quả táo A/B/C/D tương ứng câu hỏi trên bảng!', tags: ['WASD / Mũi tên', 'Canvas', '4 môn'], color: '#10B981' },
-    { id: 'pc-monopoly',    platform: 'pc', num: 10, file: 'pc-monopoly.js',    icon: '🗺️', name: 'Cờ Tỉ Phú Ôn Thi',          desc: 'Đổ xúc xắc quanh bàn cờ 20 ô trường/Sở GD, giải câu hỏi để mua đất & đấu 1v1 với Cú Xanh Bot!', tags: ['Bàn cờ 1v1', 'Xúc xắc', '5 môn'], color: '#6366F1' }
+    { id: 'pc-monopoly',    platform: 'pc', num: 10, file: 'pc-monopoly.js',    icon: '🗺️', name: 'Cờ Tỉ Phú Ôn Thi',          desc: 'Đổ xúc xắc quanh bàn cờ 20 ô trường/Sở GD, giải câu hỏi để mua đất & đấu 1v1 với Cú Xanh Bot!', tags: ['Bàn cờ 6×6', 'Xúc xắc 3D', '5 môn'], color: '#6366F1' },
+
+    // ---------- 6 MOBILE GAMES (#1, #2, #5, #6, #7, #8) ----------
+    { id: 'mob-tinder',     platform: 'mobile', num: 1, file: 'mob-tinder.js',  icon: '👆', name: 'Quẹt Đúng / Sai Siêu Tốc', desc: 'Vuốt PHẢI = Đúng, vuốt TRÁI = Sai với hàng trăm nhận định lý thuyết & bẫy công thức!', tags: ['Vuốt 1 ngón', 'Đúng/Sai', 'Combo'], color: '#FF4B4B' },
+    { id: 'mob-balloon',    platform: 'mobile', num: 2, file: 'mob-balloon.js', icon: '🎈', name: 'Bắn Bóng Đáp Án',          desc: '4 quả bóng bay mang 4 đáp án bay lên liên tục; chạm vỡ đúng bóng trước khi bay mất!', tags: ['Chạm nhanh', 'Canvas dọc', '4 môn'], color: '#1CB0F6' },
+    { id: 'mob-runner',     platform: 'mobile', num: 5, file: 'mob-runner.js',  icon: '🏃', name: 'Chạy Đua Vượt Cổng',       desc: 'Vuốt trái/phải chuyển 3 làn đường đưa Cú Xanh chui đúng cổng đáp án đang lao tới!', tags: ['3 làn dọc', 'Vuốt làn', 'Canvas'], color: '#58CC02' },
+    { id: 'mob-bomb',       platform: 'mobile', num: 6, file: 'mob-bomb.js',    icon: '💣', name: 'Gỡ Bom 15 Giây',           desc: 'Chạm cắt đúng 1 trong 4 sợi dây màu (Đỏ/Xanh/Vàng/Tím) trước khi quả bom phát nổ!', tags: ['Cắt dây SVG', 'Hồi hộp', '4 môn'], color: '#EA580C' },
+    { id: 'mob-tower',      platform: 'mobile', num: 7, file: 'mob-tower.js',   icon: '🗼', name: 'Xây Tháp Công Thức',       desc: 'Mỗi câu trả lời đúng thả thêm 1 tầng tháp vút lên vũ trụ — lập kỷ lục tầng cao nhất!', tags: ['Xây tháp', 'Canvas dọc', '4 môn'], color: '#A855F7' },
+    { id: 'mob-slot',       platform: 'mobile', num: 8, file: 'mob-slot.js',    icon: '🎰', name: 'Máy Quay Xèng Ôn Tập',     desc: 'Quay 3 cuộn chọn Môn – Hệ số thưởng (x2/x3/x5/JACKPOT x8!) rồi giải câu hỏi ăn nổ hũ!', tags: ['Quay xèng', 'Nổ hũ 💎', '4 môn'], color: '#FFC800' }
   ];
 
   // Curated Grade 12 English Vocabulary for Type Racer & Memory
@@ -174,15 +182,15 @@ window.D4CGame = (function () {
     const wrap = document.getElementById('gamesHubWrap');
     if (!wrap) return;
     const bests = getBestMap();
-    const list = CATALOG;
+    const list = CATALOG.filter(g => g.platform === activePlatform);
     const playedCount = CATALOG.filter(g => Number(bests[g.id] || 0) > 0).length;
 
     wrap.innerHTML = `
-      <div class="hub-banner" style="background:linear-gradient(135deg,#7C3AED,#1CB0F6);margin-bottom:18px;">
+      <div class="hub-banner" style="background:linear-gradient(135deg,#7C3AED,#1CB0F6);margin-bottom:16px;">
         <div>
-          <div class="hub-kicker">💻 KHU TRÒ CHƠI HỌC THUẬT D4C • BẢN PC</div>
-          <h1 class="hub-title">8 Game Ôn Thi Lớp 12 Dành Riêng Cho PC</h1>
-          <p class="hub-desc">Tối ưu cho bàn phím, chuột &amp; màn hình rộng — vừa giải trí vừa thuộc công thức Toán • Lý • Hóa • Anh, tự cộng XP &amp; giữ chuỗi!</p>
+          <div class="hub-kicker">🎮 KHU TRÒ CHƠI HỌC THUẬT D4C</div>
+          <h1 class="hub-title">14 Game Ôn Thi Lớp 12 (8 PC + 6 Mobile)</h1>
+          <p class="hub-desc">Tự động nhận diện PC / Điện thoại — vừa giải trí vừa thuộc công thức Toán • Lý • Hóa • Anh, tự cộng XP &amp; giữ chuỗi!</p>
         </div>
         <div class="hub-banner-right">
           <div class="hub-progress-box">
@@ -191,6 +199,15 @@ window.D4CGame = (function () {
           </div>
           <button class="duo-btn duo-btn-white" onclick="DuoBlitz && DuoBlitz.openLauncher()">⚡ Đấu Trường 60s</button>
         </div>
+      </div>
+
+      <div class="arcade-platform-bar">
+        <button class="arcade-plat-btn ${activePlatform === 'pc' ? 'active' : ''}" onclick="D4CGame.setPlatform('pc')">
+          💻 Bản PC (8 game — Phím &amp; Chuột)
+        </button>
+        <button class="arcade-plat-btn ${activePlatform === 'mobile' ? 'active' : ''}" onclick="D4CGame.setPlatform('mobile')">
+          📱 Bản Mobile (6 game — Vuốt &amp; Chạm)
+        </button>
       </div>
 
       <div class="arcade-grid">
@@ -238,7 +255,7 @@ window.D4CGame = (function () {
     if (LOADED_SCRIPTS[file]) return Promise.resolve();
     return new Promise((resolve, reject) => {
       const s = document.createElement('script');
-      s.src = `js/games/${file}?v=24`;
+      s.src = `js/games/${file}?v=25`;
       s.onload = () => { LOADED_SCRIPTS[file] = true; resolve(); };
       s.onerror = () => reject(new Error('Không tải được file game ' + file));
       document.head.appendChild(s);
