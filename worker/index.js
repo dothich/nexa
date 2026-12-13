@@ -152,11 +152,13 @@ export default {
 
     try {
       if (path === '/api/health' && request.method === 'GET') {
+        const scannerKeys = [env.GEMINI_API_KEY, env.GEMINI_API_KEY_2, env.GEMINI_API_KEY_3].filter(Boolean).length;
         return jsonResp(request, {
           ok: true,
           service: 'onthi12-api',
           weekKey: currentWeekKey(),
-          scannerReady: Boolean(env.GEMINI_API_KEY)
+          scannerReady: scannerKeys > 0,
+          scannerKeys
         });
       }
 

@@ -13,7 +13,12 @@ window.DuoScanner = (function () {
   let timeLimit = 50;
   let scanning = false;
   let serverHasKey = null;
+  let serverKeyCount = 0;
   let draftExam = null;
+  let draftNameEdited = false;
+  let showNameConfirm = false;
+  let modalView = 'scan'; // 'scan' | 'history'
+  let historySearch = '';
 
   function getSavedExams() {
     try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; }
@@ -44,6 +49,7 @@ window.DuoScanner = (function () {
       const r = await fetch(`${API_BASE}/api/health`);
       const j = await r.json();
       serverHasKey = !!j.scannerReady;
+      serverKeyCount = Number(j.scannerKeys || (serverHasKey ? 1 : 0));
     } catch {
       serverHasKey = false;
     }
@@ -135,12 +141,127 @@ window.DuoScanner = (function () {
     return m;
   }
 
-  async function open() {
+  async function open(view = 'scan') {
     draftExam = null;
+    draftNameEdited = false;
+    showNameConfirm = false;
+    modalView = view === 'history' ? 'history' : 'scan';
     ensureModal().classList.remove('hidden');
     renderStudio();
     await checkServerKey();
     if (!draftExam && !scanning) renderStudio();
+  }
+
+  function openHistory() {
+    open('history');
+  }
+
+  function switchModalView(v) {
+    if (scanning) return;
+    modalView = v === 'history' ? 'history' : 'scan';
+    draftExam = null;
+    showNameConfirm = false;
+    if (window.DuoSound) window.DuoSound.pop();
+    renderStudio();
+  }
+
+  function renderModalTabsHtml() {
+    const cnt = getSavedExams().length;
+    return `
+      <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
+        <button class="duo-btn duo-btn-sm ${modalView === 'scan' ? 'duo-btn-blue' : 'duo-btn-ghost'}" style="flex:1;" onclick="DuoScanner.switchModalView('scan')" ${scanning ? 'disabled' : ''}>
+          📸 Scan Đề Mới
+        </button>
+        <button class="duo-btn duo-btn-sm ${modalView === 'history' ? 'duo-btn-green' : 'duo-btn-ghost'}" style="flex:1;" onclick="DuoScanner.switchModalView('history')" ${scanning ? 'disabled' : ''}>
+          📂 Lịch Sử Đề Tạo (${cnt})
+        </button>
+      </div>`;
+  }
+
+  function renderHistory(body) {
+    const all = getSavedExams();
+    const q = historySearch.trim().toLowerCase();
+    const list = q ? all.filter(ex => (ex.title || '').toLowerCase().includes(q) || (ex.subject || '').toLowerCase().includes(q)) : all;
+    const mascotHtml = window.DuoMascot ? window.DuoMascot.render('idle', 78, window.DuoState ? window.DuoState.get().equippedAcc : []) : '🐃';
+
+    body.innerHTML = `
+      ${renderModalTabsHtml()}
+      <div style="display:grid;gap:12px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div>
+            <div style="font-family:var(--font-head);font-size:17px;font-weight:900;color:var(--text-strong);">📂 Lịch Sử Đề Đã Tạo (${all.length} đề)</div>
+            <div style="font-size:12.5px;color:var(--text-muted);font-weight:600;">Mọi đề bạn đã scan đều lưu sẵn trên máy để mở ra làm lại bất cứ lúc nào!</div>
+          </div>
+          ${all.length >= 3 ? `<input type="text" class="filter-input-bare" style="max-width:240px;padding:7px 12px;border:2px solid var(--border);border-radius:12px;background:var(--bg);" placeholder="🔍 Tìm tên đề đã tạo..." value="${historySearch.replace(/"/g, '&quot;')}" oninput="DuoScanner.setHistorySearch(this.value)" />` : ''}
+        </div>
+
+        ${!list.length ? `
+          <div style="text-align:center;padding:28px 16px;border-radius:18px;background:var(--surface-soft);border:2px dashed var(--border);">
+            <div style="display:flex;justify-content:center;margin-bottom:8px;">${mascotHtml}</div>
+            <div style="font-family:var(--font-head);font-size:16px;font-weight:900;color:var(--text-strong);margin-bottom:4px;">
+              ${all.length ? 'Không tìm thấy đề nào khớp từ khóa!' : 'Bạn chưa tạo đề scan nào!'}
+            </div>
+            <p style="font-size:13px;color:var(--text-muted);font-weight:600;margin-bottom:14px;">
+              ${all.length ? 'Thử gõ từ khóa ngắn hơn nhé.' : 'Chụp ảnh đề giấy (1–12 trang), đặt tên dễ nhớ rồi lưu vào đây để luyện lại bất cứ lúc nào.'}
+            </p>
+            ${!all.length ? `<button class="duo-btn duo-btn-blue duo-btn-sm" onclick="DuoScanner.switchModalView('scan')">📸 Scan Đề Đầu Tiên Ngay</button>` : ''}
+          </div>` : `
+          <div style="display:grid;gap:10px;">
+            ${list.map(ex => {
+              const qs = ex.questions || [];
+              const mcqC = qs.filter(x => x.qType === 'mcq').length;
+              const tfC = qs.filter(x => x.qType === 'tf').length;
+              const shC = qs.filter(x => x.qType === 'short').length;
+              const dt = ex.createdAt ? new Date(ex.createdAt).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
+              return `
+                <div style="padding:14px 16px;border-radius:16px;background:var(--surface-soft);border:2px solid var(--border);display:grid;gap:10px;">
+                  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
+                    <div style="min-width:0;flex:1;">
+                      <div style="font-family:var(--font-head);font-size:15.5px;font-weight:900;color:var(--text-strong);word-break:break-word;">${ex.title}</div>
+                      <div style="font-size:12px;color:var(--text-muted);font-weight:700;margin-top:3px;">
+                        ${ex.subject || 'Tổng hợp'} • 🕒 ${dt || 'Đã lưu'} • ⏱ ${ex.timeLimit || 50} phút
+                      </div>
+                    </div>
+                    <span class="tag ${ex.solveAnswers ? 'tag-green' : 'tag-blue'}">${ex.solveAnswers ? '✅ Có ĐA AI' : '📝 Tự làm'}</span>
+                  </div>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <span class="tag tag-blue">${qs.length} câu tổng</span>
+                    ${mcqC ? `<span class="tag tag-green">${mcqC} TN</span>` : ''}
+                    ${tfC ? `<span class="tag tag-purple">${tfC} Đ/S</span>` : ''}
+                    ${shC ? `<span class="tag tag-gold">${shC} TLN</span>` : ''}
+                  </div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button class="duo-btn duo-btn-green duo-btn-sm" style="flex:1;" onclick="DuoScanner.launchSaved('${ex.id}')">🚀 Vào làm lại ngay</button>
+                    <button class="duo-btn duo-btn-ghost duo-btn-sm" onclick="DuoScanner.renameSaved('${ex.id}')">✏️ Đổi tên</button>
+                    <button class="duo-btn duo-btn-ghost duo-btn-sm" style="color:var(--duo-red);" onclick="DuoScanner.deleteSaved('${ex.id}')">🗑️ Xóa</button>
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>`}
+      </div>`;
+  }
+
+  function setHistorySearch(val) {
+    historySearch = String(val || '');
+    const body = document.getElementById('scannerModalBody');
+    if (body && modalView === 'history') renderHistory(body);
+  }
+
+  function renameSaved(examId) {
+    const saved = getSavedExams();
+    const hit = saved.find(x => x.id === examId);
+    if (!hit) return;
+    const nextTitle = window.prompt('Đặt tên mới cho đề thi này (để dễ tìm làm lại trong Lịch sử đề tạo):', hit.title || '');
+    if (nextTitle === null) return;
+    const clean = nextTitle.trim();
+    if (!clean) return;
+    hit.title = clean;
+    saveExamsList(saved);
+    if (window.DuoSound) window.DuoSound.pop();
+    if (window.showToast) window.showToast(`✅ Đã đổi tên thành "${clean}"!`);
+    renderStudio();
+    if (window.renderBankView && window.activeTab === 'bank') window.renderBankView();
+    if (window.renderLearnPath) window.renderLearnPath();
   }
 
   function close() {
@@ -160,7 +281,13 @@ window.DuoScanner = (function () {
       return;
     }
 
+    if (modalView === 'history') {
+      renderHistory(body);
+      return;
+    }
+
     body.innerHTML = `
+      ${renderModalTabsHtml()}
       <div class="scan-studio">
         <div class="scan-dropzone" id="scanDropzone">
           <div style="font-size:36px;line-height:1;margin-bottom:6px;">📷</div>
@@ -241,7 +368,7 @@ window.DuoScanner = (function () {
         <details class="scan-key-box" ${needsKey ? 'open' : ''}>
           <summary style="cursor:pointer;font-size:12.5px;font-weight:800;color:${needsKey ? 'var(--duo-red)' : 'var(--text-muted)'};">
             ${serverHasKey
-              ? '🔑 Kết nối API Gemini 4 Hydrogen: Đã sẵn sàng qua máy chủ D4C (tùy chọn nhập khóa riêng)'
+              ? `🔑 Kết nối API Gemini 4 Hydrogen: Đã sẵn sàng qua máy chủ D4C (${serverKeyCount >= 2 ? `${serverKeyCount} khóa dự phòng tự động đổi khi quá tải` : 'tùy chọn nhập khóa riêng'})`
               : (userKey ? '🔑 Đã lưu khóa API Google AI Studio cá nhân trên máy bạn' : '🔑 Nhập khóa API miễn phí Google AI Studio (Gemini 4 Hydrogen)')}
           </summary>
           <div style="margin-top:8px;display:grid;gap:6px;">
@@ -404,6 +531,8 @@ window.DuoScanner = (function () {
       }
 
       renderStudio('Hoàn tất dựng đề!', 100);
+      draftNameEdited = false;
+      showNameConfirm = false;
       draftExam = {
         id: `scan_${Date.now()}`,
         title: detectedTitle || `Đề tự Scan (${new Date().toLocaleDateString('vi-VN')})`,
@@ -420,6 +549,8 @@ window.DuoScanner = (function () {
       const saved = getSavedExams();
       saved.unshift(draftExam);
       saveExamsList(saved);
+      if (window.renderBankView && window.activeTab === 'bank') window.renderBankView();
+      if (window.renderLearnPath) window.renderLearnPath();
       if (window.DuoSound) window.DuoSound.fanfare();
       scanning = false;
       renderStudio();
@@ -431,7 +562,7 @@ window.DuoScanner = (function () {
     }
   }
 
-  // ==================== PREVIEW & LAUNCH ====================
+  // ==================== PREVIEW, NAMING PROMPT & LAUNCH ====================
   function renderPreview(body) {
     const qs = draftExam.questions || [];
     const mcqC = qs.filter(q => q.qType === 'mcq').length;
@@ -441,10 +572,9 @@ window.DuoScanner = (function () {
     body.innerHTML = `
       <div style="display:grid;gap:12px;">
         <div style="padding:14px 16px;border-radius:16px;background:var(--duo-green-soft);border:2px solid var(--duo-green);">
-          <div style="font-size:12px;font-weight:900;color:var(--duo-green-dark);margin-bottom:4px;">
+          <div style="font-size:12px;font-weight:900;color:var(--duo-green-dark);margin-bottom:6px;">
             ✅ QUÉT THÀNH CÔNG ${qs.length} CÂU HỎI (${draftExam.solveAnswers ? 'ĐÃ CÓ ĐÁP ÁN TỪ GEMINI 4 HYDROGEN' : 'CHẾ ĐỘ TỰ LÀM KHÔNG ĐÁP ÁN'})
           </div>
-          <input type="text" class="auth-inp" value="${draftExam.title.replace(/"/g, '&quot;')}" oninput="DuoScanner.updateDraftTitle(this.value)" style="font-weight:900;margin:6px 0 8px;" />
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <span class="tag tag-blue">Phần I Trắc nghiệm: ${mcqC} câu</span>
             <span class="tag tag-purple">Phần II Đúng/Sai: ${tfC} câu</span>
@@ -453,7 +583,25 @@ window.DuoScanner = (function () {
           </div>
         </div>
 
-        <div style="max-height:300px;overflow-y:auto;display:grid;gap:8px;padding-right:4px;" id="scanPreviewList">
+        <!-- Nhắc người dùng đặt tên đề trước khi vào làm để lưu vào Lịch sử đề tạo -->
+        <div style="padding:14px 16px;border-radius:16px;background:${showNameConfirm ? 'var(--duo-gold-soft)' : 'var(--duo-blue-soft)'};border:2.5px solid ${showNameConfirm ? 'var(--duo-gold)' : 'var(--duo-blue)'};">
+          <label for="scanDraftTitleInp" style="display:block;font-family:var(--font-head);font-size:14.5px;font-weight:900;color:var(--text-strong);margin-bottom:4px;">
+            ✏️ Bạn muốn đặt tên đề thi này là gì?
+          </label>
+          <div style="font-size:12.5px;font-weight:700;color:var(--text-muted);margin-bottom:8px;line-height:1.45;">
+            💡 Hãy đặt tên dễ nhớ (VD: <b>Đề KT 15p Lý Chương 2</b>, <b>Đề thi thử Toán THPT Chu Văn An</b>...) để hệ thống tự lưu vào mục <b>📂 Lịch sử đề tạo</b> — sau này bạn có thể mở ra làm lại bất cứ lúc nào!
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input type="text" id="scanDraftTitleInp" class="auth-inp" placeholder="Nhập tên đề thi của bạn..." value="${draftExam.title.replace(/"/g, '&quot;')}" oninput="DuoScanner.updateDraftTitle(this.value)" onkeydown="if(event.key==='Enter'){DuoScanner.launchDraft(true);}" style="font-weight:900;flex:1;background:var(--bg);" />
+            <button type="button" class="duo-btn duo-btn-sm duo-btn-ghost" onclick="DuoScanner.clearDraftTitle()" title="Xóa tên gợi ý để gõ tên mới">✕</button>
+          </div>
+          ${showNameConfirm ? `
+            <div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--bg);font-size:12.5px;font-weight:800;color:var(--duo-orange-dark);">
+              👆 Gợi ý: Bạn đang dùng tên tự động. Có thể gõ tên riêng ngay ở ô trên rồi bấm <b>Vào làm ngay</b>, hoặc bấm <b>Giữ tên này &amp; Vào làm luôn</b> bên dưới!
+            </div>` : ''}
+        </div>
+
+        <div style="max-height:240px;overflow-y:auto;display:grid;gap:8px;padding-right:4px;" id="scanPreviewList">
           ${qs.map((q, i) => `
             <div style="padding:10px 12px;border-radius:12px;border:1.5px solid var(--border);background:var(--surface-soft);font-size:13px;">
               <div style="font-weight:900;color:var(--duo-blue);font-size:11.5px;margin-bottom:3px;">
@@ -467,24 +615,44 @@ window.DuoScanner = (function () {
         </div>
 
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
-          <button class="duo-btn duo-btn-green duo-btn-lg" style="flex:1;" onclick="DuoScanner.launchDraft()">🚀 VÀO PHÒNG THI GIẢI NGAY</button>
+          ${showNameConfirm
+            ? `<button class="duo-btn duo-btn-green duo-btn-lg" style="flex:1;" onclick="DuoScanner.launchDraft(true)">✅ GIỮ TÊN NÀY &amp; VÀO LÀM LUÔN</button>`
+            : `<button class="duo-btn duo-btn-green duo-btn-lg" style="flex:1;" onclick="DuoScanner.launchDraft(false)">🚀 LƯU TÊN &amp; VÀO PHÒNG THI NGAY</button>`}
+          <button class="duo-btn duo-btn-ghost duo-btn-lg" onclick="DuoScanner.switchModalView('history')">📂 Lịch sử đề tạo</button>
           <button class="duo-btn duo-btn-ghost duo-btn-lg" onclick="DuoScanner.backToStudio()">← Quét đề khác</button>
         </div>
       </div>`;
 
     if (window.renderMathIn) window.renderMathIn(body);
+    setTimeout(() => {
+      const inp = document.getElementById('scanDraftTitleInp');
+      if (inp && showNameConfirm) { inp.focus(); inp.select(); }
+    }, 30);
   }
 
   function updateDraftTitle(val) {
     if (!draftExam) return;
+    draftNameEdited = true;
+    showNameConfirm = false;
     draftExam.title = val.trim() || draftExam.title;
     const saved = getSavedExams();
     const hit = saved.find(x => x.id === draftExam.id);
     if (hit) { hit.title = draftExam.title; saveExamsList(saved); }
   }
 
+  function clearDraftTitle() {
+    const inp = document.getElementById('scanDraftTitleInp');
+    if (inp) {
+      inp.value = '';
+      inp.focus();
+      draftNameEdited = true;
+    }
+  }
+
   function backToStudio() {
     draftExam = null;
+    draftNameEdited = false;
+    showNameConfirm = false;
     photos = [];
     renderStudio();
   }
@@ -501,8 +669,32 @@ window.DuoScanner = (function () {
     }
   }
 
-  function launchDraft() {
+  function launchDraft(forceProceed = false) {
     if (!draftExam) return;
+    const inp = document.getElementById('scanDraftTitleInp');
+    const typed = inp ? inp.value.trim() : '';
+    if (!typed) {
+      showNameConfirm = true;
+      if (window.showToast) window.showToast('✏️ Hãy nhập tên cho đề thi để dễ tìm làm lại trong Lịch sử đề tạo nhé!');
+      renderStudio();
+      return;
+    }
+    // Cập nhật tên mới nhất vào Lịch sử đề tạo
+    draftExam.title = typed;
+    const saved = getSavedExams();
+    const hit = saved.find(x => x.id === draftExam.id);
+    if (hit) { hit.title = draftExam.title; saveExamsList(saved); }
+
+    // Nhắc nhẹ 1 lần nếu người dùng chưa đặt tên riêng
+    if (!forceProceed && !draftNameEdited) {
+      showNameConfirm = true;
+      if (window.DuoSound) window.DuoSound.pop();
+      renderStudio();
+      return;
+    }
+
+    if (window.renderBankView && window.activeTab === 'bank') window.renderBankView();
+    if (window.renderLearnPath) window.renderLearnPath();
     const ex = draftExam;
     close();
     if (window.launchInteractiveQuiz) {
@@ -516,9 +708,10 @@ window.DuoScanner = (function () {
   function deleteSaved(examId) {
     const next = getSavedExams().filter(x => x.id !== examId);
     saveExamsList(next);
+    if (modalView === 'history') renderStudio();
     if (window.renderBankView && window.activeTab === 'bank') window.renderBankView();
     if (window.renderLearnPath) window.renderLearnPath();
-    if (window.showToast) window.showToast('🗑️ Đã xóa đề tự scan.');
+    if (window.showToast) window.showToast('🗑️ Đã xóa đề khỏi Lịch sử đề tạo.');
   }
 
   function renderSavedBannerHtml() {
@@ -527,15 +720,21 @@ window.DuoScanner = (function () {
       <div class="scan-entry-card">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
           <div>
-            <div style="font-size:11px;font-weight:900;color:var(--duo-blue);letter-spacing:.05em;">📸 AI EXAM SCANNER • GEMINI 4 HYDROGEN</div>
+            <div style="font-size:11px;font-weight:900;color:var(--duo-blue);letter-spacing:.05em;">📸 AI EXAM SCANNER • GEMINI 4 HYDROGEN (3 KHÓA DỰ PHÒNG)</div>
             <div style="font-family:var(--font-head);font-size:17px;font-weight:900;color:var(--text-strong);margin-top:2px;">Chụp 1–12 ảnh đề giấy → Biến thành đề thi tương tác ngay!</div>
-            <div style="font-size:12.5px;font-weight:600;color:var(--text-muted);margin-top:2px;">Tự tách chuẩn Trắc nghiệm / Đúng-Sai / Trả lời ngắn &amp; tùy chọn AI giải sẵn đáp án.</div>
+            <div style="font-size:12.5px;font-weight:600;color:var(--text-muted);margin-top:2px;">Tự tách chuẩn Trắc nghiệm / Đúng-Sai / Trả lời ngắn, đặt tên &amp; lưu vào <b>Lịch sử đề tạo</b> để làm lại bất cứ lúc nào.</div>
           </div>
-          <button class="duo-btn duo-btn-blue duo-btn-sm" onclick="DuoScanner.open()">📸 Scan Đề Ngay</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="duo-btn duo-btn-blue duo-btn-sm" onclick="DuoScanner.open('scan')">📸 Scan Đề Ngay</button>
+            <button class="duo-btn duo-btn-ghost duo-btn-sm" onclick="DuoScanner.openHistory()">📂 Lịch sử đề tạo (${saved.length})</button>
+          </div>
         </div>
         ${saved.length ? `
           <div style="margin-top:12px;padding-top:10px;border-top:1.5px solid var(--border);display:grid;gap:6px;">
-            <div style="font-size:12px;font-weight:900;color:var(--text-muted);">📂 ĐỀ TỰ SCAN CỦA BẠN (${saved.length})</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <span style="font-size:12px;font-weight:900;color:var(--text-muted);">📂 LỊCH SỬ ĐỀ TẠO GẦN ĐÂY (${saved.length})</span>
+              <button class="duo-btn duo-btn-sm duo-btn-ghost" style="padding:4px 10px;font-size:11.5px;" onclick="DuoScanner.openHistory()">Xem tất cả →</button>
+            </div>
             <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;">
               ${saved.slice(0, 6).map(ex => `
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:12px;background:var(--bg);border:1.5px solid var(--border);">
@@ -543,7 +742,8 @@ window.DuoScanner = (function () {
                     <div style="font-weight:800;font-size:13px;color:var(--text-strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${ex.title}</div>
                     <div style="font-size:11.5px;color:var(--text-muted);font-weight:700;">${ex.questions.length} câu • ${ex.solveAnswers ? '✅ Có ĐA' : '📝 Tự làm'}</div>
                   </div>
-                  <button class="duo-btn duo-btn-sm duo-btn-green" onclick="DuoScanner.launchSaved('${ex.id}')">Làm</button>
+                  <button class="duo-btn duo-btn-sm duo-btn-green" onclick="DuoScanner.launchSaved('${ex.id}')">Làm lại</button>
+                  <button class="duo-btn duo-btn-sm duo-btn-ghost" style="padding:5px 7px;" onclick="DuoScanner.renameSaved('${ex.id}')" title="Đổi tên">✏️</button>
                   <button class="duo-btn duo-btn-sm duo-btn-ghost" style="color:var(--duo-red);padding:5px 7px;" onclick="DuoScanner.deleteSaved('${ex.id}')" title="Xóa">✕</button>
                 </div>`).join('')}
             </div>
@@ -553,6 +753,10 @@ window.DuoScanner = (function () {
 
   return {
     open,
+    openHistory,
+    switchModalView,
+    setHistorySearch,
+    renameSaved,
     close,
     rotatePhoto,
     movePhoto,
@@ -564,6 +768,7 @@ window.DuoScanner = (function () {
     saveKeyInput,
     startScan,
     updateDraftTitle,
+    clearDraftTitle,
     backToStudio,
     launchDraft,
     launchSaved,

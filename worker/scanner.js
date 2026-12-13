@@ -199,8 +199,14 @@ export async function handleScanExam(request, env, jsonResp) {
     return jsonResp(request, { ok: false, error: 'Chưa có ảnh đề thi nào để quét!' }, 400);
   }
 
-  const apiKey = String(body.customApiKey || env.GEMINI_API_KEY || '').trim();
-  if (!apiKey) {
+  const keyCandidates = [
+    String(body.customApiKey || '').trim(),
+    String(env.GEMINI_API_KEY || '').trim(),
+    String(env.GEMINI_API_KEY_2 || '').trim(),
+    String(env.GEMINI_API_KEY_3 || '').trim()
+  ].filter(Boolean);
+  const apiKeys = [...new Set(keyCandidates)];
+  if (!apiKeys.length) {
     return jsonResp(request, {
       ok: false,
       code: 'NO_API_KEY',
@@ -226,19 +232,30 @@ export async function handleScanExam(request, env, jsonResp) {
 
   const FALLBACK_1 = 'gemini-3.5-flash-lite';
   const FALLBACK_2 = 'gemini-3.1-flash-lite';
-  const plan = [
-    { model: MODEL_ID, waitMs: 1800 },
-    { model: MODEL_ID, waitMs: 2500 },
-    { model: FALLBACK_1, waitMs: 1800 },
-    { model: FALLBACK_2, waitMs: 0 }
-  ];
+  // Ưu tiên giữ nguyên chất lượng Gemini 4 Hydrogen bằng cách xoay ngay sang Key 2 -> Key 3 khi Key 1 quá tải/hết quota!
+  const models = [MODEL_ID, FALLBACK_1, FALLBACK_2];
+  const plan = [];
+  for (let mIdx = 0; mIdx < models.length; mIdx++) {
+    for (let kIdx = 0; kIdx < apiKeys.length; kIdx++) {
+      const isLastKeyOfModel = kIdx === apiKeys.length - 1;
+      plan.push({
+        model: models[mIdx],
+        key: apiKeys[kIdx],
+        keySlot: kIdx + 1,
+        // Đổi sang khóa dự phòng gần như tức thì (150ms); chỉ chờ ngắn khi đổi sang tầng model kế tiếp
+        waitMs: isLastKeyOfModel ? (mIdx < models.length - 1 ? 800 : 0) : 150
+      });
+    }
+  }
 
   let lastStatus = 500;
   let lastErrText = '';
   let usedModel = MODEL_ID;
+  let usedKeySlot = 1;
 
   for (let i = 0; i < plan.length; i++) {
     usedModel = plan[i].model;
+    usedKeySlot = plan[i].keySlot;
     const reqPayload = {
       model: usedModel,
       store: false,
@@ -258,7 +275,7 @@ export async function handleScanExam(request, env, jsonResp) {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'x-goog-api-key': apiKey
+        'x-goog-api-key': plan[i].key
       },
       body: JSON.stringify(reqPayload)
     });
@@ -268,6 +285,10 @@ export async function handleScanExam(request, env, jsonResp) {
       const data = await resp.json();
       const rawText = extractInteractionText(data);
       if (!rawText) {
+        if (i + 1 < plan.length) {
+          if (plan[i].waitMs > 0) await new Promise(r => setTimeout(r, plan[i].waitMs));
+          continue;
+        }
         return jsonResp(request, { ok: false, error: 'AI không trả về dữ liệu câu hỏi.' }, 502);
       }
       let parsed;
@@ -275,19 +296,26 @@ export async function handleScanExam(request, env, jsonResp) {
         const cleanJson = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/, '').trim();
         parsed = JSON.parse(cleanJson);
       } catch (e) {
+        if (i + 1 < plan.length) {
+          if (plan[i].waitMs > 0) await new Promise(r => setTimeout(r, plan[i].waitMs));
+          continue;
+        }
         return jsonResp(request, { ok: false, error: 'Lỗi phân tích JSON từ AI: ' + e.message }, 502);
       }
       const normalized = normalizeScannedPayload(parsed, solveAnswers);
       return jsonResp(request, {
         ok: true,
         model: usedModel,
+        keySlot: usedKeySlot,
+        keyPoolSize: apiKeys.length,
         solveAnswers,
         ...normalized
       });
     }
 
     lastErrText = await resp.text().catch(() => '');
-    if ((resp.status === 429 || resp.status === 503 || resp.status === 500) && i + 1 < plan.length) {
+    const retryable = [401, 403, 429, 500, 502, 503, 504].includes(resp.status);
+    if (retryable && i + 1 < plan.length) {
       if (plan[i].waitMs > 0) await new Promise(r => setTimeout(r, plan[i].waitMs));
       continue;
     }
@@ -295,10 +323,10 @@ export async function handleScanExam(request, env, jsonResp) {
   }
 
   if (lastStatus === 401 || lastStatus === 403) {
-    return jsonResp(request, { ok: false, code: 'BAD_API_KEY', error: 'Khóa API Google không hợp lệ hoặc chưa bật quyền Gemini API.' }, 401);
+    return jsonResp(request, { ok: false, code: 'BAD_API_KEY', error: 'Các khóa API Google đều bị từ chối hoặc chưa bật quyền Gemini API.' }, 401);
   }
   if (lastStatus === 429) {
-    return jsonResp(request, { ok: false, code: 'RATE_LIMIT', error: 'API miễn phí đang tạm chạm giới hạn tốc độ (429). Đợi 15–30 giây rồi bấm quét lại nhé!' }, 429);
+    return jsonResp(request, { ok: false, code: 'RATE_LIMIT', error: `Cả ${apiKeys.length} khóa API miễn phí đang tạm chạm giới hạn tốc độ (429). Đợi 15–30 giây rồi bấm quét lại nhé!` }, 429);
   }
   return jsonResp(request, { ok: false, error: `Lỗi Google API (${lastStatus}): ${lastErrText.slice(0, 260)}` }, 502);
 }
