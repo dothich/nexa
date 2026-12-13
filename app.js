@@ -2188,6 +2188,9 @@ function renderProfileView() {
           <button class="duo-btn duo-btn-ghost duo-btn-sm" onclick="toggleSoundUI()">
             ${DuoSound.isMuted() ? '🔇 Âm thanh: Đang tắt (Bấm để bật)' : '🔊 Âm thanh: Đang bật (Bấm để tắt)'}
           </button>
+          <button class="duo-btn duo-btn-blue duo-btn-sm" onclick="forceUpdateApp()">
+            🔄 Cập nhật bản mới (v29)
+          </button>
         </div>
         ${window.DuoWidget ? DuoWidget.renderNotifSettingsHtml() : ''}
       </div>
@@ -2742,6 +2745,24 @@ window.addEventListener('beforeinstallprompt', e => {
   deferredInstallPrompt = e;
 });
 
+async function forceUpdateApp() {
+  if (window.showToast) showToast('⏳ Đang tải bản D4C mới nhất (giữ nguyên XP & Streak)...');
+  try {
+    if ('caches' in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.filter(k => k.startsWith('onthi12-shell')).map(k => caches.delete(k)));
+    }
+    if ('serviceWorker' in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(r => r.update().catch(() => {})));
+    }
+  } catch {}
+  const url = new URL(window.location.href);
+  url.searchParams.set('u', String(Date.now()));
+  window.location.replace(url.toString());
+}
+window.forceUpdateApp = forceUpdateApp;
+
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
   let swReloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
@@ -2750,8 +2771,13 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     window.location.reload();
   });
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').then(reg => {
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(reg => {
       try { reg.update(); } catch {}
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          try { reg.update(); } catch {}
+        }
+      });
     }).catch(() => {});
   });
 }
