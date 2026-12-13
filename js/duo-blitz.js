@@ -353,7 +353,7 @@ window.DuoBlitz = (function () {
   }
 
   function shareScore(pts, right, mCombo, mLabel) {
-    const url = 'https://dothich.github.io/quiz-polymer-12/';
+    const url = 'https://dothich.github.io/nexa/';
     const msg = `⚡ Mình vừa đạt ${pts} điểm (${right} câu đúng, combo 🔥${mCombo}) trong Đấu Trường Tốc Độ 60s (${mLabel}) trên NEXA!\n👉 Vào phá kỷ lục thử xem: ${url}`;
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(msg).then(() => {
