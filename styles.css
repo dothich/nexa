@@ -3276,3 +3276,71 @@ html, body { overflow-x: clip; }
   font-weight: 800;
   white-space: nowrap;
 }
+
+/* ==================== STICKY QUIZ NAV BAR & PRECISION SCANNER CARDS (v40) ==================== */
+.quiz-sticky-nav {
+  position: sticky;
+  bottom: 14px;
+  z-index: 35;
+  margin-top: 14px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 2px solid var(--border);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.quiz-sticky-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+}
+.quiz-sticky-pos {
+  font-family: var(--font-head);
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--text-strong);
+}
+.quiz-sticky-hint {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+.nx-precision-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 8px;
+}
+.nx-verify-mode-btn {
+  border-color: var(--nx-primary) !important;
+}
+.nx-verify-mode-btn.active {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--nx-primary) 14%, var(--surface)), color-mix(in srgb, var(--duo-green) 10%, var(--surface))) !important;
+  box-shadow: 0 6px 18px rgba(79, 70, 229, 0.18);
+}
+.nx-rec-badge {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--duo-green);
+  color: #fff;
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  vertical-align: middle;
+}
+@media (max-width: 640px) {
+  .quiz-sticky-nav { display: none; }
+  body.in-quiz-room .nx-fab-stack {
+    bottom: 72px;
+    right: 10px;
+  }
+}

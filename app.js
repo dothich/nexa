@@ -420,6 +420,7 @@ function setScreen(scr) {
   document.getElementById('duoLessonView').classList.toggle('hidden', scr !== 'lesson');
   document.getElementById('duoCompleteView').classList.toggle('hidden', scr !== 'complete');
   document.getElementById('quizView').classList.toggle('hidden', scr !== 'quiz');
+  document.body.classList.toggle('in-quiz-room', scr === 'quiz');
   document.getElementById('coursePopover').classList.add('hidden');
   document.getElementById('nodePopover')?.classList.add('hidden');
   if (scr === 'shell' && window.DuoCoach) DuoCoach.toggleScratchpad(false);
@@ -1396,8 +1397,9 @@ async function renderUserCommunityBank() {
         </div>
         <div class="exam-card-title">${ex.title}</div>
         <div class="exam-card-meta">👤 ${ex.author || 'Thành viên NEXA'} • ${ex.questionCount || 0} câu • ⏱ ${ex.timeLimit || 50}p${dt ? ` • ${dt}` : ''}</div>
-        <div class="exam-card-actions">
+        <div class="exam-card-actions" style="display:flex;gap:6px;flex-wrap:wrap;">
           <button class="duo-btn duo-btn-green duo-btn-sm" style="flex:1;" onclick="DuoScanner.launchCommunityExam('${ex.id}')">${isDone ? 'Làm lại đề' : '🚀 Vào phòng thi'}</button>
+          <button class="duo-btn duo-btn-blue duo-btn-sm" onclick="DuoScanner.openVerifyForExam('${ex.id}')" title="Tra mạng &amp; kiểm chứng chuẩn xác lại đề này">🎯 Chuẩn xác</button>
         </div>
       </div>`;
   }).join('');
@@ -2349,7 +2351,7 @@ function renderProfileView() {
             🛡️ Lỗi cần vá (Admin)
           </button>
           <button class="duo-btn duo-btn-blue duo-btn-sm" onclick="forceUpdateApp()">
-            🔄 Cập nhật bản mới (v39)
+            🔄 Cập nhật bản mới (v40)
           </button>
         </div>
         ${window.DuoWidget ? DuoWidget.renderNotifSettingsHtml() : ''}
@@ -2504,6 +2506,11 @@ function launchInteractiveQuiz(cfg) {
 
   document.getElementById('activeExamTitle').textContent = cfg.title;
   document.getElementById('resultBanner').classList.remove('show');
+  const vBtn = document.getElementById('btnVerifyActiveExam');
+  if (vBtn) {
+    const isCommunityOrScan = typeof cfg.id === 'string' && (cfg.id.startsWith('scan_') || cfg.id.startsWith('uex_'));
+    vBtn.classList.toggle('hidden', !isCommunityOrScan);
+  }
   const tBadge = document.getElementById('timerBadge');
   const tText = document.getElementById('timerText');
   if (tBadge) tBadge.classList.remove('timer-warn');
@@ -2622,11 +2629,7 @@ function renderQuestion() {
     </div>
     ${passageHtml}
     ${qContent}
-    ${bodyHtml}
-    <div class="q-footer">
-      <button class="duo-btn duo-btn-ghost duo-btn-sm" id="btnPrev" ${quizState.currentIdx === 0 ? 'disabled' : ''}>← Câu trước</button>
-      <button class="duo-btn duo-btn-blue duo-btn-sm" id="btnNext" ${quizState.currentIdx === quizState.questions.length - 1 ? 'disabled' : ''}>Câu tiếp →</button>
-    </div>`;
+    ${bodyHtml}`;
 
   if (q.passageCrops && q.passageCrops.length && quizState.exam?.pages) {
     renderCropSlicesInto(document.getElementById('passageCropFrame'), quizState.exam.pages, q.passageCrops);
@@ -2669,8 +2672,12 @@ function renderQuestion() {
     if (chk) chk.addEventListener('click', () => { quizState.answers[keyId + '_checked'] = true; renderQuiz(); });
   }
   document.getElementById('btnFlag').addEventListener('click', () => { quizState.flags[keyId] = !quizState.flags[keyId]; renderQuiz(); });
-  document.getElementById('btnPrev').addEventListener('click', () => goTo(quizState.currentIdx - 1));
-  document.getElementById('btnNext').addEventListener('click', () => goTo(quizState.currentIdx + 1));
+  const bPrev = document.getElementById('btnPrev');
+  const bNext = document.getElementById('btnNext');
+  const sPos = document.getElementById('stickyPosText');
+  if (bPrev) bPrev.disabled = quizState.currentIdx === 0;
+  if (bNext) bNext.disabled = quizState.currentIdx === quizState.questions.length - 1;
+  if (sPos) sPos.textContent = `Câu ${quizState.currentIdx + 1} / ${quizState.questions.length}`;
   document.getElementById('mPrev').disabled = quizState.currentIdx === 0;
   document.getElementById('mNext').disabled = quizState.currentIdx === quizState.questions.length - 1;
 }
@@ -2682,7 +2689,15 @@ function goTo(idx) {
   if (nextG && nextG !== prevG) passageCollapsed = false;
   quizState.currentIdx = idx;
   renderQuiz();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  // KHÔNG tự cuộn tuốt lên đầu trang khi bấm Câu tiếp/Câu trước!
+  // Chỉ chỉnh nhẹ về mép trên thẻ câu hỏi NẾU mép trên đang bị khuất lên phía trên khung nhìn (khi câu trước quá dài)
+  const card = document.getElementById('questionCard');
+  if (card) {
+    const rect = card.getBoundingClientRect();
+    if (rect.top < 62) {
+      window.scrollTo({ top: Math.max(0, window.scrollY + rect.top - 82), behavior: 'instant' });
+    }
+  }
 }
 
 function renderPalette() {
@@ -3240,6 +3255,13 @@ document.getElementById('btnRetryWrong').addEventListener('click', () => {
   document.getElementById('resultBanner').classList.remove('show');
   renderQuiz();
 });
+document.getElementById('btnPrev')?.addEventListener('click', () => goTo(quizState.currentIdx - 1));
+document.getElementById('btnNext')?.addEventListener('click', () => goTo(quizState.currentIdx + 1));
+document.getElementById('btnVerifyActiveExam')?.addEventListener('click', () => {
+  if (quizState.exam?.id && window.DuoScanner?.openVerifyForExam) {
+    DuoScanner.openVerifyForExam(quizState.exam.id, true);
+  }
+});
 document.getElementById('mPrev').addEventListener('click', () => goTo(quizState.currentIdx - 1));
 document.getElementById('mNext').addEventListener('click', () => goTo(quizState.currentIdx + 1));
 document.getElementById('mPalette').addEventListener('click', () => document.getElementById('paletteSidebar').scrollIntoView({ behavior: 'smooth' }));
@@ -3302,8 +3324,15 @@ document.addEventListener('keydown', e => {
       if (optBtn) optBtn.click();
     }
   } else if (activeScreen === 'quiz' && !isTyping) {
-    if (e.key === 'ArrowLeft') goTo(quizState.currentIdx - 1);
-    else if (e.key === 'ArrowRight') goTo(quizState.currentIdx + 1);
+    const scannerOpen = !document.getElementById('scannerModal')?.classList.contains('hidden');
+    if (scannerOpen) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(quizState.currentIdx - 1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); goTo(quizState.currentIdx + 1); }
+    else if (['1', '2', '3', '4', 'a', 'b', 'c', 'd', 'A', 'B', 'C', 'D'].includes(e.key)) {
+      const idx = ['1','a','A'].includes(e.key) ? 0 : ['2','b','B'].includes(e.key) ? 1 : ['3','c','C'].includes(e.key) ? 2 : 3;
+      const optBtn = document.querySelector(`#questionCard .opt[data-opt="${idx}"]`);
+      if (optBtn && !optBtn.disabled) optBtn.click();
+    }
   }
 });
 

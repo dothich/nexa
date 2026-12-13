@@ -13,10 +13,14 @@ window.DuoScanner = (function () {
   let importingFile = false;
   let pdfJsPromise = null;
   let solveAnswers = true;
-  let speedMode = 'turbo'; // 'turbo' (siêu tốc ~10-20s) | 'deep' (giải siêu sâu toán khó)
+  let speedMode = 'standard'; // 'standard' (Gemini 4 chuẩn nét) | 'deep' (giải sâu VDC) | 'verified' (Chuẩn xác đề: Tra mạng + Kiểm chứng 2 lớp)
   let subjectHint = 'Tự nhận diện';
   let timeLimit = 50;
   let scanning = false;
+  let verifying = false;
+  let verifyProgressMsg = '';
+  let verifyProgressPct = 0;
+  let editingQIdx = -1;
   let serverHasKey = null;
   let serverKeyCount = 0;
   let draftExam = null;
@@ -155,7 +159,7 @@ window.DuoScanner = (function () {
         </div>
         <div class="modal-body" id="scannerModalBody" style="overflow-y:auto;"></div>
       </div>`;
-    m.addEventListener('click', e => { if (e.target === m && !scanning) close(); });
+    m.addEventListener('click', e => { if (e.target === m && !scanning && !verifying) close(); });
     document.body.appendChild(m);
     return m;
   }
@@ -251,6 +255,7 @@ window.DuoScanner = (function () {
                   </div>
                   <div style="display:flex;gap:8px;flex-wrap:wrap;">
                     <button class="duo-btn duo-btn-green duo-btn-sm" style="flex:1;" onclick="DuoScanner.launchSaved('${ex.id}')">🚀 Vào làm lại ngay</button>
+                    <button class="duo-btn duo-btn-blue duo-btn-sm" onclick="DuoScanner.openVerifyForExam('${ex.id}')" title="Dò mạng & kiểm chứng lại đề + đáp án">🎯 Chuẩn xác</button>
                     <button class="duo-btn duo-btn-ghost duo-btn-sm" onclick="DuoScanner.renameSaved('${ex.id}')">✏️ Đổi tên</button>
                     <button class="duo-btn duo-btn-ghost duo-btn-sm" style="color:var(--duo-red);" onclick="DuoScanner.deleteSaved('${ex.id}')">🗑️ Xóa</button>
                   </div>
@@ -426,6 +431,7 @@ window.DuoScanner = (function () {
                 <div class="exam-card-meta">${qs.length} câu (${mcqC} TN • ${tfC} Đ/S • ${shC} TLN) • ⏱ ${ex.timeLimit || 50}p${dt ? ` • ${dt}` : ''}</div>
                 <div class="exam-card-actions" style="display:flex;gap:6px;flex-wrap:wrap;">
                   <button class="duo-btn duo-btn-green duo-btn-sm" style="flex:1;" onclick="DuoScanner.launchSaved('${ex.id}')">🚀 Vào phòng thi</button>
+                  <button class="duo-btn duo-btn-blue duo-btn-sm" onclick="DuoScanner.openVerifyForExam('${ex.id}')" title="Chạy Chuẩn xác đề (tra mạng & vá lỗi)">🎯 Chuẩn xác</button>
                   <button class="duo-btn duo-btn-ghost duo-btn-sm" onclick="DuoScanner.renameSaved('${ex.id}')" title="Đổi tên đề">✏️</button>
                   <button class="duo-btn duo-btn-ghost duo-btn-sm" style="color:var(--duo-red);" onclick="DuoScanner.deleteSaved('${ex.id}')" title="Xóa đề">🗑️</button>
                 </div>
@@ -454,7 +460,7 @@ window.DuoScanner = (function () {
   }
 
   function close() {
-    if (scanning) return;
+    if (scanning || verifying) return;
     stopPhoneSync(false);
     const m = document.getElementById('scannerModal');
     if (m) m.classList.add('hidden');
@@ -684,8 +690,8 @@ window.DuoScanner = (function () {
       for (let i = 0; i < files.length; i++) {
         const tStart = Date.now();
         const rawUrl = await readFileAsDataUrl(files[i]);
-        // Nén tối ưu 1280px JPEG 0.78 -> chỉ ~90-140KB, bay sang Laptop dưới 1.5s mà chữ vẫn cực nét!
-        const fastUrl = await compressAndRotate(rawUrl, 0, 1280, 0.78);
+        // Nén độ nét cao 1650px JPEG 0.85 -> ~180-240KB, bay sang Laptop dưới 2.2s mà chữ nhỏ & công thức vẫn cực nét!
+        const fastUrl = await compressAndRotate(rawUrl, 0, 1650, 0.85);
         const resp = await fetch(`${API_BASE}/api/scan-sync/${encodeURIComponent(syncCode)}/photo`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -923,7 +929,37 @@ window.DuoScanner = (function () {
           </div>
         </div>
 
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;">
+        <!-- Chọn mức độ chính xác AI (bao gồm chế độ MỚI: 🎯 Chuẩn xác đề) -->
+        <div class="scan-opt-card">
+          <div style="font-weight:900;font-size:14px;color:var(--text-strong);margin-bottom:8px;">
+            🎯 Chế độ đọc đề &amp; kiểm chứng chất lượng
+          </div>
+          <div class="nx-precision-grid">
+            <button type="button" class="scan-solve-btn ${speedMode === 'standard' ? 'active' : ''}" onclick="DuoScanner.setSpeedMode('standard')" ${busy ? 'disabled' : ''}>
+              <div style="font-size:18px;">⚡</div>
+              <div>
+                <strong>Chuẩn nét (Gemini 4)</strong>
+                <small>Ảnh 1920px nét cao + tự đối chiếu lời giải với đáp án (~15–25s)</small>
+              </div>
+            </button>
+            <button type="button" class="scan-solve-btn ${speedMode === 'deep' ? 'active' : ''}" onclick="DuoScanner.setSpeedMode('deep')" ${busy ? 'disabled' : ''}>
+              <div style="font-size:18px;">🧠</div>
+              <div>
+                <strong>Giải sâu VDC</strong>
+                <small>Suy luận nâng cao cho đề Toán/Lý/Hóa vận dụng cao (~25–35s)</small>
+              </div>
+            </button>
+            <button type="button" class="scan-solve-btn nx-verify-mode-btn ${speedMode === 'verified' ? 'active' : ''}" onclick="DuoScanner.setSpeedMode('verified')" ${busy ? 'disabled' : ''}>
+              <div style="font-size:18px;">🎯</div>
+              <div>
+                <strong>Chuẩn xác đề <span class="nx-rec-badge">KHUYÊN DÙNG</span></strong>
+                <small>Dùng nhiều token hơn: ảnh 2048px + tra đề gốc trên mạng &amp; giải ngược 2 lớp để vá chữ mất, sửa 100% đáp án lệch!</small>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;">
           <div>
             <label style="font-size:12px;font-weight:800;color:var(--text-muted);display:block;margin-bottom:4px;">Môn học gợi ý</label>
             <select id="scanSubjectSel" class="filter-select" style="width:100%;" onchange="DuoScanner.setSubjectHint(this.value)" ${busy ? 'disabled' : ''}>
@@ -936,13 +972,6 @@ window.DuoScanner = (function () {
               <option value="50" ${timeLimit === 50 ? 'selected' : ''}>50 phút (Lý / Hóa / Anh)</option>
               <option value="90" ${timeLimit === 90 ? 'selected' : ''}>90 phút (Toán 12)</option>
               <option value="150" ${timeLimit === 150 ? 'selected' : ''}>150 phút (ĐGNL)</option>
-            </select>
-          </div>
-          <div>
-            <label style="font-size:12px;font-weight:800;color:var(--text-muted);display:block;margin-bottom:4px;">Tốc độ dựng đề AI</label>
-            <select id="scanSpeedSel" class="filter-select" style="width:100%;" onchange="DuoScanner.setSpeedMode(this.value)" ${busy ? 'disabled' : ''}>
-              <option value="turbo" ${speedMode === 'turbo' ? 'selected' : ''}>⚡ Siêu tốc (Song song 3 luồng)</option>
-              <option value="deep" ${speedMode === 'deep' ? 'selected' : ''}>🧠 Giải siêu sâu (Toán khó VDC)</option>
             </select>
           </div>
         </div>
@@ -1050,7 +1079,7 @@ window.DuoScanner = (function () {
       renderStudio(`Đang tách trang PDF "${file.name}" (${p}/${takePages})...`, pct);
       const page = await pdf.getPage(p);
       const vp1 = page.getViewport({ scale: 1 });
-      const scale = Math.min(2.0, 1550 / Math.max(vp1.width, vp1.height));
+      const scale = Math.min(2.4, 1950 / Math.max(vp1.width, vp1.height));
       const vp = page.getViewport({ scale });
       const canvas = document.createElement('canvas');
       canvas.width = Math.round(vp.width);
@@ -1059,7 +1088,7 @@ window.DuoScanner = (function () {
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       await page.render({ canvasContext: ctx, viewport: vp }).promise;
-      const dataUrl = canvas.toDataURL('image/jpeg', 0.86);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.90);
       photos.push({
         id: `${Date.now()}_${p}_${Math.random()}`,
         dataUrl,
@@ -1303,7 +1332,7 @@ window.DuoScanner = (function () {
   }
 
   function setSolveMode(v) { solveAnswers = !!v; renderStudio(); }
-  function setSpeedMode(v) { speedMode = v === 'deep' ? 'deep' : 'turbo'; renderStudio(); }
+  function setSpeedMode(v) { speedMode = (v === 'deep' || v === 'verified') ? v : 'standard'; renderStudio(); }
   function setSubjectHint(v) { subjectHint = v; }
   function setTimeLimit(v) { timeLimit = v || 50; }
   function saveKeyInput(v) { setUserApiKey(v); }
@@ -1336,26 +1365,110 @@ window.DuoScanner = (function () {
     return data;
   }
 
+  async function callVerifyEndpoint(payload, slotIdx, onRetry) {
+    let data = null;
+    for (let tries = 0; tries < 2; tries++) {
+      const resp = await fetch(`${API_BASE}/api/verify-exam`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Key-Slot': String(slotIdx % 3)
+        },
+        body: JSON.stringify({
+          ...payload,
+          preferredKeySlot: slotIdx % 3,
+          useWebSearch: true
+        })
+      });
+      data = await resp.json().catch(() => ({ ok: false, error: 'Phản hồi kiểm định không hợp lệ.' }));
+      if (resp.ok && data.ok) return data;
+      if ((resp.status === 502 || resp.status === 503 || resp.status === 429) && tries === 0) {
+        if (onRetry) onRetry();
+        await new Promise(r => setTimeout(r, 1400));
+        continue;
+      }
+      throw new Error(data.error || `Lỗi kiểm định đề (${resp.status})`);
+    }
+    return data;
+  }
+
+  async function runVerifyPipelineOnQuestions(questions, meta, onProgress) {
+    const CHUNK = 6;
+    const batches = [];
+    for (let i = 0; i < questions.length; i += CHUNK) {
+      batches.push(questions.slice(i, i + CHUNK));
+    }
+    const customApiKey = getUserApiKey();
+    const outBatches = new Array(batches.length);
+    let done = 0;
+    let totalFixed = 0;
+    let totalWebMatched = 0;
+    const conc = Math.min(PARALLEL_CONCURRENCY, batches.length);
+    let cursor = 0;
+
+    const worker = async () => {
+      while (true) {
+        const idx = cursor++;
+        if (idx >= batches.length) break;
+        const batch = batches[idx];
+        const leanBatch = batch.map(q => {
+          const c = { ...q };
+          delete c.image;
+          return c;
+        });
+        const res = await callVerifyEndpoint({
+          title: meta.title || 'Đề thi NEXA',
+          subject: meta.subject || 'Tổng hợp',
+          solveAnswers: meta.solveAnswers !== false,
+          questions: leanBatch,
+          customApiKey
+        }, idx, () => {
+          if (onProgress) onProgress(done, batches.length, `Đang đổi khóa dự phòng kiểm định phần ${idx + 1}/${batches.length}...`);
+        });
+        const origMap = new Map(batch.map(q => [String(q.uid), q]));
+        outBatches[idx] = (res.questions || batch).map((vq, qi) => {
+          const orig = origMap.get(String(vq.uid)) || batch[qi] || {};
+          return {
+            ...vq,
+            image: orig.image || vq.image || undefined,
+            figBox: (Array.isArray(orig.figBox) && orig.figBox.length === 4) ? orig.figBox : (vq.figBox || [])
+          };
+        });
+        totalFixed += Number(res.fixedCount || 0);
+        totalWebMatched += Number(res.webMatchedQuestions || 0);
+        done++;
+        if (onProgress) onProgress(done, batches.length);
+      }
+    };
+
+    await Promise.all(Array.from({ length: conc }, () => worker()));
+    const merged = outBatches.flat().filter(Boolean);
+    return { questions: merged, fixedCount: totalFixed, webMatched: totalWebMatched };
+  }
+
   async function startScan() {
-    if ((!photos.length && !docFiles.length) || scanning || importingFile) return;
+    if ((!photos.length && !docFiles.length) || scanning || importingFile || verifying) return;
     scanning = true;
+    editingQIdx = -1;
     const scanStartTs = Date.now();
     let progressTicker = null;
     const fallbackFileName = (docFiles[0]?.name || photos[0]?.name || '').replace(/\.(pdf|docx|txt|md|jpg|jpeg|png|webp)(\s*\(tr\.\d+\))?$/i, '').trim();
+    const isVerifiedMode = speedMode === 'verified';
 
     try {
       const prepared = [];
       if (photos.length) {
-        renderStudio('Đang tối ưu độ nét ảnh (1280px siêu tốc)...', 8);
-        // Nén song song các trang ảnh trên client để tiết kiệm thời gian chuẩn bị
+        const targetDim = isVerifiedMode ? 2048 : 1920;
+        const targetQ = isVerifiedMode ? 0.92 : 0.90;
+        renderStudio(`Đang giữ nguyên độ nét cao (${targetDim}px) để không mất chữ...`, 8);
         const compressed = await Promise.all(
-          photos.map(p => compressAndRotate(p.dataUrl, p.rot, 1280, 0.78))
+          photos.map(p => compressAndRotate(p.dataUrl, p.rot, targetDim, targetQ))
         );
         prepared.push(...compressed);
       }
 
-      // Chia nhỏ tác vụ: <= 6 trang thì 1 trang/request chạy song song 3 luồng -> nhanh gấp 4-6 lần!
-      const perBatch = prepared.length <= 6 ? 1 : 2;
+      // Luôn ghép 2 trang/lô (nếu >= 2 trang) để KHÔNG làm đứt câu hỏi vắt qua ranh giới trang!
+      const perBatch = 2;
       const tasks = [];
       for (let startIdx = 0; startIdx < prepared.length; startIdx += perBatch) {
         const slice = prepared.slice(startIdx, startIdx + perBatch);
@@ -1380,19 +1493,19 @@ window.DuoScanner = (function () {
       const customApiKey = getUserApiKey();
       const taskResults = new Array(tasks.length);
       const concurrency = Math.min(PARALLEL_CONCURRENCY, tasks.length);
+      const phase1Ceiling = isVerifiedMode ? 55 : 94;
 
       const updateLiveProgress = (extraNote = '') => {
         const elapsedSec = Math.max(1, Math.round((Date.now() - scanStartTs) / 1000));
-        const pct = Math.min(95, Math.round(14 + ((doneSteps + 0.35) / totalSteps) * 80));
-        const modeTxt = concurrency > 1 ? `song song ${concurrency} luồng` : 'siêu tốc';
-        const note = extraNote || `⚡ AI đang ${solveAnswers ? 'đọc & giải' : 'số hóa'} ${modeTxt} (${doneSteps}/${totalSteps} phần xong • ${elapsedSec}s)...`;
+        const pct = Math.min(phase1Ceiling, Math.round(12 + ((doneSteps + 0.35) / totalSteps) * (phase1Ceiling - 12)));
+        const pPrefix = isVerifiedMode ? 'Pha 1/2 — ' : '';
+        const note = extraNote || `${pPrefix}AI Gemini 4 đang ${solveAnswers ? 'đọc nét cao & giải' : 'số hóa'} (${doneSteps}/${totalSteps} phần xong • ${elapsedSec}s)...`;
         renderStudio(note, pct);
       };
 
       updateLiveProgress();
       progressTicker = setInterval(() => { if (scanning) updateLiveProgress(); }, 1000);
 
-      // Worker pool chạy SONG SONG tối đa 3 luồng chia đều ra 3 khóa API dự phòng!
       let nextCursor = 0;
       const runWorker = async () => {
         while (true) {
@@ -1440,7 +1553,7 @@ window.DuoScanner = (function () {
       clearInterval(progressTicker);
       progressTicker = null;
 
-      const allQuestions = [];
+      let allQuestions = [];
       let detectedTitle = '';
       let detectedSubject = subjectHint !== 'Tự nhận diện' ? subjectHint : 'Tổng hợp';
       for (const res of taskResults) {
@@ -1459,6 +1572,29 @@ window.DuoScanner = (function () {
         throw new Error('Không tìm thấy câu hỏi nào trong ảnh / file. Hãy kiểm tra lại nội dung rõ nét hơn nhé!');
       }
 
+      let verifiedMeta = null;
+      // PHA 2: CHẾ ĐỘ 🎯 CHUẨN XÁC ĐỀ — Tra mạng + Giải ngược 2 lớp để vá chữ mất & sửa 100% đáp án lệch!
+      if (isVerifiedMode) {
+        renderStudio(`🎯 Pha 2/2 — Đang tra đề gốc trên mạng & kiểm chứng 2 lớp cho ${allQuestions.length} câu...`, 58);
+        try {
+          const vRes = await runVerifyPipelineOnQuestions(
+            allQuestions,
+            { title: detectedTitle || fallbackFileName, subject: detectedSubject, solveAnswers },
+            (doneB, totB, customMsg) => {
+              const pct = Math.min(97, Math.round(58 + (doneB / Math.max(1, totB)) * 38));
+              const elapsedSec = Math.max(1, Math.round((Date.now() - scanStartTs) / 1000));
+              renderStudio(customMsg || `🎯 Pha 2/2 — Chuẩn xác đề & đối chiếu mạng (${doneB}/${totB} lô xong • ${elapsedSec}s)...`, pct);
+            }
+          );
+          if (vRes.questions && vRes.questions.length) {
+            allQuestions = vRes.questions;
+            verifiedMeta = { fixedCount: vRes.fixedCount, webMatched: vRes.webMatched, verifiedAt: Date.now() };
+          }
+        } catch (vErr) {
+          if (window.showToast) window.showToast(`⚠️ Pha 1 đã xong, Pha Chuẩn xác tạm gián đoạn (${vErr.message}). Bạn có thể bấm "🎯 Chuẩn xác đề" ngay ở màn hình xem trước!`);
+        }
+      }
+
       const totalSec = ((Date.now() - scanStartTs) / 1000).toFixed(1);
       renderStudio(`Hoàn tất dựng đề trong ${totalSec}s!`, 100);
       draftNameEdited = false;
@@ -1471,6 +1607,8 @@ window.DuoScanner = (function () {
         curriculum: '2018',
         timeLimit,
         solveAnswers,
+        verified: !!verifiedMeta,
+        verifiedMeta: verifiedMeta || undefined,
         scanSeconds: Number(totalSec),
         createdAt: Date.now(),
         questions: allQuestions
@@ -1497,26 +1635,178 @@ window.DuoScanner = (function () {
     }
   }
 
-  // ==================== PREVIEW, NAMING PROMPT & LAUNCH ====================
+  async function verifyDraftExam() {
+    if (!draftExam || verifying || scanning) return;
+    verifying = true;
+    editingQIdx = -1;
+    const t0 = Date.now();
+    verifyProgressMsg = `🎯 Đang tra đề gốc trên mạng & kiểm chứng 2 lớp cho ${draftExam.questions.length} câu...`;
+    verifyProgressPct = 10;
+    renderStudio();
+
+    try {
+      const vRes = await runVerifyPipelineOnQuestions(
+        draftExam.questions,
+        { title: draftExam.title, subject: draftExam.subject, solveAnswers: draftExam.solveAnswers },
+        (doneB, totB, customMsg) => {
+          const elapsed = Math.max(1, Math.round((Date.now() - t0) / 1000));
+          verifyProgressPct = Math.min(96, Math.round(12 + (doneB / Math.max(1, totB)) * 84));
+          verifyProgressMsg = customMsg || `🎯 Đang chuẩn xác đề & kiểm chứng đáp án (${doneB}/${totB} lô xong • ${elapsed}s)...`;
+          renderStudio();
+        }
+      );
+      if (vRes.questions && vRes.questions.length) {
+        draftExam.questions = vRes.questions;
+        draftExam.verified = true;
+        draftExam.verifiedMeta = { fixedCount: vRes.fixedCount, webMatched: vRes.webMatched, verifiedAt: Date.now() };
+        const saved = getSavedExams();
+        const idx = saved.findIndex(x => x.id === draftExam.id);
+        if (idx >= 0) saved[idx] = draftExam;
+        else saved.unshift(draftExam);
+        saveExamsList(saved);
+        await publishToCommunityBank(draftExam);
+        if (window.activeTab === 'created') renderCreatedTabView();
+        if (window.renderBankView && window.activeTab === 'bank') window.renderBankView();
+        if (window.DuoSound) window.DuoSound.fanfare();
+        if (window.showToast) {
+          window.showToast(`🎯 Chuẩn xác xong! Đã vá ${vRes.fixedCount} câu & đồng bộ lên Kho Đề Cộng Đồng!`);
+        }
+      }
+    } catch (err) {
+      if (window.DuoSound) window.DuoSound.wrong();
+      if (window.showToast) window.showToast(`⚠️ ${err.message}`);
+    } finally {
+      verifying = false;
+      verifyProgressMsg = '';
+      verifyProgressPct = 0;
+      renderStudio();
+    }
+  }
+
+  async function openVerifyForExam(examId, autoRun = true) {
+    let target = getSavedExams().find(x => x.id === examId);
+    if (!target) {
+      try {
+        if (window.showToast) window.showToast('⏳ Đang tải đề từ Kho Cộng Đồng để chuẩn xác...');
+        const resp = await fetch(`${API_BASE}/api/user-exams/${encodeURIComponent(examId)}`);
+        const data = await resp.json();
+        if (!resp.ok || !data.ok || !data.exam) throw new Error(data.error || 'Không tìm thấy đề thi.');
+        target = data.exam;
+      } catch (err) {
+        if (window.showToast) window.showToast(`⚠️ ${err.message}`);
+        return;
+      }
+    }
+    draftExam = {
+      ...target,
+      questions: (target.questions || []).map(q => ({ ...q }))
+    };
+    draftNameEdited = true;
+    showNameConfirm = false;
+    editingQIdx = -1;
+    modalView = 'scan';
+    ensureModal().classList.remove('hidden');
+    renderStudio();
+    if (autoRun) {
+      await verifyDraftExam();
+    }
+  }
+
+  function startEditQuestion(idx) {
+    if (verifying || scanning) return;
+    editingQIdx = idx;
+    renderStudio();
+  }
+
+  function cancelEditQuestion() {
+    editingQIdx = -1;
+    renderStudio();
+  }
+
+  function saveEditQuestion(idx) {
+    if (!draftExam || !draftExam.questions[idx]) return;
+    const q = draftExam.questions[idx];
+    const qInp = document.getElementById(`editQText_${idx}`);
+    if (qInp) q.question = qInp.value.trim() || q.question;
+    if (q.qType === 'mcq') {
+      const nextOpts = [];
+      for (let oi = 0; oi < 4; oi++) {
+        const el = document.getElementById(`editQOpt_${idx}_${oi}`);
+        nextOpts.push(el ? el.value.trim() : (q.options?.[oi] || ''));
+      }
+      q.options = nextOpts;
+      const ansSel = document.getElementById(`editQAns_${idx}`);
+      if (ansSel) {
+        const v = ansSel.value;
+        q.answer = v === '' ? null : Number(v);
+      }
+    } else if (q.qType === 'short') {
+      const aInp = document.getElementById(`editQShort_${idx}`);
+      const uInp = document.getElementById(`editQUnit_${idx}`);
+      if (aInp) q.answer = aInp.value.trim();
+      if (uInp) q.unit = uInp.value.trim();
+    }
+    const expInp = document.getElementById(`editQExp_${idx}`);
+    if (expInp) q.explain = expInp.value.trim();
+    delete q.suspect;
+    delete q.suspectReason;
+    q.verified = true;
+    q.fixed = true;
+    q.verifyNote = 'Đã chỉnh sửa thủ công';
+
+    const saved = getSavedExams();
+    const sIdx = saved.findIndex(x => x.id === draftExam.id);
+    if (sIdx >= 0) saved[sIdx] = draftExam;
+    else saved.unshift(draftExam);
+    saveExamsList(saved);
+    publishToCommunityBank(draftExam);
+    editingQIdx = -1;
+    if (window.DuoSound) window.DuoSound.pop();
+    if (window.showToast) window.showToast(`✅ Đã lưu chỉnh sửa Câu ${idx + 1} & đồng bộ cộng đồng!`);
+    renderStudio();
+  }
+
+  // ==================== PREVIEW, NAMING PROMPT, VERIFY & INLINE EDIT ====================
   function renderPreview(body) {
     const qs = draftExam.questions || [];
     const mcqC = qs.filter(q => q.qType === 'mcq').length;
     const tfC = qs.filter(q => q.qType === 'tf').length;
     const shC = qs.filter(q => q.qType === 'short').length;
+    const suspectC = qs.filter(q => q.suspect).length;
+    const fixedC = qs.filter(q => q.fixed).length;
+    const verifiedC = qs.filter(q => q.verified).length;
 
     body.innerHTML = `
       <div style="display:grid;gap:12px;">
-        <div style="padding:14px 16px;border-radius:16px;background:var(--duo-green-soft);border:2px solid var(--duo-green);">
-          <div style="font-size:12px;font-weight:900;color:var(--duo-green-dark);margin-bottom:6px;">
-            ✅ QUÉT THÀNH CÔNG ${qs.length} CÂU HỎI${draftExam.scanSeconds ? ` TRONG ${draftExam.scanSeconds} GIÂY` : ''} (${draftExam.solveAnswers ? 'ĐÃ CÓ ĐÁP ÁN TỪ GEMINI 4 HYDROGEN' : 'CHẾ ĐỘ TỰ LÀM KHÔNG ĐÁP ÁN'})
+        <div style="padding:14px 16px;border-radius:16px;background:${suspectC ? 'var(--duo-gold-soft)' : 'var(--duo-green-soft)'};border:2px solid ${suspectC ? 'var(--duo-gold)' : 'var(--duo-green)'};">
+          <div style="font-size:12px;font-weight:900;color:${suspectC ? 'var(--duo-orange-dark)' : 'var(--duo-green-dark)'};margin-bottom:6px;">
+            ${draftExam.verified
+              ? `🎯 ĐÃ CHUẨN XÁC ${verifiedC}/${qs.length} CÂU${fixedC ? ` (ĐÃ VÁ ${fixedC} CÂU LỖI ĐỀ / ĐÁP ÁN)` : ' — 100% KHỚP CHUẨN'}`
+              : `✅ QUÉT THÀNH CÔNG ${qs.length} CÂU HỎI${draftExam.scanSeconds ? ` TRONG ${draftExam.scanSeconds} GIÂY` : ''}`}
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <span class="tag tag-blue">Phần I Trắc nghiệm: ${mcqC} câu</span>
-            <span class="tag tag-purple">Phần II Đúng/Sai: ${tfC} câu</span>
-            <span class="tag tag-gold">Phần III Trả lời ngắn: ${shC} câu</span>
-            <span class="tag tag-green">⏱ ${draftExam.timeLimit} phút</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <span class="tag tag-blue">Phần I TN: ${mcqC}</span>
+            ${tfC ? `<span class="tag tag-purple">Phần II Đ/S: ${tfC}</span>` : ''}
+            ${shC ? `<span class="tag tag-gold">Phần III TLN: ${shC}</span>` : ''}
+            <span class="tag tag-green">⏱ ${draftExam.timeLimit || 50} phút</span>
+            ${suspectC ? `<span class="tag tag-rose">⚠️ ${suspectC} câu nghi ngờ thiếu dữ kiện/lỗi OCR</span>` : ''}
+          </div>
+          <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button type="button" class="duo-btn duo-btn-blue duo-btn-sm" onclick="DuoScanner.verifyDraftExam()" ${verifying ? 'disabled' : ''}>
+              ${verifying ? '⏳ Đang chuẩn xác đề...' : (draftExam.verified ? '🔁 Chạy Chuẩn xác lại lần nữa' : '🎯 Chuẩn xác đề ngay (Tra mạng & Vá lỗi 2 lớp)')}
+            </button>
+            ${suspectC ? `<span style="font-size:12px;font-weight:800;color:var(--duo-orange-dark);">👆 Nên bấm nút này để AI tự tìm đề gốc &amp; sửa sạch ${suspectC} câu nghi ngờ!</span>` : ''}
           </div>
         </div>
+
+        ${verifying ? `
+          <div class="scan-progress-box">
+            <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:900;color:var(--duo-blue);margin-bottom:6px;">
+              <span>${verifyProgressMsg || '🎯 Đang kiểm định chuẩn xác đề...'}</span>
+              <span>${verifyProgressPct}%</span>
+            </div>
+            <div class="hub-progress-track" style="height:10px;"><div class="hub-progress-fill" style="width:${verifyProgressPct}%;background:var(--duo-blue);"></div></div>
+          </div>` : ''}
 
         <!-- Nhắc người dùng đặt tên đề trước khi vào làm để lưu vào Lịch sử đề tạo -->
         <div style="padding:14px 16px;border-radius:16px;background:${showNameConfirm ? 'var(--duo-gold-soft)' : 'var(--duo-blue-soft)'};border:2.5px solid ${showNameConfirm ? 'var(--duo-gold)' : 'var(--duo-blue)'};">
@@ -1524,37 +1814,76 @@ window.DuoScanner = (function () {
             ✏️ Bạn muốn đặt tên đề thi này là gì?
           </label>
           <div style="font-size:12.5px;font-weight:700;color:var(--text-muted);margin-bottom:8px;line-height:1.45;">
-            💡 Hãy đặt tên dễ nhớ (VD: <b>Đề KT 15p Lý Chương 2</b>, <b>Đề thi thử Toán THPT Chu Văn An</b>...) để hệ thống tự lưu vào mục <b>📂 Lịch sử đề tạo</b> — sau này bạn có thể mở ra làm lại bất cứ lúc nào!
+            💡 Đặt tên dễ nhớ để lưu vào <b>📂 Đề đã tạo</b> &amp; chia sẻ lên <b>👤 Đề của người dùng</b>!
           </div>
           <div style="display:flex;gap:8px;align-items:center;">
-            <input type="text" id="scanDraftTitleInp" class="auth-inp" placeholder="Nhập tên đề thi của bạn..." value="${draftExam.title.replace(/"/g, '&quot;')}" oninput="DuoScanner.updateDraftTitle(this.value)" onkeydown="if(event.key==='Enter'){DuoScanner.launchDraft(true);}" style="font-weight:900;flex:1;background:var(--bg);" />
-            <button type="button" class="duo-btn duo-btn-sm duo-btn-ghost" onclick="DuoScanner.clearDraftTitle()" title="Xóa tên gợi ý để gõ tên mới">✕</button>
+            <input type="text" id="scanDraftTitleInp" class="auth-inp" placeholder="Nhập tên đề thi của bạn..." value="${(draftExam.title || '').replace(/"/g, '&quot;')}" oninput="DuoScanner.updateDraftTitle(this.value)" onkeydown="if(event.key==='Enter'){DuoScanner.launchDraft(true);}" style="font-weight:900;flex:1;background:var(--bg);" ${verifying ? 'disabled' : ''} />
+            <button type="button" class="duo-btn duo-btn-sm duo-btn-ghost" onclick="DuoScanner.clearDraftTitle()" title="Xóa tên gợi ý" ${verifying ? 'disabled' : ''}>✕</button>
           </div>
           ${showNameConfirm ? `
             <div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--bg);font-size:12.5px;font-weight:800;color:var(--duo-orange-dark);">
-              👆 Gợi ý: Bạn đang dùng tên tự động. Có thể gõ tên riêng ngay ở ô trên rồi bấm <b>Vào làm ngay</b>, hoặc bấm <b>Giữ tên này &amp; Vào làm luôn</b> bên dưới!
+              👆 Gợi ý: Bạn đang dùng tên tự động. Có thể gõ tên riêng ở trên rồi bấm <b>Vào làm ngay</b>, hoặc bấm <b>Giữ tên này &amp; Vào làm luôn</b> bên dưới!
             </div>` : ''}
         </div>
 
-        <div style="max-height:240px;overflow-y:auto;display:grid;gap:8px;padding-right:4px;" id="scanPreviewList">
-          ${qs.map((q, i) => `
-            <div style="padding:10px 12px;border-radius:12px;border:1.5px solid var(--border);background:var(--surface-soft);font-size:13px;">
-              <div style="font-weight:900;color:var(--duo-blue);font-size:11.5px;margin-bottom:3px;">
-                Câu ${i + 1} • ${q.qType === 'mcq' ? 'Trắc nghiệm' : q.qType === 'tf' ? 'Đúng / Sai' : 'Trả lời ngắn'}
-                ${q.qType === 'mcq' && typeof q.answer === 'number' ? ` • ĐA: <b style="color:var(--duo-green-dark);">${LETTERS[q.answer]}</b>` : ''}
-                ${q.qType === 'short' && q.answer ? ` • ĐA (chỉ điền số): <b style="color:var(--duo-green-dark);">${q.answer}</b>${q.unit ? ` <span style="color:var(--text-muted);">(${q.unit})</span>` : ''}` : ''}
+        <div style="max-height:280px;overflow-y:auto;display:grid;gap:8px;padding-right:4px;" id="scanPreviewList">
+          ${qs.map((q, i) => {
+            if (editingQIdx === i) {
+              return `
+                <div style="padding:12px;border-radius:14px;border:2px solid var(--duo-blue);background:var(--surface);display:grid;gap:8px;font-size:13px;">
+                  <div style="font-weight:900;color:var(--duo-blue);">✏️ Chỉnh sửa Câu ${i + 1}</div>
+                  <textarea id="editQText_${i}" class="auth-inp" rows="3" style="width:100%;font-family:inherit;font-size:13px;">${(q.question || '').replace(/</g, '&lt;')}</textarea>
+                  ${q.qType === 'mcq' ? `
+                    <div style="display:grid;gap:6px;">
+                      ${[0,1,2,3].map(oi => `
+                        <div style="display:flex;gap:6px;align-items:center;">
+                          <b style="width:20px;">${LETTERS[oi]}.</b>
+                          <input type="text" id="editQOpt_${i}_${oi}" class="auth-inp" style="flex:1;padding:6px 10px;font-size:12.5px;" value="${String(q.options?.[oi] || '').replace(/"/g, '&quot;')}" />
+                        </div>`).join('')}
+                      <div style="display:flex;gap:8px;align-items:center;">
+                        <label style="font-size:12px;font-weight:800;">Đáp án đúng:</label>
+                        <select id="editQAns_${i}" class="filter-select" style="padding:5px 10px;">
+                          <option value="" ${typeof q.answer !== 'number' ? 'selected' : ''}>Chưa có</option>
+                          ${[0,1,2,3].map(oi => `<option value="${oi}" ${q.answer === oi ? 'selected' : ''}>${LETTERS[oi]}</option>`).join('')}
+                        </select>
+                      </div>
+                    </div>` : q.qType === 'short' ? `
+                    <div style="display:flex;gap:8px;">
+                      <input type="text" id="editQShort_${i}" class="auth-inp" placeholder="Đáp số thuần số..." value="${String(q.answer || '').replace(/"/g, '&quot;')}" style="flex:1;padding:6px 10px;" />
+                      <input type="text" id="editQUnit_${i}" class="auth-inp" placeholder="Đơn vị (lít, m/s...)" value="${String(q.unit || '').replace(/"/g, '&quot;')}" style="width:140px;padding:6px 10px;" />
+                    </div>` : ''}
+                  <textarea id="editQExp_${i}" class="auth-inp" rows="2" placeholder="Lời giải..." style="width:100%;font-family:inherit;font-size:12.5px;">${(q.explain || '').replace(/</g, '&lt;')}</textarea>
+                  <div style="display:flex;gap:8px;">
+                    <button type="button" class="duo-btn duo-btn-green duo-btn-sm" onclick="DuoScanner.saveEditQuestion(${i})">💾 Lưu câu này</button>
+                    <button type="button" class="duo-btn duo-btn-ghost duo-btn-sm" onclick="DuoScanner.cancelEditQuestion()">Hủy</button>
+                  </div>
+                </div>`;
+            }
+            return `
+            <div style="padding:10px 12px;border-radius:12px;border:1.5px solid ${q.suspect ? 'var(--duo-red)' : q.fixed ? 'var(--duo-green)' : 'var(--border)'};background:var(--surface-soft);font-size:13px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:3px;">
+                <div style="font-weight:900;color:var(--duo-blue);font-size:11.5px;">
+                  Câu ${i + 1} • ${q.qType === 'mcq' ? 'Trắc nghiệm' : q.qType === 'tf' ? 'Đúng / Sai' : 'Trả lời ngắn'}
+                  ${q.qType === 'mcq' && typeof q.answer === 'number' ? ` • ĐA: <b style="color:var(--duo-green-dark);">${LETTERS[q.answer]}</b>` : ''}
+                  ${q.qType === 'short' && q.answer ? ` • ĐA: <b style="color:var(--duo-green-dark);">${q.answer}</b>${q.unit ? ` <span style="color:var(--text-muted);">(${q.unit})</span>` : ''}` : ''}
+                  ${q.fixed ? ` • <span style="color:var(--duo-green-dark);">🎯 Đã vá</span>` : ''}
+                </div>
+                <button type="button" class="duo-btn duo-btn-ghost duo-btn-sm" style="padding:2px 8px;font-size:11px;" onclick="DuoScanner.startEditQuestion(${i})" ${verifying ? 'disabled' : ''}>✏️ Sửa</button>
               </div>
               <div style="font-weight:700;color:var(--text-strong);">${q.question}</div>
+              ${q.suspectReason ? `<div style="margin-top:4px;font-size:11.5px;font-weight:800;color:var(--duo-red);">⚠️ ${q.suspectReason}</div>` : ''}
+              ${q.verifyNote && q.fixed ? `<div style="margin-top:4px;font-size:11.5px;font-weight:700;color:var(--duo-green-dark);">✅ ${q.verifyNote}</div>` : ''}
               ${q.image ? `<img src="${q.image}" alt="Hình câu ${i + 1}" style="max-height:110px;border-radius:8px;margin-top:6px;border:1px solid var(--border);" />` : ''}
-            </div>`).join('')}
+            </div>`;
+          }).join('')}
         </div>
 
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
           ${showNameConfirm
-            ? `<button class="duo-btn duo-btn-green duo-btn-lg" style="flex:1;" onclick="DuoScanner.launchDraft(true)">✅ GIỮ TÊN NÀY &amp; VÀO LÀM LUÔN</button>`
-            : `<button class="duo-btn duo-btn-green duo-btn-lg" style="flex:1;" onclick="DuoScanner.launchDraft(false)">🚀 LƯU TÊN &amp; VÀO PHÒNG THI NGAY</button>`}
-          <button class="duo-btn duo-btn-ghost duo-btn-lg" onclick="DuoScanner.switchModalView('history')">📂 Lịch sử đề tạo</button>
-          <button class="duo-btn duo-btn-ghost duo-btn-lg" onclick="DuoScanner.backToStudio()">← Quét đề khác</button>
+            ? `<button class="duo-btn duo-btn-green duo-btn-lg" style="flex:1;" onclick="DuoScanner.launchDraft(true)" ${verifying ? 'disabled' : ''}>✅ GIỮ TÊN NÀY &amp; VÀO LÀM LUÔN</button>`
+            : `<button class="duo-btn duo-btn-green duo-btn-lg" style="flex:1;" onclick="DuoScanner.launchDraft(false)" ${verifying ? 'disabled' : ''}>🚀 LƯU TÊN &amp; VÀO PHÒNG THI NGAY</button>`}
+          <button class="duo-btn duo-btn-ghost duo-btn-lg" onclick="DuoScanner.switchModalView('history')" ${verifying ? 'disabled' : ''}>📂 Lịch sử đề tạo</button>
+          <button class="duo-btn duo-btn-ghost duo-btn-lg" onclick="DuoScanner.backToStudio()" ${verifying ? 'disabled' : ''}>← Quét đề khác</button>
         </div>
       </div>`;
 
@@ -1709,6 +2038,11 @@ window.DuoScanner = (function () {
     setTimeLimit,
     saveKeyInput,
     startScan,
+    verifyDraftExam,
+    openVerifyForExam,
+    startEditQuestion,
+    cancelEditQuestion,
+    saveEditQuestion,
     startPhoneHostSync,
     stopPhoneSync,
     copySyncLink,

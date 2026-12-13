@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <link rel="stylesheet" href="styles.css?v=39">
+  <link rel="stylesheet" href="styles.css?v=40">
 </head>
 <body>
   <canvas id="confettiCanvas"></canvas>
@@ -331,6 +331,7 @@
             <button data-mode="practice">Luyện tập</button>
           </div>
           <div class="timer-chip timer-chip-lg" id="timerBadge">⏱ <span id="timerText">50:00</span></div>
+          <button class="duo-btn duo-btn-sm duo-btn-blue hidden" id="btnVerifyActiveExam" title="Tra mạng &amp; kiểm chứng chuẩn xác lại đề này">🎯 Chuẩn xác</button>
           <button class="duo-btn duo-btn-sm duo-btn-ghost" onclick="DuoCoach.toggleScratchpad()" title="Mở Bảng Nháp vẽ tay">✏️ Nháp</button>
           <button class="duo-btn duo-btn-sm duo-btn-green" id="btnNavSubmit">Nộp bài</button>
         </div>
@@ -366,6 +367,16 @@
         </div>
 
         <article class="duo-card" id="questionCard"></article>
+
+        <!-- Thanh điều hướng cố định mượt mà (không nhảy nút, không tự kéo trang lên trên!) -->
+        <div class="quiz-sticky-nav" id="quizStickyNav">
+          <button class="duo-btn duo-btn-ghost duo-btn-sm" id="btnPrev">← Câu trước</button>
+          <div class="quiz-sticky-center">
+            <span class="quiz-sticky-pos" id="stickyPosText">Câu 1 / 1</span>
+            <span class="quiz-sticky-hint">Phím ← → chuyển câu • 1–4 chọn đáp án</span>
+          </div>
+          <button class="duo-btn duo-btn-blue duo-btn-sm" id="btnNext">Câu tiếp →</button>
+        </div>
       </section>
 
       <aside class="sidebar" id="paletteSidebar">
@@ -487,9 +498,9 @@
   <script src="js/duo-blitz.js?v=36"></script>
   <script src="js/duo-streak.js?v=35"></script>
   <script src="js/games/arcade-core.js?v=35"></script>
-  <script src="js/duo-scanner.js?v=39"></script>
-  <script src="js/nexa-tutorial.js?v=39"></script>
-  <script src="js/nexa-bugreport.js?v=39"></script>
-  <script src="app.js?v=39"></script>
+  <script src="js/duo-scanner.js?v=40"></script>
+  <script src="js/nexa-tutorial.js?v=40"></script>
+  <script src="js/nexa-bugreport.js?v=40"></script>
+  <script src="app.js?v=40"></script>
 </body>
 </html>

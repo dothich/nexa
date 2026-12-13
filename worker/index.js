@@ -1,7 +1,7 @@
 // ==================== D4C CLOUDFLARE WORKER API (D1 SQLite + WEB PUSH CRON + AI EXAM SCANNER) ====================
 import { DurableObject } from 'cloudflare:workers';
 import { sendWebPush } from './webpush.js';
-import { handleScanExam } from './scanner.js';
+import { handleScanExam, handleVerifyExam } from './scanner.js';
 
 export class ScanProxyDO extends DurableObject {
   constructor(ctx, env) {
@@ -103,7 +103,7 @@ export class ScanProxyDO extends DurableObject {
       if (p === '/_sync/photo' && request.method === 'POST') {
         const body = await request.json().catch(() => ({}));
         const dataUrl = String(body.dataUrl || '').trim();
-        if (!dataUrl.startsWith('data:image/') || dataUrl.length > 900000) {
+        if (!dataUrl.startsWith('data:image/') || dataUrl.length > 1500000) {
           return jsonResp(request, { ok: false, error: 'Ảnh không hợp lệ hoặc vượt quá giới hạn dung lượng.' }, 400);
         }
         if (this.photos.length >= 20) {
@@ -150,6 +150,10 @@ export class ScanProxyDO extends DurableObject {
       }
 
       return jsonResp(request, { ok: false, error: 'Not Found' }, 404);
+    }
+
+    if (p === '/api/verify-exam') {
+      return await handleVerifyExam(request, this.env, jsonResp);
     }
 
     return await handleScanExam(request, this.env, jsonResp);
@@ -309,7 +313,7 @@ export default {
         });
       }
 
-      if (path === '/api/scan-exam' && request.method === 'POST') {
+      if ((path === '/api/scan-exam' || path === '/api/verify-exam') && request.method === 'POST') {
         if (env.SCAN_PROXY) {
           const slotRaw = Number(request.headers.get('X-Key-Slot') || 0);
           const slot = Number.isFinite(slotRaw) ? Math.abs(Math.floor(slotRaw)) % 3 : 0;
@@ -317,7 +321,9 @@ export default {
           const stub = env.SCAN_PROXY.get(id, { locationHint: 'wnam' });
           return await stub.fetch(request);
         }
-        return await handleScanExam(request, env, jsonResp);
+        return path === '/api/verify-exam'
+          ? await handleVerifyExam(request, env, jsonResp)
+          : await handleScanExam(request, env, jsonResp);
       }
 
       // ==================== REALTIME PHONE -> LAPTOP PHOTO SYNC (< 3s VIA DURABLE OBJECT + WS) ====================
