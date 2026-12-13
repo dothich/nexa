@@ -78,10 +78,10 @@ D4CGame.register('mob-tinder', {
         const rot = Math.max(-18, Math.min(18, dx * 0.08));
         card.style.transform = `translateX(${dx}px) rotate(${rot}deg)`;
         if (dx > 30) {
-          card.style.borderColor = '#58CC02';
+          card.style.borderColor = '#10B981';
           stamp.textContent = '✓ ĐÚNG';
-          stamp.style.color = '#58CC02';
-          stamp.style.borderColor = '#58CC02';
+          stamp.style.color = '#10B981';
+          stamp.style.borderColor = '#10B981';
           stamp.style.opacity = String(Math.min(1, (dx - 25) / 70));
         } else if (dx < -30) {
           card.style.borderColor = '#FF4B4B';

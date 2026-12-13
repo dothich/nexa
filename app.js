@@ -1,13 +1,13 @@
-// ==================== ÔNTHILỚP12 — 99% DUOLINGO EDITION APP LOGIC ====================
+// ==================== NEXA — NEXT-GEN ACADEMY APP LOGIC ====================
 const LETTERS = ['A', 'B', 'C', 'D'];
 const TF_LETTERS = ['a', 'b', 'c', 'd'];
 
 const SUBJECT_META = {
-  toan:    { key: 'toan',    folder: 'math',      name: 'Toán học 12',   short: 'Toán 12',  icon: '📐', color: '#1CB0F6', examType: 'math-moet',      defaultTl: 90, formulaLabel: 'Sổ tay Công thức', matrixDesc: 'GDPT 2018 (12 TN • 4 Đ/S • 6 TLN • 90p) & CT cũ 2006 (50 TN)' },
-  'vat-li':{ key: 'vat-li',  folder: 'physics',   name: 'Vật lí 12',     short: 'Vật lí 12',icon: '⚡', color: '#FF9600', examType: 'physics-moet',   defaultTl: 50, formulaLabel: 'Sổ tay Công thức', matrixDesc: 'GDPT 2018 (18 TN • 4 Đ/S • 6 TLN • 50p) & 192 câu Lý thuyết' },
-  hoa:     { key: 'hoa',     folder: 'chemistry', name: 'Hóa học 12',    short: 'Hóa 12',   icon: '🧪', color: '#58CC02', examType: 'chemistry-moet', defaultTl: 50, formulaLabel: 'Sổ tay Công thức', matrixDesc: 'GDPT 2018 (18 TN • 4 Đ/S • 6 TLN • 50p) & Lý thuyết 6 chương' },
-  anh:     { key: 'anh',     folder: 'english',   name: 'Tiếng Anh 12',  short: 'Anh 12',   icon: '🇬🇧', color: '#CE82FF', examType: 'english-moet',   defaultTl: 50, formulaLabel: 'Sổ tay Ngữ pháp',  matrixDesc: 'GDPT 2018 (40 TN Đọc điền • Sắp xếp • Đọc hiểu • 50p) & Từ vựng' },
-  dgnl:    { key: 'dgnl',    folder: 'dgnl',      name: 'Đánh giá năng lực', short: 'ĐGNL', icon: '🧠', color: '#6366F1', examType: 'dgnl-mock',      defaultTl: 30, formulaLabel: 'Chiến thuật ĐGNL', matrixDesc: 'Chuẩn ĐHQG Hà Nội (HSA) & ĐHQG TP.HCM (V-ACT): Định lượng • Logic • Định tính' }
+  toan:    { key: 'toan',    folder: 'math',      name: 'Toán học 12',   short: 'Toán 12',  icon: '📐', color: '#4F46E5', examType: 'math-moet',      defaultTl: 90, formulaLabel: 'Sổ tay Công thức', matrixDesc: 'GDPT 2018 (12 TN • 4 Đ/S • 6 TLN • 90p) & CT cũ 2006 (50 TN)' },
+  'vat-li':{ key: 'vat-li',  folder: 'physics',   name: 'Vật lí 12',     short: 'Vật lí 12',icon: '⚡', color: '#F59E0B', examType: 'physics-moet',   defaultTl: 50, formulaLabel: 'Sổ tay Công thức', matrixDesc: 'GDPT 2018 (18 TN • 4 Đ/S • 6 TLN • 50p) & 192 câu Lý thuyết' },
+  hoa:     { key: 'hoa',     folder: 'chemistry', name: 'Hóa học 12',    short: 'Hóa 12',   icon: '🧪', color: '#10B981', examType: 'chemistry-moet', defaultTl: 50, formulaLabel: 'Sổ tay Công thức', matrixDesc: 'GDPT 2018 (18 TN • 4 Đ/S • 6 TLN • 50p) & Lý thuyết 6 chương' },
+  anh:     { key: 'anh',     folder: 'english',   name: 'Tiếng Anh 12',  short: 'Anh 12',   icon: '🇬🇧', color: '#8B5CF6', examType: 'english-moet',   defaultTl: 50, formulaLabel: 'Sổ tay Ngữ pháp',  matrixDesc: 'GDPT 2018 (40 TN Đọc điền • Sắp xếp • Đọc hiểu • 50p) & Từ vựng' },
+  dgnl:    { key: 'dgnl',    folder: 'dgnl',      name: 'Đánh giá năng lực', short: 'ĐGNL', icon: '🧠', color: '#0EA5E9', examType: 'dgnl-mock',      defaultTl: 30, formulaLabel: 'Chiến thuật ĐGNL', matrixDesc: 'Chuẩn ĐHQG Hà Nội (HSA) & ĐHQG TP.HCM (V-ACT): Định lượng • Logic • Định tính' }
 };
 const SUBJECT_KEYS = ['toan', 'vat-li', 'hoa', 'anh', 'dgnl'];
 const BANK_SUBJECT_KEYS = ['toan', 'vat-li', 'hoa', 'anh'];
@@ -153,7 +153,7 @@ function launchConfetti() {
   const ctx = canvas.getContext('2d');
   canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
-  const colors = ['#58CC02', '#1CB0F6', '#FFC800', '#CE82FF', '#FF9600', '#FF4B4B'];
+  const colors = ['#4F46E5', '#6366F1', '#F59E0B', '#10B981', '#8B5CF6', '#F43F5E'];
   const pieces = Array.from({ length: 120 }, () => ({
     x: Math.random() * canvas.width,
     y: -20 - Math.random() * 140,
@@ -400,7 +400,7 @@ function switchTab(tab) {
 }
 window.switchTab = switchTab;
 
-// ==================== COURSE SWITCHER (DUOLINGO FLAG MENU) ====================
+// ==================== COURSE SWITCHER (NEXA SUBJECT MENU) ====================
 function selectCourse(subKey) {
   if (!SUBJECT_META[subKey]) return;
   activeCourse = subKey;
@@ -577,7 +577,7 @@ function updateAllHUD() {
               <div class="quest-title">${q.title}</div>
               <div class="quest-bar"><div class="quest-bar-fill" style="width:${pct}%;background:${q.claimed ? 'var(--duo-green)' : 'var(--duo-gold)'};"></div></div>
               <div class="quest-nums">
-                ${canClaim ? `<button class="duo-side-link" style="color:var(--duo-green);" onclick="claimQuestUI('${q.id}')">NHẬN +${q.reward} 💎</button>` : `${Math.min(q.cur, q.target)} / ${q.target} (+${q.reward} 💎)`}
+                ${canClaim ? `<button class="duo-side-link" style="color:var(--duo-green);" onclick="claimQuestUI('${q.id}')">NHẬN +${q.reward} 🪙</button>` : `${Math.min(q.cur, q.target)} / ${q.target} (+${q.reward} 🪙)`}
               </div>
             </div>
           </div>`;
@@ -592,10 +592,9 @@ function updateAllHUD() {
         <h3>Công cụ ôn nhanh</h3>
       </div>
       <div style="display:grid;gap:8px;">
-        <button class="duo-btn duo-btn-blue duo-btn-sm" style="width:100%;" onclick="DuoScanner.open()">📸 Scan Đề Từ Ảnh (AI)</button>
+        <button class="duo-btn duo-btn-blue duo-btn-sm" style="width:100%;" onclick="DuoScanner.open()">📸 Scan Đề Từ Ảnh / PDF</button>
         <button class="duo-btn duo-btn-gold duo-btn-sm" style="width:100%;" onclick="DuoBlitz.openLauncher()">⚡ Đấu Trường 60 Giây</button>
         <button class="duo-btn duo-btn-ghost duo-btn-sm" style="width:100%;" onclick="openFormulasModal('${activeCourse}')">📖 Sổ tay ${cm.short}</button>
-        <button class="duo-btn duo-btn-ghost duo-btn-sm" style="width:100%;color:var(--duo-red);" onclick="startHeartPractice()">❤️ Luyện hồi tim (+1 ♥)</button>
         <button class="duo-btn duo-btn-blue duo-btn-sm" style="width:100%;" onclick="switchTab('bank')">📚 Kho 699 Đề Bộ GD</button>
       </div>`;
   }
@@ -634,7 +633,7 @@ function claimQuestUI(qid) {
   if (reward > 0) {
     DuoSound.chest();
     launchConfetti();
-    showToast(`🎉 Nhận thành công +${reward} Đá quý!`);
+    showToast(`🎉 Nhận thành công +${reward} Xu Tri Thức 🪙!`);
     updateAllHUD();
     if (window.DuoCloud) DuoCloud.syncNow(400);
     if (activeTab === 'quests') renderQuestsView();
@@ -642,7 +641,7 @@ function claimQuestUI(qid) {
 }
 window.claimQuestUI = claimQuestUI;
 
-// ==================== TAB 1: DUOLINGO WINDING LEARNING PATH ====================
+// ==================== TAB 1: NEXA COMMAND CENTER BENTO + METRO ROADMAP ====================
 const NODE_ICONS = {
   star: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.4l2.92 5.91 6.53.95-4.72 4.6 1.11 6.5L12 17.3l-5.84 3.06 1.11-6.5-4.72-4.6 6.53-.95L12 2.4z"/></svg>',
   book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H11v17H4.5A2.5 2.5 0 0 0 2 22V5.5z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H13v17h6.5A2.5 2.5 0 0 1 22 22V5.5z"/></svg>',
@@ -652,7 +651,62 @@ const NODE_ICONS = {
   chest: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 8a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v2H4V8zm0 4h16v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-6zm6 1v3h4v-3h-4z"/></svg>',
   guide: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>'
 };
-const S_OFFSETS = [0, -52, -74, -52, 0, 52, 74, 52];
+
+function renderCommandStatusBento(state, cm) {
+  const now = new Date();
+  const daysTo = iso => Math.max(0, Math.ceil((new Date(iso) - now) / 86400000));
+  const thptDays = daysTo('2027-06-26T07:30:00+07:00');
+  const vactDays = daysTo('2027-03-28T07:30:00+07:00');
+  const goal = state.dailyGoal || 50;
+  const dailyXp = state.daily?.xp || 0;
+  const xpPct = Math.min(100, Math.round((dailyXp / Math.max(1, goal)) * 100));
+  const mistakes = DuoState.getMistakes();
+  const logged = window.DuoCloud && DuoCloud.isLoggedIn();
+  const u = logged ? DuoCloud.getUser() : null;
+
+  return `
+    <div class="nx-cmd-panel">
+      <div class="nx-cmd-head">
+        <div>
+          <div class="nx-cmd-kicker">⚡ TRUNG TÂM CHỈ HUY NEXA</div>
+          <div style="font-family:var(--font-head);font-size:17px;font-weight:700;color:var(--text-strong);">
+            ${logged ? `Xin chào, ${u.displayName}` : `Học tự do — Không mất tim ∞`}
+          </div>
+        </div>
+        ${logged
+          ? `<button class="duo-btn duo-btn-ghost duo-btn-sm" onclick="switchTab('league')">🏆 Top lớp</button>`
+          : `<button class="duo-btn duo-btn-green duo-btn-sm" onclick="openAuthModal('register')">✨ Lưu Cloud</button>`}
+      </div>
+
+      <div class="cd-grid">
+        <div class="cd-tile thpt">
+          <div class="cd-num">${thptDays}</div>
+          <div class="cd-lbl">Ngày → THPT QG</div>
+          <div class="cd-date">26/06/2027</div>
+        </div>
+        <div class="cd-tile vact">
+          <div class="cd-num">${vactDays}</div>
+          <div class="cd-lbl">Ngày → ĐGNL Đợt 1</div>
+          <div class="cd-date">28/03/2027</div>
+        </div>
+      </div>
+
+      <div class="nx-cmd-xp-row">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:800;">
+          <span style="color:var(--text-strong);">🎯 Mục tiêu hôm nay: ${dailyXp} / ${goal} XP</span>
+          <button class="duo-side-link" onclick="switchTab('quests')">Nhiệm vụ →</button>
+        </div>
+        <div class="quest-bar" style="height:8px;"><div class="quest-bar-fill" style="width:${xpPct}%;background:linear-gradient(90deg,#4f46e5,#f59e0b);"></div></div>
+      </div>
+
+      <div class="nx-cmd-actions">
+        ${mistakes.length > 0
+          ? `<button class="duo-btn duo-btn-red duo-btn-sm" style="flex:1;" onclick="startMistakesDrill()">🛡️ Diệt ${mistakes.length} câu sai</button>`
+          : `<button class="duo-btn duo-btn-ghost duo-btn-sm" style="flex:1;" onclick="openFormulasModal('${activeCourse}')">📖 Sổ tay ${cm.short}</button>`}
+        <button class="duo-btn duo-btn-gold duo-btn-sm" onclick="switchTab('shop')">🪙 ${state.gems} Xu</button>
+      </div>
+    </div>`;
+}
 
 function renderLearnPath() {
   const wrap = document.getElementById('duoPathContainer');
@@ -661,7 +715,6 @@ function renderLearnPath() {
   const state = DuoState.get();
   const cm = SUBJECT_META[activeCourse];
 
-  // Find first incomplete non-chest node across the course for the floating "BẮT ĐẦU" bubble
   let firstCurrentId = null;
   for (const u of units) {
     for (const n of u.nodes) {
@@ -674,97 +727,88 @@ function renderLearnPath() {
   }
 
   let html = `
+    <div class="nx-bento-top">
+      ${window.DuoWidget ? DuoWidget.renderWidgetHtml() : ''}
+      ${renderCommandStatusBento(state, cm)}
+    </div>
+
+    <div class="nx-bento-actions">
+      ${window.DuoCoach ? DuoCoach.renderSmartCoachHtml() : ''}
+      ${window.DuoBlitz ? DuoBlitz.renderLauncherCardHtml() : ''}
+      ${window.DuoScanner ? DuoScanner.renderSavedBannerHtml() : ''}
+    </div>
+
     <div class="learn-course-bar" role="tablist" aria-label="Chọn môn học">
       ${SUBJECT_KEYS.map(k => {
         const m = SUBJECT_META[k];
         return `<button class="learn-course-chip ${k === activeCourse ? 'active' : ''}" onclick="selectCourse('${k}')">${m.icon} ${m.short}</button>`;
       }).join('')}
     </div>
-    ${window.DuoWidget ? DuoWidget.renderWidgetHtml() : ''}
-    ${window.DuoCoach ? DuoCoach.renderSmartCoachHtml() : ''}
-    ${window.DuoBlitz ? DuoBlitz.renderLauncherCardHtml() : ''}
-    ${window.DuoScanner ? DuoScanner.renderSavedBannerHtml() : ''}
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px;flex-wrap:wrap;">
+
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
       <div>
-        <div style="font-size:11.5px;font-weight:900;text-transform:uppercase;color:var(--duo-green-dark);letter-spacing:.06em;">100% Lý thuyết &amp; Hỏi Công thức • ${DuoPaths.getTheoryCount ? DuoPaths.getTheoryCount(activeCourse) : ''} câu (TN + Đúng/Sai)</div>
-        <h2 style="font-size:23px;font-weight:900;margin-top:2px;color:var(--text-strong);">${cm.icon} ${cm.name}</h2>
+        <div style="font-size:11.5px;font-weight:800;text-transform:uppercase;color:var(--nx-primary);letter-spacing:.06em;">Bản đồ Chặng Metro NEXA • ${DuoPaths.getTheoryCount ? DuoPaths.getTheoryCount(activeCourse) : ''} câu Lý thuyết &amp; Công thức</div>
+        <h2 style="font-size:24px;font-weight:700;margin-top:2px;color:var(--text-strong);">${cm.icon} ${cm.name}</h2>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button class="duo-btn duo-btn-ghost duo-btn-sm" onclick="openFormulasModal('${activeCourse}')">${NODE_ICONS.guide} ${cm.formulaLabel}</button>
         ${activeCourse === 'dgnl'
           ? `<button class="duo-btn duo-btn-blue duo-btn-sm" onclick="startDgnlMockExam()">⏱️ Thi thử ĐGNL (20 câu)</button>`
-          : `<button class="duo-btn duo-btn-blue duo-btn-sm" onclick="openBankFor('${activeCourse}')">📚 ${getCatalog(activeCourse).length} Đề thi</button>`}
+          : `<button class="duo-btn duo-btn-blue duo-btn-sm" onclick="openBankFor('${activeCourse}')">📚 ${getCatalog(activeCourse).length} Đề Bộ GD</button>`}
       </div>
-    </div>`;
+    </div>
+    <div class="nx-metro-list">`;
 
-  units.forEach((u, ui) => {
+  units.forEach((u) => {
     const unitDone = u.nodes.filter(n => n.kind !== 'chest' && state.completedNodes[n.id]).length;
     const unitTotal = u.nodes.filter(n => n.kind !== 'chest').length;
-    const isNarrow = window.innerWidth < 560;
+    let stationSeq = 0;
 
     html += `
-      <section class="unit-section">
-        <div class="unit-banner" style="background:${u.color};border-bottom-color:${u.shade};">
+      <section class="nx-metro-card" style="--line-col:${u.color};">
+        <div class="nx-metro-head">
           <div>
-            <div class="unit-kicker">PHẦN ${u.unitNum} • ${unitDone}/${unitTotal} BÀI</div>
-            <div class="unit-title">${u.title}</div>
-            <div class="unit-desc">${u.desc}</div>
+            <div class="nx-metro-badge">TUYẾN ${String(u.unitNum).padStart(2, '0')} • ${unitDone}/${unitTotal} TRẠM</div>
+            <div class="nx-metro-title">${u.title}</div>
+            <div class="nx-metro-desc">${u.desc}</div>
           </div>
-          <button class="unit-guide-btn" onclick="openFormulasModal('${activeCourse}')">${NODE_ICONS.guide} SỔ TAY</button>
+          <button class="duo-btn duo-btn-ghost duo-btn-sm" onclick="openFormulasModal('${activeCourse}')">${NODE_ICONS.guide} Sổ tay chương</button>
         </div>
-        <div class="path-stage">`;
+        <div class="nx-metro-rail">`;
 
-    u.nodes.forEach((n, ni) => {
-      const rawOffset = S_OFFSETS[(ni + ui * 2) % S_OFFSETS.length];
-      const offset = Math.round(rawOffset * (isNarrow ? 0.5 : 1));
+    u.nodes.forEach((n) => {
       const isChest = n.kind === 'chest';
+      if (!isChest) stationSeq++;
       const isDone = isChest ? !!state.claimedChests[n.id] : !!state.completedNodes[n.id];
       const isLegendary = !isChest && !!(state.legendaryNodes && state.legendaryNodes[n.id]);
       const isCurrent = n.id === firstCurrentId;
 
-      let btnCls = 'path-node';
-      let styleAttr = `--node-shade:${u.shade};`;
-      if (isChest) {
-        btnCls += isDone ? ' chest-node claimed' : ' chest-node';
-      } else if (isLegendary) {
-        btnCls += ' legendary';
-      } else if (isDone) {
-        btnCls += ' done';
-      } else if (isCurrent) {
-        btnCls += ' current';
-        styleAttr += `background:${u.color};`;
-      } else {
-        btnCls += ' open';
-        styleAttr += `background:${u.color};`;
-      }
+      let stCls = 'nx-station';
+      if (isChest) stCls += isDone ? ' is-chest claimed' : ' is-chest';
+      else if (isLegendary) stCls += ' is-legendary';
+      else if (isDone) stCls += ' is-done';
+      else if (isCurrent) stCls += ' is-current';
 
-      const mascotSide = (ni === 2)
-        ? `<div class="path-mascot-side ${offset > 0 ? 'left' : 'right'}">
-             <div class="mascot-speech">${ui === 0 ? 'Học 1 bài 5 phút mỗi ngày nha!' : (ui % 2 === 1 ? 'Cố lên! Sắp lên hạng rồi!' : 'Mở rương nhận Đá quý 💎!')}</div>
-             ${DuoMascot.render(u.mascotMood || 'idle', 88, state.equippedAcc)}
-           </div>`
-        : '';
-
-      const iconSvg = isChest
-        ? (isDone ? NODE_ICONS.check : NODE_ICONS.chest)
-        : (isLegendary ? NODE_ICONS.trophy : (isDone ? NODE_ICONS.check : (NODE_ICONS[n.icon] || NODE_ICONS.star)));
+      const numBadge = isChest ? (isDone ? '✓' : '🎁') : (isLegendary ? '👑' : (isDone ? '✓' : String(stationSeq).padStart(2, '0')));
+      const stateTag = isChest
+        ? (isDone ? 'Đã nhận' : `+${n.gems || 40} 🪙`)
+        : (isLegendary ? 'Đỉnh cao' : (isDone ? 'Hoàn thành' : (isCurrent ? 'Đang học →' : `+${n.xp || 30} XP`)));
 
       html += `
-        <div class="path-row">
-          <div class="path-node-wrap ${isCurrent ? 'is-current' : ''}" style="transform:translateX(${offset}px);">
-            ${isCurrent ? `<div class="start-bubble">BẮT ĐẦU</div>` : ''}
-            <button class="${btnCls}" style="${styleAttr}" onclick="onPathNodeClick(event,'${activeCourse}','${u.id}','${n.id}')" title="${n.label}" aria-label="${n.label}">
-              ${iconSvg}
-            </button>
-            <div class="path-node-lbl">${n.label}${isLegendary ? ' 👑' : ''}</div>
+        <button class="${stCls}" onclick="onPathNodeClick(event,'${activeCourse}','${u.id}','${n.id}')" title="${n.label}">
+          <div class="nx-st-top">
+            <span class="nx-st-num">${numBadge}</span>
+            <span class="nx-st-state">${stateTag}</span>
           </div>
-          ${mascotSide}
-        </div>`;
+          <div class="nx-st-title">${n.label}</div>
+          <div class="nx-st-meta">${isChest ? 'Rương Xu Tri Thức' : (isDone ? `Đã luyện ${state.completedNodes[n.id].count} lần` : 'Luyện tự do • Không mất tim')}</div>
+        </button>`;
     });
 
     html += `</div></section>`;
   });
 
+  html += `</div>`;
   wrap.innerHTML = html;
 }
 
@@ -780,38 +824,38 @@ function onPathNodeClick(e, subKey, unitId, nodeId) {
     if (ok) {
       DuoSound.chest();
       launchConfetti();
-      spawnFloatText(`+${node.gems || 40} 💎`);
-      showToast(`🎁 Mở rương thành công! +${node.gems || 40} Đá quý 💎`);
+      spawnFloatText(`+${node.gems || 40} 🪙`);
+      showToast(`🎁 Mở rương thành công! +${node.gems || 40} Xu Tri Thức 🪙`);
       updateAllHUD();
       renderLearnPath();
     } else {
       DuoSound.pop();
-      showToast('Bạn đã nhận rương Đá quý này rồi!');
+      showToast('Bạn đã nhận rương Xu Tri Thức này rồi!');
     }
     return;
   }
 
-  // Open authentic Duolingo Node Preview Popover!
+  // NEXA Metro Station Quick-Launch Popover
   const st = DuoState.get();
   const isDone = !!st.completedNodes[node.id];
   const isLeg = !!(st.legendaryNodes && st.legendaryNodes[node.id]);
   const pop = document.getElementById('nodePopover');
   pop.innerHTML = `
     <div class="node-pop-head">
-      <span class="node-pop-badge ${isLeg ? 'leg' : ''}">${isLeg ? '👑 HUYỀN THOẠI' : (isDone ? '✓ ĐÃ HOÀN THÀNH' : `PHẦN ${unit.unitNum}`)}</span>
+      <span class="node-pop-badge ${isLeg ? 'leg' : ''}">${isLeg ? '👑 ĐỈNH CAO NEXA' : (isDone ? '✓ ĐÃ HOÀN THÀNH' : `TUYẾN ${String(unit.unitNum).padStart(2, '0')}`)}</span>
       <span style="font-size:12px;font-weight:900;color:var(--duo-gold-dark);">+${node.xp || 30} XP</span>
     </div>
     <div class="node-pop-title">${node.label}</div>
-    <div class="node-pop-meta">${isDone ? `Đã luyện ${st.completedNodes[node.id].count} lần • Ôn lại để giữ vững phong độ!` : 'Hoàn thành bài học để nhận XP, Đá quý và giữ chuỗi Streak!'}</div>
+    <div class="node-pop-meta">${isDone ? `Đã luyện ${st.completedNodes[node.id].count} lần • Ôn lại để giữ vững phong độ!` : 'Học tự do không mất tim — hoàn thành để nhận XP, Xu Tri Thức và giữ Streak!'}</div>
     <button class="duo-btn duo-btn-green" style="width:100%;" onclick="launchPathNode('${subKey}','${unitId}','${nodeId}',false)">
-      ${isDone ? `LUYỆN LẠI (+${node.xp || 30} XP)` : `BẮT ĐẦU (+${node.xp || 30} XP)`}
+      ${isDone ? `LUYỆN LẠI (+${node.xp || 30} XP)` : `VÀO TRẠM NGAY (+${node.xp || 30} XP)`}
     </button>
-    ${isDone && !isLeg ? `<button class="duo-btn" style="width:100%;background:linear-gradient(135deg,#ce82ff,#9333ea);border-color:#9333ea;border-bottom-color:#6b21a8;color:#fff;" onclick="launchPathNode('${subKey}','${unitId}','${nodeId}',true)">👑 THỬ THÁCH HUYỀN THOẠI (+80 XP)</button>` : ''}
+    ${isDone && !isLeg ? `<button class="duo-btn duo-btn-gold" style="width:100%;" onclick="launchPathNode('${subKey}','${unitId}','${nodeId}',true)">👑 THỬ THÁCH ĐỈNH CAO (+80 XP)</button>` : ''}
   `;
-  const btn = e && e.target ? e.target.closest('.path-node') : null;
+  const btn = e && e.target ? (e.target.closest('.nx-station') || e.target.closest('.path-node')) : null;
   if (btn) {
     const r = btn.getBoundingClientRect();
-    const top = Math.min(window.innerHeight - 230, r.bottom + 12);
+    const top = Math.min(window.innerHeight - 230, r.bottom + 10);
     const left = Math.max(12, Math.min(window.innerWidth - 304, r.left + r.width / 2 - 145));
     pop.style.top = `${Math.max(12, top)}px`;
     pop.style.left = `${left}px`;
@@ -827,12 +871,6 @@ async function launchPathNode(subKey, unitId, nodeId, isLegendary = false) {
   const unit = units.find(u => u.id === unitId);
   const node = unit?.nodes.find(n => n.id === nodeId);
   if (!node) return;
-
-  if (DuoState.get().hearts <= 0) {
-    DuoSound.wrong();
-    openHeartsModal();
-    return;
-  }
 
   DuoSound.pop();
   try {
@@ -850,7 +888,7 @@ async function launchPathNode(subKey, unitId, nodeId, isLegendary = false) {
     startDuoLesson({
       nodeId: node.id,
       title: node.label,
-      kicker: isLegendary ? `👑 HUYỀN THOẠI • TỐI ĐA 2 CÂU SAI` : `${SUBJECT_META[subKey].short.toUpperCase()} • PHẦN ${unit.unitNum}`,
+      kicker: isLegendary ? `👑 THỬ THÁCH ĐỈNH CAO NEXA` : `${SUBJECT_META[subKey].short.toUpperCase()} • TUYẾN ${String(unit.unitNum).padStart(2, '0')}`,
       baseXp: isLegendary ? 80 : (node.xp || 30),
       isHeartPractice: false,
       isMistakeDrill: false,
@@ -873,9 +911,9 @@ function startMistakesDrill() {
   startDuoLesson({
     nodeId: null,
     title: 'Diệt sạch Kho Câu Sai Cá Nhân',
-    kicker: '🛡️ KHO CÂU SAI • KHÔNG MẤT TIM',
+    kicker: '🛡️ KHO CÂU SAI NEXA • TỰ DO ÔN LUYỆN',
     baseXp: 35,
-    isHeartPractice: true,
+    isHeartPractice: false,
     isMistakeDrill: true,
     isLegendary: false,
     subjectName: 'Tổng hợp',
@@ -885,27 +923,7 @@ function startMistakesDrill() {
 }
 window.startMistakesDrill = startMistakesDrill;
 
-function startHeartPractice() {
-  closeModal('heartsModal');
-  const qs = DuoPaths.getHeartPracticeQuestions(activeCourse);
-  if (!qs.length) {
-    showToast('Chưa có câu hỏi ôn tập cho môn này!');
-    return;
-  }
-  DuoSound.pop();
-  startDuoLesson({
-    nodeId: null,
-    title: 'Luyện tập hồi tim (+1 ❤️)',
-    kicker: 'LUYỆN TẬP HỒI TIM • MIỄN PHÍ',
-    baseXp: 20,
-    isHeartPractice: true,
-    pages: null,
-    questions: qs
-  });
-}
-window.startHeartPractice = startHeartPractice;
-
-// ==================== FULL-SCREEN DUOLINGO LESSON ENGINE ====================
+// ==================== FULL-SCREEN NEXA PRACTICE ENGINE (NO HEART LOCKOUT) ====================
 function startDuoLesson({ nodeId, title, kicker, baseXp, isHeartPractice, isMistakeDrill = false, isLegendary = false, subjectName = 'Lớp 12', challengeMeta = null, pages, questions }) {
   duoLesson.active = true;
   duoLesson.nodeId = nodeId;
@@ -951,9 +969,6 @@ function renderDuoLessonStep() {
   const progFill = document.getElementById('lessonProgFill');
   progFill.style.width = `${pct}%`;
   progFill.classList.toggle('combo-glow', duoLesson.combo >= 3);
-  document.getElementById('lessonHearts').innerHTML = duoLesson.isLegendary
-    ? `👑 ${Math.max(0, 2 - duoLesson.legendaryWrongs)}/2`
-    : (duoLesson.isHeartPractice ? '❤️ ∞' : `❤️ ${s.hearts}`);
   const comboEl = document.getElementById('lessonCombo');
   if (duoLesson.combo >= 2) {
     comboEl.classList.remove('hidden');
@@ -1125,28 +1140,13 @@ function checkDuoAnswer(skipped = false) {
     duoLesson.combo = 0;
     duoLesson.wrongQueue.push(q);
     if (!duoLesson.isMistakeDrill) DuoState.recordMistake(q, duoLesson.subjectName);
-    let heartsLeft = state.hearts;
-    if (duoLesson.isLegendary) {
-      duoLesson.legendaryWrongs++;
-      DuoSound.heartLost();
-      document.getElementById('lessonHearts').innerHTML = `👑 ${Math.max(0, 2 - duoLesson.legendaryWrongs)}/2`;
-    } else if (!duoLesson.isHeartPractice) {
-      heartsLeft = DuoState.loseHeart();
-      DuoSound.heartLost();
-      document.getElementById('lessonHearts').innerHTML = `❤️ ${heartsLeft}`;
-    } else {
-      DuoSound.wrong();
-    }
+    DuoSound.wrong();
     sheet.className = 'duo-feedback-sheet err';
-    document.getElementById('feedbackMascot').innerHTML = DuoMascot.render((heartsLeft === 0 || duoLesson.legendaryWrongs > 2) ? 'shock' : 'encourage', 64, state.equippedAcc);
-    document.getElementById('feedbackTitle').textContent = duoLesson.legendaryWrongs > 2
-      ? 'Hết lượt sai Huyền Thoại!'
-      : (skipped ? 'Đã bỏ qua — sẽ ôn lại cuối bài!' : DuoMascot.randomPhrase('wrong'));
+    document.getElementById('feedbackMascot').innerHTML = DuoMascot.render('encourage', 60, state.equippedAcc);
+    document.getElementById('feedbackTitle').textContent = skipped ? 'Đã bỏ qua — sẽ ôn lại cuối bài!' : DuoMascot.randomPhrase('wrong');
     document.getElementById('feedbackExp').innerHTML = `${correctLabel}${q.explain ? `<div style="margin-top:4px;">${q.explain}</div>` : ''}`;
     nextBtn.className = 'duo-btn duo-btn-red duo-btn-lg';
-    nextBtn.textContent = duoLesson.legendaryWrongs > 2
-      ? 'THOÁT THỬ THÁCH'
-      : ((!duoLesson.isHeartPractice && heartsLeft <= 0) ? 'HẾT TIM — XEM CÁCH HỒI' : 'ĐÃ HIỂU');
+    nextBtn.textContent = 'ĐÃ HIỂU →';
   }
 
   renderMathIn(sheet);
@@ -1155,29 +1155,15 @@ function checkDuoAnswer(skipped = false) {
 }
 
 function nextDuoLessonStep() {
-  if (duoLesson.isLegendary && duoLesson.legendaryWrongs > 2) {
-    duoLesson.active = false;
-    setScreen('shell');
-    updateAllHUD();
-    showToast('👑 Thử thách Huyền Thoại thất bại — thử lại lần sau nhé!');
-    return;
-  }
-  if (!duoLesson.isHeartPractice && !duoLesson.isLegendary && DuoState.get().hearts <= 0) {
-    duoLesson.active = false;
-    setScreen('shell');
-    updateAllHUD();
-    openHeartsModal();
-    return;
-  }
   duoLesson.idx++;
   if (duoLesson.idx >= duoLesson.queue.length) {
     if (duoLesson.wrongQueue.length > 0) {
-      // Authentic Duolingo wrong-question re-queue loop!
+      // Wrong-question mastery loop (unlimited, no heart lockout)
       duoLesson.queue = [...duoLesson.wrongQueue];
       duoLesson.wrongQueue = [];
       duoLesson.inReviewPhase = true;
       duoLesson.idx = 0;
-      showToast('🔁 Ôn lại các câu vừa làm sai để hoàn thành bài!');
+      showToast('🔁 Ôn lại các câu vừa làm sai để nắm chắc 100% kiến thức!');
       renderDuoLessonStep();
       return;
     }
@@ -1201,27 +1187,22 @@ function finishDuoLesson() {
     isLegendary: duoLesson.isLegendary
   });
   Store.touchStreak();
-  if (duoLesson.isHeartPractice && !duoLesson.isMistakeDrill) DuoState.gainHeart(1);
 
   DuoSound.fanfare();
   launchConfetti();
   spawnFloatText(`+${res.finalXp} XP`);
 
   const st = DuoState.get();
-  document.getElementById('completeMascot').innerHTML = DuoMascot.render('jump', 148, st.equippedAcc);
+  document.getElementById('completeMascot').innerHTML = DuoMascot.render('jump', 140, st.equippedAcc);
   document.getElementById('completeHeadline').textContent = duoLesson.isLegendary
-    ? '👑 CHINH PHỤC HUYỀN THOẠI!'
+    ? '👑 CHINH PHỤC ĐỈNH CAO NEXA!'
     : duoLesson.isMistakeDrill
-      ? '🛡️ DIỆT SẠCH CÂU SAI!'
-      : duoLesson.isHeartPractice
-        ? 'Hồi phục +1 ❤️ thành công!'
-        : (acc === 100 ? 'HOÀN HẢO 100%!' : 'HOÀN THÀNH BÀI HỌC!');
-  document.getElementById('completeSub').textContent = duoLesson.isHeartPractice && !duoLesson.isMistakeDrill
-    ? `Bạn đã có ${st.hearts}/5 tim. Tiếp tục chinh phục lộ trình nào!`
-    : `${duoLesson.title} • ${res.mult > 1 ? '⚡ Đã áp dụng Nhân Đôi XP!' : 'Tuyệt vời lắm HenryTheNormie!'}`;
+      ? '🛡️ DIỆT SẠCH KHO CÂU SAI!'
+      : (acc === 100 ? 'HOÀN HẢO 100%!' : 'HOÀN THÀNH TRẠM LUYỆN!');
+  document.getElementById('completeSub').textContent = `${duoLesson.title} • ${res.mult > 1 ? '⚡ Đã áp dụng Nhân Đôi XP!' : 'Phong độ cực đỉnh HenryTheNormie!'}`;
   document.getElementById('completeXp').textContent = `+${res.finalXp} XP`;
   document.getElementById('completeAcc').textContent = `${acc}%`;
-  document.getElementById('completeGems').textContent = `+${bonusGems} 💎`;
+  document.getElementById('completeGems').textContent = `+${bonusGems} 🪙`;
 
   const elapsedSec = Math.max(1, Math.round((Date.now() - (duoLesson.startedAt || Date.now())) / 1000));
   const myName = (window.DuoCloud && DuoCloud.isLoggedIn() ? DuoCloud.getUser().displayName : st.displayName) || 'HenryTheNormie';
@@ -1486,10 +1467,10 @@ function renderSpecialHub() {
         <div>
           <div style="font-size:12px;font-weight:900;text-transform:uppercase;opacity:.9;">⚡ Ngân hàng Thuần Lý Thuyết Vật lí 12</div>
           <h3 style="font-family:var(--font-head);font-size:21px;font-weight:900;margin:4px 0;">4 Chương SGK Mới • ${physTotal} Câu Không Tính Toán</h3>
-          <p style="font-size:13.5px;opacity:.95;">Học theo chế độ Duolingo (có Tim, Combo, ôn lại câu sai) hoặc thi thử bấm giờ 30 phút!</p>
+          <p style="font-size:13.5px;opacity:.95;">Luyện từng trạm thông minh (Combo XP, tự ôn lại câu sai, không mất tim) hoặc thi thử bấm giờ 30 phút!</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="duo-btn duo-btn-white duo-btn-sm" onclick="startPhysTheoryRandom('duo')">🐃 Học Duolingo (15 câu)</button>
+          <button class="duo-btn duo-btn-white duo-btn-sm" onclick="startPhysTheoryRandom('duo')">⚡ Luyện Chặng NEXA (15 câu)</button>
           <button class="duo-btn duo-btn-white duo-btn-sm" onclick="startPhysTheoryRandom('exam')">⏱️ Thi 18 TN + 4 Đ/S</button>
         </div>
       </div>
@@ -1503,7 +1484,7 @@ function renderSpecialHub() {
             <div class="exam-card-title">${ch.title}</div>
             <div class="exam-card-meta">${ch.desc}</div>
             <div class="exam-card-actions">
-              <button class="duo-btn duo-btn-green duo-btn-sm" style="flex:1;" onclick="startPhysTheoryChapter(${idx},'duo')">🐃 Học Duo</button>
+              <button class="duo-btn duo-btn-green duo-btn-sm" style="flex:1;" onclick="startPhysTheoryChapter(${idx},'duo')">⚡ Luyện NEXA</button>
               <button class="duo-btn duo-btn-ghost duo-btn-sm" onclick="startPhysTheoryChapter(${idx},'exam')">📝 Phòng thi</button>
             </div>
           </div>`).join('')}
@@ -1549,11 +1530,10 @@ function startPhysTheoryChapter(chIdx, mode) {
     ...ch.tf.map(q => ({ ...q, qType: 'tf', uid: 'p_' + q.id }))
   ];
   if (mode === 'duo') {
-    if (DuoState.get().hearts <= 0) { openHeartsModal(); return; }
     startDuoLesson({
       nodeId: `pt_ch_${chIdx}`,
       title: `Lý thuyết ${ch.kicker}: ${ch.title}`,
-      kicker: 'LÝ THUYẾT VẬT LÍ 12 • DUOLINGO',
+      kicker: 'LÝ THUYẾT VẬT LÍ 12 • NEXA',
       baseXp: 40,
       isHeartPractice: false,
       questions: pickRandom(qs, 12)
@@ -1572,7 +1552,6 @@ function startPhysTheoryRandom(mode) {
   const allMcq = bank.flatMap(ch => ch.mcq.map(q => ({ ...q, qType: 'mcq', uid: 'p_' + q.id })));
   const allTf = bank.flatMap(ch => ch.tf.map(q => ({ ...q, qType: 'tf', uid: 'p_' + q.id })));
   if (mode === 'duo') {
-    if (DuoState.get().hearts <= 0) { openHeartsModal(); return; }
     startDuoLesson({
       nodeId: null,
       title: 'Tổng ôn Lý thuyết Vật lí 12 (15 câu)',
@@ -1610,7 +1589,7 @@ function getDgnlSubjectPools() {
     { id: 'math',       group: 'Phần 2: Toán học',         icon: '📐', name: 'Toán học',  color: '#1CB0F6', qs: [...tag(dg[0]?.mcq || [], 'dgm0'), ...tag((window.MATH_THEORY_BANK || []).flatMap(c => c.mcq || []), 'dgm1'), ...tag(m.math?.mcq || [], 'dgm2')] },
     { id: 'logic',      group: 'Phần 3: Tư duy Khoa học',  icon: '🧩', name: 'Logic & Số liệu', color: '#6366F1', qs: [...tag(dg[1]?.mcq || [], 'dgl1'), ...tag(window.DGNL_LOGIC_BANK || [], 'dglg'), ...tag(dg[1]?.tf || [], 'dgltf')] },
     { id: 'physics',    group: 'Phần 3: Tư duy Khoa học',  icon: '⚡', name: 'Vật lí',    color: '#FF9600', qs: [...tag((window.PHYSICS_THEORY_BANK || []).flatMap(c => c.mcq || []), 'dgp1'), ...tag(m.physics?.mcq || [], 'dgp2')] },
-    { id: 'chemistry',  group: 'Phần 3: Tư duy Khoa học',  icon: '🧪', name: 'Hóa học',   color: '#58CC02', qs: [...tag((window.CHEM_THEORY_BANK || []).flatMap(c => c.mcq || []), 'dgc1'), ...tag(m.chemistry?.mcq || [], 'dgc2')] },
+    { id: 'chemistry',  group: 'Phần 3: Tư duy Khoa học',  icon: '🧪', name: 'Hóa học',   color: '#10B981', qs: [...tag((window.CHEM_THEORY_BANK || []).flatMap(c => c.mcq || []), 'dgc1'), ...tag(m.chemistry?.mcq || [], 'dgc2')] },
     { id: 'biology',    group: 'Phần 3: Tư duy Khoa học',  icon: '🧬', name: 'Sinh học',  color: '#10B981', qs: tag(s.biology || [], 'dgb') },
     { id: 'history',    group: 'Phần 3: Tư duy Khoa học',  icon: '🏛️', name: 'Lịch sử',   color: '#D97706', qs: tag(s.history || [], 'dgh') },
     { id: 'geography',  group: 'Phần 3: Tư duy Khoa học',  icon: '🌍', name: 'Địa lí',    color: '#0EA5E9', qs: tag(s.geography || [], 'dgg') },
@@ -1763,7 +1742,7 @@ function renderDgnlHub() {
                 </div>
               </div>
               <div class="exam-card-title">Luyện chuyên sâu ${p.name} chuẩn ĐGNL</div>
-              <div class="exam-card-meta">Gồm ${lessonCount(p)} bài ngắn học kiểu Duolingo hoặc thi bấm giờ chuyên môn.</div>
+              <div class="exam-card-meta">Gồm ${lessonCount(p)} bài ngắn luyện tương tác NEXA hoặc thi bấm giờ chuyên môn.</div>
               <div class="exam-card-actions">
                 <button class="duo-btn duo-btn-green duo-btn-sm" style="flex:1;" onclick="setDgnlSubTab('${p.id}')">Mở ${lessonCount(p)} bài học</button>
                 <button class="duo-btn duo-btn-ghost duo-btn-sm" onclick="startDgnlSubjectDrill('${p.id}',0,20,'exam')">⏱️ Luyện nhanh</button>
@@ -1789,7 +1768,7 @@ function renderDgnlHub() {
           <div class="exam-card-title">${p.name} ĐGNL — Bài luyện số ${i + 1}</div>
           <div class="exam-card-meta">Có đáp án &amp; giải thích chi tiết, tự gom câu sai vào Kho Câu Sai.</div>
           <div class="exam-card-actions">
-            <button class="duo-btn duo-btn-green duo-btn-sm" style="flex:1;" onclick="startDgnlSubjectDrill('${p.id}',${start},${end},'duo')">🐃 Học Duolingo</button>
+            <button class="duo-btn duo-btn-green duo-btn-sm" style="flex:1;" onclick="startDgnlSubjectDrill('${p.id}',${start},${end},'duo')">⚡ Luyện NEXA</button>
             <button class="duo-btn duo-btn-ghost duo-btn-sm" onclick="startDgnlSubjectDrill('${p.id}',${start},${end},'exam')">⏱️ Bấm giờ</button>
           </div>
         </div>`);
@@ -1826,7 +1805,6 @@ function startDgnlSubjectDrill(subId, start, end, mode) {
   if (!p || !p.qs.length) { showToast('Phân môn này đang cập nhật dữ liệu!'); return; }
   const qs = start < 0 ? pickRandom(p.qs, Math.min(end, p.qs.length)) : p.qs.slice(start, end);
   if (mode === 'duo') {
-    if (DuoState.get().hearts <= 0) { openHeartsModal(); return; }
     startDuoLesson({
       nodeId: `dgnl_${subId}_${start}`,
       title: `ĐGNL ${p.name} (${qs.length} câu)`,
@@ -1925,8 +1903,8 @@ function renderQuestsView() {
               ${q.claimed
                 ? `<span class="tag tag-green">✓ Đã nhận</span>`
                 : canClaim
-                  ? `<button class="duo-btn duo-btn-green duo-btn-sm" onclick="claimQuestUI('${q.id}')">Nhận +${q.reward} 💎</button>`
-                  : `<span style="font-weight:800;font-size:13px;color:var(--text-muted);">${q.cur}/${q.target} (+${q.reward} 💎)</span>`}
+                  ? `<button class="duo-btn duo-btn-green duo-btn-sm" onclick="claimQuestUI('${q.id}')">Nhận +${q.reward} 🪙</button>`
+                  : `<span style="font-weight:800;font-size:13px;color:var(--text-muted);">${q.cur}/${q.target} (+${q.reward} 🪙)</span>`}
             </div>
             <div class="quest-bar" style="height:12px;"><div class="quest-bar-fill" style="width:${pct}%;background:${q.claimed ? 'var(--duo-green)' : 'var(--duo-gold)'};"></div></div>
           </div>`;
@@ -2072,19 +2050,19 @@ function renderShopView() {
       <div style="display:flex;align-items:center;gap:16px;">
         <div>${DuoMascot.render('happy', 108, s.equippedAcc)}</div>
         <div>
-          <div style="font-size:12px;font-weight:900;text-transform:uppercase;color:var(--duo-blue);">Tủ đồ &amp; Cửa hàng Đá quý</div>
-          <h2 style="font-family:var(--font-head);font-size:24px;font-weight:900;margin:2px 0;">Bạn có 💎 ${s.gems} Đá quý</h2>
-          <p style="font-size:13.5px;color:var(--text-muted);font-weight:600;">Đang mặc: ${s.equippedAcc.length ? s.equippedAcc.join(', ') : 'Chưa trang bị phụ kiện'}</p>
+          <div style="font-size:12px;font-weight:900;text-transform:uppercase;color:var(--nx-primary);">Tủ đồ &amp; Cửa hàng NEXA</div>
+          <h2 style="font-family:var(--font-head);font-size:24px;font-weight:900;margin:2px 0;">Bạn có 🪙 ${s.gems} Xu Tri Thức</h2>
+          <p style="font-size:13.5px;color:var(--text-muted);font-weight:600;">Đang trang bị: ${s.equippedAcc.length ? s.equippedAcc.join(', ') : 'Chưa trang bị phụ kiện'}</p>
         </div>
       </div>
-      <div style="font-size:13px;font-weight:800;color:var(--text-muted);">❤️ ${s.hearts}/5 Tim • 🧊 ${s.streakFreeze} Đóng băng</div>
+      <div style="font-size:13px;font-weight:800;color:var(--text-muted);">∞ Học tự do không mất tim • 🧊 ${s.streakFreeze} Đóng băng Streak</div>
     </div>
 
     <div class="shop-grid">
       ${DuoState.SHOP_ITEMS.map(item => {
         const owned = item.type === 'accessory' && s.ownedAcc.includes(item.accId);
         const equipped = item.type === 'accessory' && s.equippedAcc.includes(item.accId);
-        const btnText = owned ? (equipped ? '✓ Đang mặc (Tháo)' : 'Mặc phụ kiện') : `💎 ${item.price}`;
+        const btnText = owned ? (equipped ? '✓ Đang mặc (Tháo)' : 'Mặc phụ kiện') : `🪙 ${item.price}`;
         const btnCls = owned ? (equipped ? 'duo-btn-green' : 'duo-btn-blue') : 'duo-btn-ghost';
         return `
           <div class="shop-item">
@@ -2138,10 +2116,10 @@ function renderProfileView() {
     });
     chartSvg = `
       <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:160px;background:var(--surface-soft);border-radius:14px;border:2px solid var(--border);">
-        <polyline fill="none" stroke="#58CC02" stroke-width="3.5" points="${pts.join(' ')}" />
+        <polyline fill="none" stroke="#4F46E5" stroke-width="3.5" points="${pts.join(' ')}" />
         ${recent.map((r, i) => {
           const [x, y] = pts[i].split(',');
-          return `<circle cx="${x}" cy="${y}" r="5" fill="#1CB0F6" /><text x="${x}" y="${Number(y) - 9}" text-anchor="middle" font-size="11" font-weight="800" fill="var(--text)">${r.score}</text>`;
+          return `<circle cx="${x}" cy="${y}" r="5" fill="#F59E0B" /><text x="${x}" y="${Number(y) - 9}" text-anchor="middle" font-size="11" font-weight="800" fill="var(--text)">${r.score}</text>`;
         }).join('')}
       </svg>`;
   }
@@ -2165,7 +2143,7 @@ function renderProfileView() {
               : `<button class="duo-btn duo-btn-green duo-btn-sm" onclick="openAuthModal('register')">✨ Tạo tài khoản</button>
                  <button class="duo-btn duo-btn-blue duo-btn-sm" onclick="openAuthModal('login')">🔑 Đăng nhập</button>`}
             ${!(window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true)
-              ? `<button class="duo-btn duo-btn-gold duo-btn-sm" onclick="openInstallModal()">📲 Cài App D4C (Offline)</button>`
+              ? `<button class="duo-btn duo-btn-gold duo-btn-sm" onclick="openInstallModal()">📲 Cài App NEXA (Offline)</button>`
               : ''}
           </div>
         </div>
@@ -2190,7 +2168,7 @@ function renderProfileView() {
             ${DuoSound.isMuted() ? '🔇 Âm thanh: Đang tắt (Bấm để bật)' : '🔊 Âm thanh: Đang bật (Bấm để tắt)'}
           </button>
           <button class="duo-btn duo-btn-blue duo-btn-sm" onclick="forceUpdateApp()">
-            🔄 Cập nhật bản mới (v34)
+            🔄 Cập nhật bản mới (v35)
           </button>
         </div>
         ${window.DuoWidget ? DuoWidget.renderNotifSettingsHtml() : ''}
@@ -2235,7 +2213,7 @@ function renderProfileView() {
 
     <div class="duo-card">
       <h3 style="font-family:var(--font-head);font-size:18px;font-weight:900;margin-bottom:8px;">☁️ Đồng bộ tiến độ giữa Điện thoại &amp; Máy tính</h3>
-      <p style="font-size:13px;color:var(--text-muted);font-weight:600;margin-bottom:12px;">Sao chép Mã đồng bộ ở thiết bị này và dán vào thiết bị kia để giữ nguyên XP, Đá quý, Streak và 699 đề đã làm.</p>
+      <p style="font-size:13px;color:var(--text-muted);font-weight:600;margin-bottom:12px;">Sao chép Mã đồng bộ ở thiết bị này và dán vào thiết bị kia để giữ nguyên XP, Xu Tri Thức, Streak và 699 đề đã làm.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
         <button class="duo-btn duo-btn-blue duo-btn-sm" onclick="copySyncCodeUI()">📋 Sao chép mã đồng bộ</button>
         <button class="duo-btn duo-btn-ghost duo-btn-sm" onclick="importSyncCodeUI()">📥 Nhập mã từ máy khác</button>
@@ -2592,7 +2570,7 @@ function submitQuiz() {
   Store.markDone(quizState.exam.id, score);
   Store.addHistory({ id: quizState.exam.id, title: quizState.exam.title, subject: quizState.exam.subject, score: parseFloat(score), seconds: quizState.seconds });
 
-  // Award big Duolingo XP & Gems for completing full exam!
+  // Award NEXA XP & Coins for completing full exam!
   const earnedXp = Math.max(25, Math.round(correct * 3 + parseFloat(score) * 5));
   const earnedGems = parseFloat(score) >= 8 ? 35 : parseFloat(score) >= 5 ? 20 : 10;
   const rew = DuoState.addRewards({ xp: earnedXp, gems: earnedGems, correct, lessons: 1 });
@@ -2604,7 +2582,7 @@ function submitQuiz() {
   document.getElementById('statTime').textContent = formatTime(quizState.seconds);
   document.getElementById('resultHeadline').textContent = parseFloat(score) >= 8 ? 'Tuyệt vời quá trời luôn!' : 'Hoàn thành bài làm!';
   document.getElementById('resultEncouragement').textContent = DuoMascot.randomPhrase(parseFloat(score) >= 7 ? 'correct' : 'wrong');
-  document.getElementById('resultRewardsPill').textContent = `+${rew.finalXp} XP • +${earnedGems} 💎`;
+  document.getElementById('resultRewardsPill').textContent = `+${rew.finalXp} XP • +${earnedGems} 🪙`;
   document.getElementById('resultMascot').innerHTML = DuoMascot.render(parseFloat(score) >= 8 ? 'jump' : 'happy', 76, DuoState.get().equippedAcc);
   document.getElementById('resultBanner').classList.add('show');
 
@@ -2702,14 +2680,14 @@ function openInstallModal() {
   body.innerHTML = isStandalone ? `
     <div style="text-align:center;padding:12px 0;">
       <div style="font-size:44px;">✅</div>
-      <h3 style="font-size:19px;font-weight:900;margin:8px 0;">Bạn đang dùng phiên bản App D4C!</h3>
+      <h3 style="font-size:19px;font-weight:900;margin:8px 0;">Bạn đang dùng phiên bản App NEXA!</h3>
       <p style="font-size:13.5px;color:var(--text-muted);font-weight:700;">Trọn bộ 1.734 câu Lý thuyết và 2.585 câu ĐGNL đã được lưu sẵn để ôn Offline mọi lúc.</p>
     </div>` : `
     <div style="display:grid;gap:12px;">
-      <div style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:var(--duo-green-soft);border:2px solid var(--duo-green);">
-        <img src="assets/icon-192.png" alt="D4C" width="52" height="52" style="border-radius:12px;flex-shrink:0;" />
+      <div style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:var(--nx-primary-soft);border:1.5px solid var(--nx-primary);">
+        <img src="assets/icon-192.png?v=35" alt="NEXA" width="52" height="52" style="border-radius:12px;flex-shrink:0;" />
         <div>
-          <div style="font-weight:900;font-size:15px;color:var(--duo-green-dark);">D4C — App Chuẩn Duolingo</div>
+          <div style="font-weight:900;font-size:15px;color:var(--nx-primary);">NEXA — Học Viện Luyện Thi 12 &amp; ĐGNL</div>
           <div style="font-size:12.5px;font-weight:700;color:var(--text-strong);">Mở toàn màn hình không thanh địa chỉ • Học Offline ~2 MB!</div>
         </div>
       </div>
@@ -2735,7 +2713,7 @@ async function triggerNativePwaInstall() {
   const res = await deferredInstallPrompt.userChoice;
   deferredInstallPrompt = null;
   if (res && res.outcome === 'accepted') {
-    showToast('🎉 Đang cài App D4C lên màn hình chính!');
+    showToast('🎉 Đang cài App NEXA lên màn hình chính!');
     closeModal('installModal');
   }
 }
@@ -2747,11 +2725,11 @@ window.addEventListener('beforeinstallprompt', e => {
 });
 
 async function forceUpdateApp() {
-  if (window.showToast) showToast('⏳ Đang tải bản D4C mới nhất (giữ nguyên XP & Streak)...');
+  if (window.showToast) showToast('⏳ Đang tải bản NEXA mới nhất (giữ nguyên XP & Streak)...');
   try {
     if ('caches' in window) {
       const keys = await caches.keys();
-      await Promise.all(keys.filter(k => k.startsWith('onthi12-shell')).map(k => caches.delete(k)));
+      await Promise.all(keys.filter(k => k.startsWith('onthi12-shell') || k.startsWith('nexa-shell')).map(k => caches.delete(k)));
     }
     if ('serviceWorker' in navigator) {
       const regs = await navigator.serviceWorker.getRegistrations();
@@ -2960,30 +2938,6 @@ function setDailyGoalUI(g) {
 }
 window.setDailyGoalUI = setDailyGoalUI;
 
-function openHeartsModal() {
-  const s = DuoState.get();
-  const body = document.getElementById('heartsModalBody');
-  body.innerHTML = `
-    <div style="margin-bottom:8px;">${DuoMascot.render(s.hearts === 0 ? 'shock' : 'idle', 92, s.equippedAcc)}</div>
-    <div style="font-size:28px;letter-spacing:4px;margin-bottom:6px;">${'❤️'.repeat(s.hearts)}${'🤍'.repeat(DuoState.HEART_MAX - s.hearts)}</div>
-    <h3 style="font-family:var(--font-head);font-size:20px;font-weight:900;">${s.hearts === 0 ? 'Bạn đã hết Tim!' : `Bạn đang có ${s.hearts}/5 Tim`}</h3>
-    <p style="font-size:13.5px;color:var(--text-muted);font-weight:700;margin:6px 0 16px;">${DuoState.getHeartRegenText()} • Lưu ý: Phòng thi 699 đề Bộ GD KHÔNG bao giờ bị khóa bởi Tim!</p>
-    <div style="display:grid;gap:10px;">
-      <button class="duo-btn duo-btn-green" onclick="startHeartPractice()">❤️ Luyện tập hồi +1 Tim (Miễn phí)</button>
-      <button class="duo-btn duo-btn-blue" onclick="refillHeartsFromModal()">💎 Hồi đầy 5 Tim (350 Đá quý)</button>
-      <button class="duo-btn duo-btn-ghost" onclick="closeModal('heartsModal');switchTab('bank');">📚 Sang Phòng thi 699 đề (Không mất tim)</button>
-    </div>`;
-  openModal('heartsModal');
-}
-window.openHeartsModal = openHeartsModal;
-
-function refillHeartsFromModal() {
-  const res = DuoState.buyItem('heart-refill');
-  if (res.ok) { DuoSound.chest(); showToast('❤️ Đã hồi đầy 5/5 Tim!'); closeModal('heartsModal'); updateAllHUD(); }
-  else { DuoSound.wrong(); showToast(`⚠️ ${res.msg}`); }
-}
-window.refillHeartsFromModal = refillHeartsFromModal;
-
 // ==================== TIMERS & GLOBAL EVENT BINDINGS ====================
 setInterval(() => {
   if (activeScreen === 'quiz' && quizState.exam && !quizState.submitted) {
@@ -3127,7 +3081,7 @@ document.querySelectorAll('#formulaModalTabs button').forEach(b => b.addEventLis
   document.getElementById(id)?.addEventListener('click', e => { if (e.target.id === id) closeModal(id); });
 });
 
-// Keyboard shortcuts (Duolingo Lesson: 1-4 & Enter; Exam Room: ArrowLeft/Right)
+// Keyboard shortcuts (NEXA Practice Stage: 1-4 & Enter; Exam Room: ArrowLeft/Right)
 document.addEventListener('keydown', e => {
   const isTyping = ['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName);
   if (activeScreen === 'lesson') {

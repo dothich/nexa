@@ -1,4 +1,4 @@
-// ==================== D4C — ĐẤU TRƯỜNG TỐC ĐỘ 60 GIÂY (BLITZ SPRINT) ====================
+// ==================== NEXA — ĐẤU TRƯỜNG TỐC ĐỘ 60 GIÂY (BLITZ SPRINT) ====================
 window.DuoBlitz = (function () {
   const BEST_KEY = 'd4c_blitz_best_v1';
   const LETTERS = ['A', 'B', 'C', 'D'];
@@ -6,7 +6,7 @@ window.DuoBlitz = (function () {
     { id: 'all',     icon: '🎲', label: 'Tổng hợp 4 môn', color: '#CE82FF' },
     { id: 'toan',    icon: '📐', label: 'Toán 12',        color: '#1CB0F6' },
     { id: 'vat-li',  icon: '⚡', label: 'Vật lí 12',      color: '#FF9600' },
-    { id: 'hoa',     icon: '🧪', label: 'Hóa học 12',     color: '#58CC02' },
+    { id: 'hoa',     icon: '🧪', label: 'Hóa học 12',     color: '#10B981' },
     { id: 'anh',     icon: '🇬🇧', label: 'Tiếng Anh 12',   color: '#FF4B4B' }
   ];
 
@@ -342,7 +342,7 @@ window.DuoBlitz = (function () {
         <div class="complete-stats" style="width:100%;margin:16px 0;">
           <div class="cstat-box green"><div class="cstat-lbl">CÂU ĐÚNG</div><div class="cstat-val">${correct}/${answered} (${acc}%)</div></div>
           <div class="cstat-box gold"><div class="cstat-lbl">COMBO MAX</div><div class="cstat-val">🔥 ${maxCombo}</div></div>
-          <div class="cstat-box blue"><div class="cstat-lbl">THƯỞNG</div><div class="cstat-val">+${earnedXp} XP • +${earnedGems} 💎</div></div>
+          <div class="cstat-box blue"><div class="cstat-lbl">THƯỞNG</div><div class="cstat-val">+${earnedXp} XP • +${earnedGems} 🪙</div></div>
         </div>
         <div class="blitz-res-actions">
           <button class="duo-btn duo-btn-green duo-btn-lg" onclick="DuoBlitz.start('${modeId}')">🔄 Chơi lại ngay</button>
@@ -354,7 +354,7 @@ window.DuoBlitz = (function () {
 
   function shareScore(pts, right, mCombo, mLabel) {
     const url = 'https://dothich.github.io/quiz-polymer-12/';
-    const msg = `⚡ Mình vừa đạt ${pts} điểm (${right} câu đúng, combo 🔥${mCombo}) trong Đấu Trường Tốc Độ 60s (${mLabel}) trên D4C!\n👉 Vào phá kỷ lục thử xem: ${url}`;
+    const msg = `⚡ Mình vừa đạt ${pts} điểm (${right} câu đúng, combo 🔥${mCombo}) trong Đấu Trường Tốc Độ 60s (${mLabel}) trên NEXA!\n👉 Vào phá kỷ lục thử xem: ${url}`;
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(msg).then(() => {
         if (window.showToast) window.showToast('✅ Đã sao chép thành tích! Dán vào Zalo / Messenger khoe ngay!');

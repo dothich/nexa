@@ -14,8 +14,8 @@ D4CGame.register('mob-slot', {
     if (!SUBS.length) SUBS.push(...ALL_SUBS);
     const MODES = ['📖 Lý thuyết', '⚡ Công thức', '🔥 Bẫy đề'];
     const MULTS = [
-      { label: 'x2 💎', mult: 2 },
-      { label: 'x3 💎', mult: 3 },
+      { label: 'x2 🪙', mult: 2 },
+      { label: 'x3 🪙', mult: 3 },
       { label: 'x5 🔥', mult: 5 },
       { label: '👑 x8!', mult: 8 }
     ];
@@ -31,11 +31,11 @@ D4CGame.register('mob-slot', {
     bodyEl.innerHTML = `
       <div style="max-width:440px;width:100%;margin:0 auto;display:grid;gap:12px;">
         <div class="duo-card" style="background:linear-gradient(135deg,#4C1D95,#9D174D);color:#fff;border:3px solid #FCD34D;text-align:center;padding:16px;">
-          <div style="font-size:12px;font-weight:900;color:#FCD34D;letter-spacing:.06em;margin-bottom:10px;">🎰 MÁY QUAY XÈNG NỔ HŨ D4C</div>
+          <div style="font-size:12px;font-weight:900;color:#FCD34D;letter-spacing:.06em;margin-bottom:10px;">🎰 MÁY QUAY XÈNG NỔ HŨ NEXA</div>
           <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;">
             <div id="slR0" style="padding:14px 6px;border-radius:14px;background:#0F172A;border:2.5px solid #FCD34D;font-weight:900;font-size:13px;">${SUBS[0].label}</div>
             <div id="slR1" style="padding:14px 6px;border-radius:14px;background:#0F172A;border:2.5px solid #FCD34D;font-weight:900;font-size:13px;">⚡ Công thức</div>
-            <div id="slR2" style="padding:14px 6px;border-radius:14px;background:#0F172A;border:2.5px solid #FCD34D;font-weight:900;font-size:14px;color:#FCD34D;">x2 💎</div>
+            <div id="slR2" style="padding:14px 6px;border-radius:14px;background:#0F172A;border:2.5px solid #FCD34D;font-weight:900;font-size:14px;color:#FCD34D;">x2 🪙</div>
           </div>
           <button class="duo-btn duo-btn-gold duo-btn-lg" id="slSpinBtn" style="width:100%;">🎰 KÉO CẦN QUAY (Còn ${MAX_SPINS} lượt)</button>
         </div>

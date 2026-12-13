@@ -101,7 +101,7 @@ D4CGame.register('pc-meteor', {
         score += pts;
         if (btns[choice]) btns[choice].classList.add('ok');
         laser = { x1: W / 2, y1: H - 34, x2: meteor.x, y2: meteor.y, life: 0.25 };
-        burst(meteor.x, meteor.y, '#58CC02');
+        burst(meteor.x, meteor.y, '#10B981');
         burst(meteor.x, meteor.y, '#FFC800');
         if (window.DuoSound) window.DuoSound.correct();
         meteor.y = -999; // hide until next spawn
@@ -261,11 +261,11 @@ D4CGame.register('pc-meteor', {
       }
       // Plasma Laser Turret Center
       g.save();
-      g.shadowColor = '#58CC02';
+      g.shadowColor = '#10B981';
       g.shadowBlur = 14;
       g.fillStyle = '#22C55E';
       g.beginPath(); g.arc(W / 2, H - 20, 18, Math.PI, 0); g.fill();
-      g.fillStyle = '#89E219';
+      g.fillStyle = '#34D399';
       g.fillRect(W / 2 - 5, H - 42, 10, 22);
       g.restore();
 
@@ -302,9 +302,9 @@ D4CGame.register('pc-meteor', {
       // Twin Plasma Laser Beam
       if (laser) {
         g.save();
-        g.shadowColor = '#89E219';
+        g.shadowColor = '#34D399';
         g.shadowBlur = 18;
-        g.strokeStyle = '#58CC02';
+        g.strokeStyle = '#10B981';
         g.lineWidth = 8;
         g.beginPath(); g.moveTo(laser.x1, laser.y1); g.lineTo(laser.x2, laser.y2); g.stroke();
         g.strokeStyle = '#FFFFFF';

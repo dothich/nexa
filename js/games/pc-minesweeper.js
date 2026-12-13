@@ -2,7 +2,7 @@
 D4CGame.register('pc-minesweeper', {
   mount(bodyEl, ctx) {
     const ROWS = 9, COLS = 9, MINES = 10;
-    const NUM_COLS = ['', '#1CB0F6', '#58CC02', '#FF4B4B', '#7C3AED', '#EA580C', '#0EA5E9', '#1F2937', '#64748B'];
+    const NUM_COLS = ['', '#1CB0F6', '#10B981', '#FF4B4B', '#7C3AED', '#EA580C', '#0EA5E9', '#1F2937', '#64748B'];
     let board = [];
     let firstClick = true;
     let flagMode = false;

@@ -15,7 +15,7 @@ D4CGame.register('pc-tower', {
     const TOWER_TYPES = {
       math: { name: '📐 Pháo Toán', cost: 50, range: 135, dmg: 22, rate: 0.65, color: '#1CB0F6' },
       phys: { name: '⚡ Tháp Sét Lý', cost: 80, range: 175, dmg: 38, rate: 0.85, color: '#FF9600' },
-      chem: { name: '🧪 Tháp Axit Hóa', cost: 100, range: 145, dmg: 52, rate: 1.0, color: '#58CC02' }
+      chem: { name: '🧪 Tháp Axit Hóa', cost: 100, range: 145, dmg: 52, rate: 1.0, color: '#10B981' }
     };
 
     let selectedType = 'math';

@@ -14,13 +14,13 @@ window.D4CGame = (function () {
   const SUBJECT_DEFS = [
     { id: 'toan',   icon: '📐', name: 'Toán 12',           short: 'Toán', color: '#1CB0F6' },
     { id: 'vat-li', icon: '⚡', name: 'Vật lí 12',         short: 'Lý',   color: '#FF9600' },
-    { id: 'hoa',    icon: '🧪', name: 'Hóa học 12',        short: 'Hóa',  color: '#58CC02' },
+    { id: 'hoa',    icon: '🧪', name: 'Hóa học 12',        short: 'Hóa',  color: '#10B981' },
     { id: 'anh',    icon: '🇬🇧', name: 'Tiếng Anh 12',      short: 'Anh',  color: '#CE82FF' },
     { id: 'dgnl',   icon: '🧠', name: 'Đánh giá năng lực', short: 'ĐGNL', color: '#6366F1' }
   ];
 
   const TYPING_GROUPS = [
-    { id: 'u13',  icon: '🌱', name: 'Unit 1 – 3',  short: 'U1–3',  desc: 'Life Stories • Culture • Green Living', units: ['Unit 1', 'Unit 2', 'Unit 3'], color: '#58CC02' },
+    { id: 'u13',  icon: '🌱', name: 'Unit 1 – 3',  short: 'U1–3',  desc: 'Life Stories • Culture • Green Living', units: ['Unit 1', 'Unit 2', 'Unit 3'], color: '#10B981' },
     { id: 'u46',  icon: '🏙️', name: 'Unit 4 – 6',  short: 'U4–6',  desc: 'Urbanisation • Work • AI',              units: ['Unit 4', 'Unit 5', 'Unit 6'], color: '#1CB0F6' },
     { id: 'u710', icon: '🌍', name: 'Unit 7 – 10', short: 'U7–10', desc: 'Media • Wildlife • Lifelong Learning',  units: ['Unit 7', 'Unit 8', 'Unit 9', 'Unit 10'], color: '#CE82FF' }
   ];
@@ -28,21 +28,21 @@ window.D4CGame = (function () {
   const CATALOG = [
     // ---------- 8 PC GAMES ----------
     { id: 'pc-meteor',      platform: 'pc', num: 1,  poolType: 'mcq',    file: 'pc-meteor.js',      icon: '☄️', name: 'Mưa Thiên Thạch Công Thức',  desc: 'Bắn laser phá thiên thạch mang câu hỏi/công thức trước khi rơi xuống thành phố! (Phím 1–4)', tags: ['Canvas 60fps', 'Phím 1–4', 'Chọn môn'], color: '#1CB0F6' },
-    { id: 'pc-typeracer',   platform: 'pc', num: 2,  poolType: 'typing', file: 'pc-typeracer.js',   icon: '⌨️', name: 'Đua Gõ Siêu Tốc',           desc: 'Gõ chuẩn từ vựng Tiếng Anh 12 theo nghĩa Việt để tăng tốc vượt xe Trâu Xanh Bot! (Đo WPM)', tags: ['Bàn phím', 'Tiếng Anh 12', 'Chọn Unit'], color: '#58CC02' },
+    { id: 'pc-typeracer',   platform: 'pc', num: 2,  poolType: 'typing', file: 'pc-typeracer.js',   icon: '⌨️', name: 'Đua Gõ Siêu Tốc',           desc: 'Gõ chuẩn từ vựng Tiếng Anh 12 theo nghĩa Việt để tăng tốc vượt xe Trâu Chàm Bot! (Đo WPM)', tags: ['Bàn phím', 'Tiếng Anh 12', 'Chọn Unit'], color: '#10B981' },
     { id: 'pc-tower',       platform: 'pc', num: 4,  poolType: 'mcq',    file: 'pc-tower.js',       icon: '🏰', name: 'Thủ Thành Tri Thức',        desc: 'Trả lời đúng kiếm Vàng xây & nâng cấp 3 loại Tháp chặn 5 sóng quái vật!', tags: ['Tower Defense', 'Canvas', 'Chọn môn'], color: '#FF9600' },
-    { id: 'pc-millionaire', platform: 'pc', num: 5,  poolType: 'mcq',    file: 'pc-millionaire.js', icon: '💰', name: 'Ai Là Triệu Phú THPT',      desc: '15 câu thang tiền thưởng, 3 mốc an toàn & đủ 4 quyền trợ giúp: 50:50, Hỏi Trâu Xanh, Đổi câu, Khán giả!', tags: ['15 câu', '4 trợ giúp', 'Chọn môn'], color: '#FFC800' },
+    { id: 'pc-millionaire', platform: 'pc', num: 5,  poolType: 'mcq',    file: 'pc-millionaire.js', icon: '💰', name: 'Ai Là Triệu Phú THPT',      desc: '15 câu thang tiền thưởng, 3 mốc an toàn & đủ 4 quyền trợ giúp: 50:50, Hỏi Trâu Chàm, Đổi câu, Khán giả!', tags: ['15 câu', '4 trợ giúp', 'Chọn môn'], color: '#FFC800' },
     { id: 'pc-boss',        platform: 'pc', num: 6,  poolType: 'mcq',    file: 'pc-boss.js',        icon: '⚔️', name: 'Đấu Boss Chương (RPG)',     desc: 'Hạ gục Trùm cuối các môn bằng combo chí mạng & thanh Nộ đặc biệt!', tags: ['RPG', 'Kỹ năng', '5 Boss'], color: '#CE82FF' },
     { id: 'pc-minesweeper', platform: 'pc', num: 8,  poolType: 'tf',     file: 'pc-minesweeper.js', icon: '💣', name: 'Dò Mìn Lý Thuyết',          desc: 'Bàn cờ Dò Mìn 9×9 chuẩn flood-fill; bấm trúng bom được 1 cơ hội gỡ bom bằng câu Đúng/Sai 10s!', tags: ['Dò mìn 9×9', 'Đúng/Sai', 'Chọn môn'], color: '#FF4B4B' },
     { id: 'pc-snake',       platform: 'pc', num: 9,  poolType: 'mcq',    file: 'pc-snake.js',       icon: '🐍', name: 'Rắn Săn Đáp Án',            desc: 'Lái rắn bằng WASD / Mũi tên ăn đúng quả táo A/B/C/D tương ứng câu hỏi trên bảng!', tags: ['WASD / Mũi tên', 'Canvas', 'Chọn môn'], color: '#10B981' },
-    { id: 'pc-monopoly',    platform: 'pc', num: 10, poolType: 'mcq',    file: 'pc-monopoly.js',    icon: '🗺️', name: 'Cờ Tỉ Phú Ôn Thi',          desc: 'Đổ xúc xắc quanh bàn cờ 20 ô trường/Sở GD, giải câu hỏi để mua đất & đấu 1v1 với Trâu Xanh Bot!', tags: ['Bàn cờ 6×6', 'Xúc xắc 3D', 'Chọn môn'], color: '#6366F1' },
+    { id: 'pc-monopoly',    platform: 'pc', num: 10, poolType: 'mcq',    file: 'pc-monopoly.js',    icon: '🗺️', name: 'Cờ Tỉ Phú Ôn Thi',          desc: 'Đổ xúc xắc quanh bàn cờ 20 ô trường/Sở GD, giải câu hỏi để mua đất & đấu 1v1 với Trâu Chàm Bot!', tags: ['Bàn cờ 6×6', 'Xúc xắc 3D', 'Chọn môn'], color: '#6366F1' },
 
     // ---------- 6 MOBILE GAMES (#1, #2, #5, #6, #7, #8) ----------
     { id: 'mob-tinder',     platform: 'mobile', num: 1, poolType: 'tf',  file: 'mob-tinder.js',  icon: '👆', name: 'Quẹt Đúng / Sai Siêu Tốc', desc: 'Vuốt PHẢI = Đúng, vuốt TRÁI = Sai với hàng trăm nhận định lý thuyết & bẫy công thức!', tags: ['Vuốt 1 ngón', 'Đúng/Sai', 'Chọn môn'], color: '#FF4B4B' },
     { id: 'mob-balloon',    platform: 'mobile', num: 2, poolType: 'mcq', file: 'mob-balloon.js', icon: '🎈', name: 'Bắn Bóng Đáp Án',          desc: '4 quả bóng bay mang 4 đáp án bay lên liên tục; chạm vỡ đúng bóng trước khi bay mất!', tags: ['Chạm nhanh', 'Canvas dọc', 'Chọn môn'], color: '#1CB0F6' },
-    { id: 'mob-runner',     platform: 'mobile', num: 5, poolType: 'mcq', file: 'mob-runner.js',  icon: '🏃', name: 'Chạy Đua Vượt Cổng',       desc: 'Vuốt trái/phải chuyển 3 làn đường đưa Trâu Xanh chui đúng cổng đáp án đang lao tới!', tags: ['3 làn dọc', 'Vuốt làn', 'Chọn môn'], color: '#58CC02' },
+    { id: 'mob-runner',     platform: 'mobile', num: 5, poolType: 'mcq', file: 'mob-runner.js',  icon: '🏃', name: 'Chạy Đua Vượt Cổng',       desc: 'Vuốt trái/phải chuyển 3 làn đường đưa Trâu Chàm chui đúng cổng đáp án đang lao tới!', tags: ['3 làn dọc', 'Vuốt làn', 'Chọn môn'], color: '#10B981' },
     { id: 'mob-bomb',       platform: 'mobile', num: 6, poolType: 'mcq', file: 'mob-bomb.js',    icon: '💣', name: 'Gỡ Bom 15 Giây',           desc: 'Chạm cắt đúng 1 trong 4 sợi dây màu (Đỏ/Xanh/Vàng/Tím) trước khi quả bom phát nổ!', tags: ['Cắt dây SVG', 'Hồi hộp', 'Chọn môn'], color: '#EA580C' },
     { id: 'mob-tower',      platform: 'mobile', num: 7, poolType: 'mcq', file: 'mob-tower.js',   icon: '🗼', name: 'Xây Tháp Công Thức',       desc: 'Mỗi câu trả lời đúng thả thêm 1 tầng tháp vút lên vũ trụ — lập kỷ lục tầng cao nhất!', tags: ['Xây tháp', 'Canvas dọc', 'Chọn môn'], color: '#A855F7' },
-    { id: 'mob-slot',       platform: 'mobile', num: 8, poolType: 'mcq', file: 'mob-slot.js',    icon: '🎰', name: 'Máy Quay Xèng Ôn Tập',     desc: 'Quay 3 cuộn chọn Môn – Hệ số thưởng (x2/x3/x5/JACKPOT x8!) rồi giải câu hỏi ăn nổ hũ!', tags: ['Quay xèng', 'Nổ hũ 💎', 'Chọn môn'], color: '#FFC800' }
+    { id: 'mob-slot',       platform: 'mobile', num: 8, poolType: 'mcq', file: 'mob-slot.js',    icon: '🎰', name: 'Máy Quay Xèng Ôn Tập',     desc: 'Quay 3 cuộn chọn Môn – Hệ số thưởng (x2/x3/x5/JACKPOT x8!) rồi giải câu hỏi ăn nổ hũ!', tags: ['Quay xèng', 'Nổ hũ 🪙', 'Chọn môn'], color: '#FFC800' }
   ];
 
   // Curated Grade 12 English Vocabulary for Type Racer & Memory
@@ -101,7 +101,7 @@ window.D4CGame = (function () {
     { sub: 'Toán 12', title: 'Xếp 4 bước khảo sát & tìm cực trị hàm số y = f(x)', items: ['Tìm tập xác định D', "Tính đạo hàm f'(x)", "Giải f'(x) = 0", 'Lập bảng biến thiên kết luận'] },
     { sub: 'Toán 12', title: 'Xếp thứ tự tính Khoảng tứ phân vị ΔQ của mẫu ghép nhóm', items: ['Tính cỡ mẫu n', 'Tìm tứ phân vị Q₁', 'Tìm tứ phân vị Q₃', 'Tính ΔQ = Q₃ - Q₁'] },
     { sub: 'Tiếng Anh 12', title: 'Sắp xếp thành câu Đảo ngữ chuẩn (Not only... but also)', items: ['Not only', 'did she pass', 'the exam,', 'but she also', 'won a scholarship.'] },
-    { sub: 'Tiếng Anh 12', title: 'Sắp xếp thành câu So sánh kép chuẩn (The more... the more)', items: ['The more', 'you practice', 'on D4C,', 'the higher', 'your score gets.'] },
+    { sub: 'Tiếng Anh 12', title: 'Sắp xếp thành câu So sánh kép chuẩn (The more... the more)', items: ['The more', 'you practice', 'on NEXA,', 'the higher', 'your score gets.'] },
     { sub: 'Tiếng Anh 12', title: 'Sắp xếp thành câu Bị động chuẩn (Present Perfect Passive)', items: ['Many trees', 'have been', 'planted', 'to protect', 'the environment.'] },
     { sub: 'Tiếng Anh 12', title: 'Sắp xếp thành câu Rút gọn Mệnh đề quan hệ (V-ing)', items: ['The student', 'winning', 'the first prize', 'is from', 'my class.'] },
     { sub: 'Tiếng Anh 12', title: 'Sắp xếp thành câu Điều kiện loại 3 (Past Unreal)', items: ['Had I', 'studied harder,', 'I would have', 'entered my', 'dream university.'] }
@@ -258,7 +258,7 @@ window.D4CGame = (function () {
     wrap.innerHTML = `
       <div class="hub-banner" style="background:linear-gradient(135deg,#7C3AED,#1CB0F6);margin-bottom:16px;">
         <div>
-          <div class="hub-kicker">🎮 KHU TRÒ CHƠI HỌC THUẬT D4C</div>
+          <div class="hub-kicker">🎮 KHU TRÒ CHƠI HỌC THUẬT NEXA</div>
           <h1 class="hub-title">14 Game Ôn Thi Lớp 12 (8 PC + 6 Mobile)</h1>
           <p class="hub-desc">Tự động nhận diện PC / Điện thoại — vừa giải trí vừa thuộc công thức Toán • Lý • Hóa • Anh, tự cộng XP &amp; giữ chuỗi!</p>
         </div>
@@ -325,7 +325,7 @@ window.D4CGame = (function () {
     if (LOADED_SCRIPTS[file]) return Promise.resolve();
     return new Promise((resolve, reject) => {
       const s = document.createElement('script');
-      s.src = `js/games/${file}?v=30`;
+      s.src = `js/games/${file}?v=35`;
       s.onload = () => { LOADED_SCRIPTS[file] = true; resolve(); };
       s.onerror = () => reject(new Error('Không tải được file game ' + file));
       document.head.appendChild(s);
@@ -598,7 +598,7 @@ window.D4CGame = (function () {
         <p>${subtitle || meta.name} • Kỷ lục cao nhất: <b>${best}</b></p>
         <div class="complete-stats" style="width:100%;margin:16px 0;">
           ${stats.map(st => `<div class="cstat-box ${st.color || 'blue'}"><div class="cstat-lbl">${st.label}</div><div class="cstat-val">${st.value}</div></div>`).join('')}
-          <div class="cstat-box gold"><div class="cstat-lbl">THƯỞNG D4C</div><div class="cstat-val">+${earnedXp} XP • +${earnedGems} 💎</div></div>
+          <div class="cstat-box gold"><div class="cstat-lbl">THƯỞNG NEXA</div><div class="cstat-val">+${earnedXp} XP • +${earnedGems} 🪙</div></div>
         </div>
         <div class="blitz-res-actions">
           <button class="duo-btn duo-btn-green duo-btn-lg" onclick="D4CGame.launch('${id}', true)">🔄 Chơi lại</button>

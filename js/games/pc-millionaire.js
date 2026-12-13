@@ -34,7 +34,7 @@ D4CGame.register('pc-millionaire', {
           <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;">
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button class="duo-btn duo-btn-sm duo-btn-blue" id="hlFifty">✂️ 50:50</button>
-              <button class="duo-btn duo-btn-sm duo-btn-green" id="hlOwl">🐃 Hỏi Trâu Xanh</button>
+              <button class="duo-btn duo-btn-sm duo-btn-green" id="hlOwl">🐃 Hỏi Trâu Chàm</button>
               <button class="duo-btn duo-btn-sm duo-btn-gold" id="hlAud">📊 Khán giả</button>
               <button class="duo-btn duo-btn-sm duo-btn-ghost" id="hlSwap">🔄 Đổi câu</button>
             </div>
@@ -171,7 +171,7 @@ D4CGame.register('pc-millionaire', {
       const pick = confident ? q.answer : [0, 1, 2, 3].find(i => i !== q.answer);
       const box = document.getElementById('milAssistBox');
       box.classList.remove('hidden');
-      box.innerHTML = `<strong>🐃 Trâu Xanh D4C tư vấn:</strong> "Theo sổ tay của Trâu thì đáp án chắc kèo nhất là <b>${LETTERS[pick]}</b> (tự tin ${confident ? '92%' : '68%'}) nhé bro!"`;
+      box.innerHTML = `<strong>🐃 Trâu Chàm NEXA tư vấn:</strong> "Theo sổ tay của Trâu thì đáp án chắc kèo nhất là <b>${LETTERS[pick]}</b> (tự tin ${confident ? '92%' : '68%'}) nhé bro!"`;
       if (window.DuoSound) window.DuoSound.pop();
     });
 
@@ -194,7 +194,7 @@ D4CGame.register('pc-millionaire', {
       box.innerHTML = `
         <div style="font-weight:900;font-size:13px;margin-bottom:6px;">📊 Kết quả bình chọn của khán giả trường quay:</div>
         <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;">
-          ${pcts.map((p, i) => `<div><div style="height:54px;display:flex;align-items:flex-end;justify-content:center;"><div style="width:28px;height:${Math.max(8, p * 0.54)}px;background:${i === q.answer ? '#58CC02' : '#1CB0F6'};border-radius:6px 6px 0 0;"></div></div><div style="font-weight:900;font-size:12px;">${LETTERS[i]}: ${p}%</div></div>`).join('')}
+          ${pcts.map((p, i) => `<div><div style="height:54px;display:flex;align-items:flex-end;justify-content:center;"><div style="width:28px;height:${Math.max(8, p * 0.54)}px;background:${i === q.answer ? '#10B981' : '#1CB0F6'};border-radius:6px 6px 0 0;"></div></div><div style="font-weight:900;font-size:12px;">${LETTERS[i]}: ${p}%</div></div>`).join('')}
         </div>`;
       if (window.DuoSound) window.DuoSound.pop();
     });

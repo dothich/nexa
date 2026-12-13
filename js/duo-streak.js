@@ -1,4 +1,4 @@
-// ==================== D4C — STREAK SOCIETY (5 VIP TIERS) & MONTHLY STREAK CALENDAR ====================
+// ==================== NEXA — STREAK SOCIETY (5 VIP TIERS) & MONTHLY STREAK CALENDAR ====================
 window.DuoStreak = (function () {
   const TIERS = [
     { min: 1,   id: 'starter',  name: 'Ngọn Lửa Khởi Đầu',    icon: '🔥', color: '#FF9600', bg: 'linear-gradient(135deg,#FF9600,#F97316)', next: 7 },
@@ -63,7 +63,7 @@ window.DuoStreak = (function () {
           <div class="ss-prog-track"><div class="ss-prog-fill" style="width:${pct}%;"></div></div>
         </div>`;
     } else {
-      progressHtml = `<div class="ss-prog-wrap"><b>🏆 Bạn đã chạm đỉnh cao nhất của Hội Chuỗi VIP D4C!</b></div>`;
+      progressHtml = `<div class="ss-prog-wrap"><b>🏆 Bạn đã chạm đỉnh cao nhất của Hội Chuỗi VIP NEXA!</b></div>`;
     }
 
     // Build month calendar grid (Mon = 0 .. Sun = 6)
@@ -157,7 +157,7 @@ window.DuoStreak = (function () {
           <span><i class="sc-dot-l active"></i> Đã giữ chuỗi</span>
           <span><i class="sc-dot-l frozen"></i> Đóng băng Streak</span>
           <span><i class="sc-dot-l today"></i> Hôm nay</span>
-          <button class="duo-side-link" style="margin-left:auto;" onclick="DuoStreak.closeModal();switchTab('shop');">🧊 Mua Đóng băng (200 💎)</button>
+          <button class="duo-side-link" style="margin-left:auto;" onclick="DuoStreak.closeModal();switchTab('shop');">🧊 Mua Đóng băng (200 🪙)</button>
         </div>
       </div>`;
   }

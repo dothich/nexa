@@ -1,4 +1,4 @@
-// ==================== D4C — GIANT UNHINGED BUFFALO WIDGET (8 MOODS), 3-PHASE STREAK-SAVER & REAL EXTERNAL WEB PUSH ====================
+// ==================== NEXA — CYBER-INDIGO BUFFALO WIDGET (8 MOODS), 3-PHASE STREAK-SAVER & REAL EXTERNAL WEB PUSH ====================
 window.DuoWidget = (function () {
   const NOTIF_KEY = 'd4c_notif_cfg';
   const API_BASE = 'https://onthi12-api.phong-xac-suat-online.workers.dev';
@@ -24,7 +24,7 @@ window.DuoWidget = (function () {
         'Thần đồng lớp 12 đây rồi! Cả lớp nhìn chuỗi Streak mà nể!',
         'Vương miện này sinh ra là để dành cho cậu đấy!',
         'Cứ tốc độ cày này thì THPT QG với ĐGNL chỉ là chuyện nhỏ!',
-        'Đừng để ai cướp mất ngôi đầu bảng D4C tuần này nhé!'
+        'Đừng để ai cướp mất ngôi đầu bảng NEXA tuần này nhé!'
       ]
     },
     {
@@ -35,7 +35,7 @@ window.DuoWidget = (function () {
         'Chào buổi sáng! Làm nhẹ 10 câu Anh hoặc Lý giữ chuỗi cho tỉnh táo nào!',
         'Sáng nay giữ chuỗi sớm, cả ngày tha hồ đi chơi không sợ Trâu đòi nợ!',
         'Trâu vừa pha xong ly cà phê, cậu vào làm 10 câu lý thuyết lấy hên đi!',
-        'Người thành công thường giữ chuỗi D4C trước 11 giờ trưa đấy!'
+        'Người thành công thường giữ chuỗi NEXA trước 11 giờ trưa đấy!'
       ]
     },
     {
@@ -43,8 +43,8 @@ window.DuoWidget = (function () {
       tag: '😒 CHIỀU • CÀ KHỊA NHẸ',
       theme: 'theme-sassy',
       quotes: [
-        'Lướt TikTok 2 tiếng rồi mà vẫn bảo "chưa có thời gian" mở D4C à?',
-        'Cầm điện thoại bấm lia lịa mà né mỗi cái icon màu xanh lá là sao nhỉ?',
+        'Lướt TikTok 2 tiếng rồi mà vẫn bảo "chưa có thời gian" mở NEXA à?',
+        'Cầm điện thoại bấm lia lịa mà né mỗi chú Trâu Chàm Ánh Kim là sao nhỉ?',
         'Bạn bè cậu vừa cày thêm 80 XP rồi kìa, định đứng nhìn thật à?',
         '3 phút làm 10 câu Anh/Lý nhanh hơn 1 trận game nhiều, vào làm lẹ đi!'
       ]
@@ -54,10 +54,10 @@ window.DuoWidget = (function () {
       tag: '🫠 CHIỀU TỐI • TAN CHẢY MEME',
       theme: 'theme-melting',
       quotes: [
-        'Mình đang tan chảy thành vũng nước xanh lè vì chờ cậu vào giữ chuỗi đây này... 🫠',
+        'Mình đang tan chảy thành vũng chàm ánh kim vì chờ cậu vào giữ chuỗi đây này... 🫠',
         'Nóng lòng chờ cậu ôn bài quá nên Trâu sắp bốc hơi luôn rồi...',
         'Một bài 10 câu thôi là Trâu đông cứng lại bình thường ngay, làm ơn đó!',
-        'Cậu không vào học là mai chỉ còn lại vũng nước màu xanh trên màn hình thôi...'
+        'Cậu không vào học là mai chỉ còn lại vũng nước màu xanh chàm trên màn hình thôi...'
       ]
     },
     {
@@ -96,10 +96,10 @@ window.DuoWidget = (function () {
   ];
 
   const NOTIF_TITLES = [
-    'Trâu Xanh D4C nhắc nhẹ... 🐃🔥',
+    'Trâu Chàm NEXA nhắc nhẹ... 🐃🔥',
     'CẢNH BÁO MẤT STREAK! 🚨',
-    'Trâu Xanh đang lườm bạn đấy 😒',
-    'Thông báo cuối cùng từ Trâu D4C... 💔',
+    'Trâu Chàm đang lườm bạn đấy 😒',
+    'Thông báo cuối cùng từ Trâu NEXA... 💔',
     'Đừng để Trâu phì khói qua tận nhà! 🐃🔥'
   ];
 
@@ -220,7 +220,7 @@ window.DuoWidget = (function () {
     const pools = collectStreakPools(phase.id);
     let picked = [];
     let label = '';
-    let subName = 'Giữ chuỗi D4C';
+    let subName = 'Giữ chuỗi NEXA';
 
     const includeTf = phase.id === 'full'; // Từ 15/03/2027: tổng ôn cả năm gồm 8 TN + 2 Đ/S!
 
@@ -329,10 +329,10 @@ window.DuoWidget = (function () {
     // 2. Update live browser tab Favicon to match current buffalo mood
     if (typeof document !== 'undefined' && window.DuoMascot) {
       const bgMap = {
-        cool: '#22C55E', king: '#F59E0B', morning: '#0EA5E9', sassy: '#7C3AED',
-        melting: '#10B981', guilt: '#334155', panic: '#EA580C', rage: '#DC2626'
+        cool: '#4F46E5', king: '#F59E0B', morning: '#0EA5E9', sassy: '#7C3AED',
+        melting: '#10B981', guilt: '#334155', panic: '#EA580C', rage: '#E11D48'
       };
-      const bg = bgMap[mood.id] || '#58CC02';
+      const bg = bgMap[mood.id] || '#4F46E5';
       const innerSvg = window.DuoMascot.render(mood.id, 64, [])
         .replace(/<svg[^>]*>/, '')
         .replace(/<\/svg>\s*$/, '');
@@ -391,18 +391,18 @@ window.DuoWidget = (function () {
     setTimeout(syncIconAndBadge, 0);
 
     return `
-      <section class="d4c-owl-widget ${mood.theme}" id="d4cOwlWidget" aria-label="Widget Trâu Xanh D4C">
+      <section class="d4c-owl-widget ${mood.theme}" id="d4cOwlWidget" aria-label="Widget Trâu Chàm NEXA">
         <div class="ow-top-row">
           <span class="ow-badge">${mood.tag}</span>
           <div class="ow-top-actions">
-            <button class="ow-mini-btn" onclick="DuoWidget.cycleMood()" title="Xem thử cả 8 biểu cảm Trâu Xanh cực bựa">🎭 Đổi mặt (${idx + 1}/8)</button>
+            <button class="ow-mini-btn" onclick="DuoWidget.cycleMood()" title="Xem thử cả 8 biểu cảm Trâu Chàm cực bựa">🎭 Đổi mặt (${idx + 1}/8)</button>
             ${previewIdx !== null ? `<button class="ow-mini-btn" onclick="DuoWidget.resetAutoMood()" title="Quay về chế độ tự động theo giờ">↻ Tự động</button>` : ''}
             <button class="ow-mini-btn" onclick="switchTab('profile')" title="Cài đặt Thông báo & Giao diện trong Hồ sơ">⚙️</button>
           </div>
         </div>
 
         <div class="ow-main">
-          <button class="ow-mascot-btn" onclick="DuoWidget.nextQuote()" title="Bấm vào Trâu Xanh để nghe câu cà khịa khác!">
+          <button class="ow-mascot-btn" onclick="DuoWidget.nextQuote()" title="Bấm vào Trâu Chàm để nghe câu cà khịa khác!">
             ${mascotHtml}
           </button>
 
@@ -553,7 +553,7 @@ window.DuoWidget = (function () {
     banner.innerHTML = `
       <div class="dpb-ico">${mascotMini}</div>
       <div class="dpb-body">
-        <div class="dpb-head"><strong>${title}</strong><span>vừa xong • D4C</span></div>
+        <div class="dpb-head"><strong>${title}</strong><span>vừa xong • NEXA</span></div>
         <div class="dpb-text">${body}</div>
       </div>
       <button class="duo-btn duo-btn-green duo-btn-sm" onclick="DuoWidget.dismissBanner();DuoWidget.startStreakSaver('mix');">Giữ chuỗi</button>

@@ -12,18 +12,18 @@ const SESSION_TTL_MS = 90 * 24 * 60 * 60 * 1000; // 90 ngày tự động đăng
 
 const PUSH_SLOTS = {
   s16: {
-    titles: ['Trâu Xanh D4C đang lườm bạn đấy 😒', 'Trâu cà khịa nhẹ buổi chiều 🐃📱'],
+    titles: ['Trâu Chàm NEXA đang lườm bạn đấy 😒', 'Trâu cà khịa nhẹ buổi chiều 🐃📱'],
     bodies: [
-      'Lướt TikTok 2 tiếng rồi mà vẫn bảo "chưa có thời gian" cày D4C với Trâu à?',
-      'Cầm điện thoại bấm lia lịa mà né mỗi con Trâu màu xanh lá là sao nhỉ?',
+      'Lướt TikTok 2 tiếng rồi mà vẫn bảo "chưa có thời gian" cày NEXA với Trâu à?',
+      'Cầm điện thoại bấm lia lịa mà né mỗi chú Trâu Chàm Ánh Kim là sao nhỉ?',
       '3 phút làm 10 câu Anh/Lý giữ chuỗi ngay kẻo tối Trâu phì khói đó bro!'
     ]
   },
   s20: {
-    titles: ['Thông báo từ Trâu Xanh D4C... 💔', 'Trâu Xanh D4C đang tan chảy 🫠'],
+    titles: ['Thông báo từ Trâu Chàm NEXA... 💔', 'Trâu Chàm NEXA đang tan chảy 🫠'],
     bodies: [
       'Những thông báo này có vẻ không hiệu quả nữa rồi. Trâu tạm dừng gửi nhé... 💔',
-      'Trâu đang tan chảy thành vũng xanh lè vì chờ cậu làm 10 câu giữ chuỗi đây này... 🫠',
+      'Trâu đang tan chảy thành vũng chàm ánh kim vì chờ cậu làm 10 câu giữ chuỗi đây này... 🫠',
       'Chuỗi Streak mình với cậu cày bao ngày... cậu nỡ bỏ Trâu thật sao? 🥺'
     ]
   },

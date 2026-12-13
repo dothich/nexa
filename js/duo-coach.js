@@ -1,11 +1,11 @@
-// ==================== ÔNTHILỚP12 — SMART COACH, RADAR 5 MÔN & BẢNG NHÁP VẼ TAY ====================
+// ==================== NEXA — SMART COACH, RADAR 5 MÔN & BẢNG NHÁP VẼ TAY ====================
 window.DuoCoach = (function () {
   const AXES = [
-    { key: 'toan',    label: 'Toán 12',   icon: '📐', color: '#1CB0F6', match: 'toán' },
-    { key: 'vat-li',  label: 'Vật lí 12', icon: '⚡', color: '#FF9600', match: 'vật lí' },
-    { key: 'hoa',     label: 'Hóa 12',    icon: '🧪', color: '#58CC02', match: 'hóa' },
-    { key: 'anh',     label: 'Anh 12',    icon: '🇬🇧', color: '#CE82FF', match: 'anh' },
-    { key: 'dgnl',    label: 'ĐGNL',      icon: '🧠', color: '#6366F1', match: 'đgnl|năng lực' }
+    { key: 'toan',    label: 'Toán 12',   icon: '📐', color: '#4F46E5', match: 'toán' },
+    { key: 'vat-li',  label: 'Vật lí 12', icon: '⚡', color: '#F59E0B', match: 'vật lí' },
+    { key: 'hoa',     label: 'Hóa 12',    icon: '🧪', color: '#10B981', match: 'hóa' },
+    { key: 'anh',     label: 'Anh 12',    icon: '🇬🇧', color: '#8B5CF6', match: 'anh' },
+    { key: 'dgnl',    label: 'ĐGNL',      icon: '🧠', color: '#0EA5E9', match: 'đgnl|năng lực' }
   ];
 
   function computeSubjectScores() {
@@ -61,7 +61,7 @@ window.DuoCoach = (function () {
     if (mistakes.length >= 5) {
       badge = '🛡️ ƯU TIÊN SỐ 1 • DIỆT CÂU SAI';
       title = `Bạn đang có ${mistakes.length} câu từng làm nhầm!`;
-      desc = 'Ôn sạch Kho Câu Sai trước khi học bài mới giúp tăng tốc độ nhớ công thức gấp 2 lần (không mất Tim).';
+      desc = 'Ôn sạch Kho Câu Sai trước khi học bài mới giúp tăng tốc độ nhớ công thức gấp 2 lần.';
       ctaText = '🔥 Diệt câu sai ngay (+35 XP)';
       ctaAction = 'startMistakesDrill()';
     } else {
@@ -133,7 +133,7 @@ window.DuoCoach = (function () {
         <svg viewBox="0 0 340 296" class="radar-svg" role="img" aria-label="Biểu đồ Radar năng lực 5 môn">
           ${rings}
           ${spokes}
-          <polygon points="${polyStr}" fill="rgba(88, 204, 2, 0.22)" stroke="#58CC02" stroke-width="3" stroke-linejoin="round" />
+          <polygon points="${polyStr}" fill="rgba(79, 70, 229, 0.22)" stroke="#4F46E5" stroke-width="3" stroke-linejoin="round" />
           ${dots}
           ${labels}
         </svg>
@@ -167,9 +167,9 @@ window.DuoCoach = (function () {
         <strong>✏️ Bảng Nháp Vẽ Tay</strong>
         <div class="sp-tools">
           <button class="sp-dot active" data-spcol="#1F2937" style="background:#1F2937;" title="Mực đen"></button>
-          <button class="sp-dot" data-spcol="#1CB0F6" style="background:#1CB0F6;" title="Mực xanh dương"></button>
-          <button class="sp-dot" data-spcol="#FF4B4B" style="background:#FF4B4B;" title="Mực đỏ"></button>
-          <button class="sp-dot" data-spcol="#58CC02" style="background:#58CC02;" title="Mực xanh lá"></button>
+          <button class="sp-dot" data-spcol="#4F46E5" style="background:#4F46E5;" title="Mực xanh chàm"></button>
+          <button class="sp-dot" data-spcol="#F43F5E" style="background:#F43F5E;" title="Mực đỏ"></button>
+          <button class="sp-dot" data-spcol="#10B981" style="background:#10B981;" title="Mực ngọc lục"></button>
           <button class="duo-btn duo-btn-sm duo-btn-ghost" id="spBtnSize" title="Đổi nét bút">Nét: Mảnh</button>
           <button class="duo-btn duo-btn-sm duo-btn-ghost" id="spBtnEraser" title="Cục tẩy">🧹 Tẩy</button>
           <button class="duo-btn duo-btn-sm duo-btn-ghost" id="spBtnUndo" title="Hoàn tác">↩️</button>

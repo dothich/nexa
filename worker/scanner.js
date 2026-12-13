@@ -106,7 +106,7 @@ function stripOptPrefix(str) {
 }
 
 export function normalizeScannedPayload(raw, solveAnswers) {
-  const title = String(raw?.title || 'Đề thi tự Scan D4C').trim().slice(0, 120) || 'Đề thi tự Scan D4C';
+  const title = String(raw?.title || 'Đề thi tự Scan NEXA').trim().slice(0, 120) || 'Đề thi tự Scan NEXA';
   const subject = String(raw?.subject || 'Tổng hợp').trim();
   const inQs = Array.isArray(raw?.questions) ? raw.questions : [];
   const outQs = [];

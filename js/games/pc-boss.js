@@ -5,7 +5,7 @@ D4CGame.register('pc-boss', {
     const ALL_BOSSES = [
       { id: 'toan',   name: 'Trùm Tích Phân & Đạo Hàm', icon: '👹', sub: 'Toán 12',           hp: 1000, col: '#1CB0F6' },
       { id: 'vat-li', name: 'Trùm Hạt Nhân & Từ Trường', icon: '⚡', sub: 'Vật lí 12',         hp: 1000, col: '#FF9600' },
-      { id: 'hoa',    name: 'Trùm Polymer & Điện Hóa',   icon: '🧪', sub: 'Hóa học 12',        hp: 1000, col: '#58CC02' },
+      { id: 'hoa',    name: 'Trùm Polymer & Điện Hóa',   icon: '🧪', sub: 'Hóa học 12',        hp: 1000, col: '#10B981' },
       { id: 'anh',    name: 'Trùm Ngữ Pháp THPT',        icon: '🐉', sub: 'Tiếng Anh 12',      hp: 900,  col: '#CE82FF' },
       { id: 'dgnl',   name: 'Trùm Tư Duy ĐGNL',          icon: '🧠', sub: 'Đánh giá năng lực', hp: 1000, col: '#6366F1' }
     ];
@@ -78,9 +78,9 @@ D4CGame.register('pc-boss', {
           <div class="duo-card" style="background:linear-gradient(135deg,#1E1B4B,#312E81);color:#fff;border-color:#4F46E5;padding:16px 18px;">
             <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center;">
               <div>
-                <div style="font-size:12px;font-weight:900;color:#86EFAC;">🐃 CHIẾN BINH D4C</div>
+                <div style="font-size:12px;font-weight:900;color:#86EFAC;">🐃 CHIẾN BINH NEXA</div>
                 <div style="height:14px;background:rgba(255,255,255,0.18);border-radius:999px;overflow:hidden;margin:6px 0;">
-                  <div id="rpgPlayerBar" style="height:100%;width:100%;background:#58CC02;transition:width .25s;"></div>
+                  <div id="rpgPlayerBar" style="height:100%;width:100%;background:#10B981;transition:width .25s;"></div>
                 </div>
                 <div id="rpgPlayerTxt" style="font-size:12px;font-weight:800;">❤️ 100 / 100 HP • ⚡ Nộ: 20%</div>
               </div>

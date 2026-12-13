@@ -1,4 +1,4 @@
-// ==================== DUOLINGO GAMIFICATION STATE ENGINE ====================
+// ==================== NEXA GAMIFICATION STATE ENGINE ====================
 (function () {
   const KEY = 'ont12_duo_v1';
   const HEART_MAX = 5;
@@ -19,11 +19,6 @@
 
   const SHOP_ITEMS = [
     {
-      id: 'heart-refill', type: 'consumable', name: 'Hồi Đầy 5 Tim',
-      desc: 'Khôi phục lập tức toàn bộ 5 tim để học lộ trình không gián đoạn.',
-      price: 350, icon: '❤️', badge: 'Hồi phục'
-    },
-    {
       id: 'streak-freeze', type: 'consumable', name: 'Đóng Băng Streak',
       desc: 'Tự động bảo vệ chuỗi ngày học liên tiếp nếu lỡ nghỉ 1 ngày (tối đa giữ 2 cái).',
       price: 200, icon: '🧊', badge: 'Bảo vệ'
@@ -35,7 +30,7 @@
     },
     {
       id: 'acc_grad-cap', type: 'accessory', accId: 'grad-cap', name: 'Mũ Cử Nhân Đỗ Đại Học',
-      desc: 'Trang bị mũ cử nhân danh giá cho Mascot Trâu Xanh D4C.',
+      desc: 'Trang bị mũ cử nhân danh giá cho Mascot Trâu Chàm NEXA.',
       price: 300, icon: '🎓', badge: 'Phụ kiện'
     },
     {
@@ -273,11 +268,11 @@
       return [
         { id: 'a_streak', title: 'Ngọn lửa bền bỉ', desc: 'Giữ chuỗi ngày học liên tiếp', icon: '🔥', cur: streakDays, target: 7, color: '#FF9600' },
         { id: 'a_xp', title: 'Thợ săn XP', desc: 'Tích lũy tổng điểm kinh nghiệm', icon: '⚡', cur: s.xp, target: 1000, color: '#FFC800' },
-        { id: 'a_nodes', title: 'Chinh phục lộ trình', desc: 'Hoàn thành các chặng học Duolingo', icon: '🧭', cur: nodesDone, target: 10, color: '#58CC02' },
-        { id: 'a_leg', title: 'Bậc thầy Huyền Thoại', desc: 'Vượt thử thách Huyền Thoại tím', icon: '👑', cur: legDone, target: 3, color: '#CE82FF' },
-        { id: 'a_exams', title: 'Chiến binh Phòng thi', desc: 'Hoàn thành đề thi chuẩn Bộ GD&ĐT', icon: '📝', cur: examsDone, target: 10, color: '#1CB0F6' },
-        { id: 'a_mistake', title: 'Diệt sạch lỗi sai', desc: 'Sửa đúng các câu trong Kho Câu Sai', icon: '🛡️', cur: s.mistakesFixed || 0, target: 10, color: '#FF4B4B' },
-        { id: 'a_wardrobe', title: 'Trâu Xanh Sành Điệu', desc: 'Sở hữu phụ kiện Mascot trong Cửa hàng', icon: '🎓', cur: accCount, target: 2, color: '#06B6D4' }
+        { id: 'a_nodes', title: 'Chinh phục lộ trình', desc: 'Hoàn thành các trạm luyện NEXA', icon: '🧭', cur: nodesDone, target: 10, color: '#4F46E5' },
+        { id: 'a_leg', title: 'Bậc thầy Đỉnh Cao', desc: 'Vượt thử thách Đỉnh Cao NEXA', icon: '👑', cur: legDone, target: 3, color: '#8B5CF6' },
+        { id: 'a_exams', title: 'Chiến binh Phòng thi', desc: 'Hoàn thành đề thi chuẩn Bộ GD&ĐT', icon: '📝', cur: examsDone, target: 10, color: '#0EA5E9' },
+        { id: 'a_mistake', title: 'Diệt sạch lỗi sai', desc: 'Sửa đúng các câu trong Kho Câu Sai', icon: '🛡️', cur: s.mistakesFixed || 0, target: 10, color: '#F43F5E' },
+        { id: 'a_wardrobe', title: 'Trâu Chàm Sành Điệu', desc: 'Sở hữu phụ kiện Mascot trong Cửa hàng', icon: '🎓', cur: accCount, target: 2, color: '#F59E0B' }
       ];
     },
 
@@ -331,7 +326,7 @@
         return { ok: false, msg: 'Bạn đã giữ tối đa 2 Đóng băng Streak!' };
       }
       if (s.gems < item.price) {
-        return { ok: false, msg: `Cần ${item.price} Đá quý (bạn đang có ${s.gems}). Hãy hoàn thành bài học hoặc mở rương nhé!` };
+        return { ok: false, msg: `Cần ${item.price} Xu Tri Thức 🪙 (bạn đang có ${s.gems}). Hãy hoàn thành trạm luyện hoặc mở rương nhé!` };
       }
       s.gems -= item.price;
       if (item.id === 'heart-refill') {

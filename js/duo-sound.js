@@ -1,4 +1,4 @@
-// ==================== DUOLINGO WEB AUDIO SYNTHESIZER (0 EXTERNAL MP3) ====================
+// ==================== NEXA WEB AUDIO SYNTHESIZER (0 EXTERNAL MP3) ====================
 (function () {
   let ctx = null;
   function getCtx() {

@@ -1,4 +1,4 @@
-// ==================== DUOLINGO PURE-THEORY & FORMULA LEARNING PATHS (5 SUBJECTS — 1,730+ QUESTIONS) ====================
+// ==================== NEXA PURE-THEORY & FORMULA METRO ROADMAPS (5 SUBJECTS — 1,730+ QUESTIONS) ====================
 // 100% Lý thuyết + Hỏi Công thức (Trắc nghiệm 4 lựa chọn & Đúng/Sai) — KHÔNG giải đề tính toán dài!
 window.DuoPaths = (function () {
   function tagMcq(arr, pref) {
@@ -22,7 +22,7 @@ window.DuoPaths = (function () {
         loader: async () => tagMcq(slice, `${prefix}_c${i + 1}`)
       });
       if (i === 1) {
-        out.push({ id: `${prefix}_chest`, kind: 'chest', icon: 'chest', label: 'Rương Đá Quý (+45 💎)', gems: 45 });
+        out.push({ id: `${prefix}_chest`, kind: 'chest', icon: 'chest', label: 'Rương Xu Tri Thức (+45 🪙)', gems: 45 });
       }
     }
     return out;
@@ -32,10 +32,10 @@ window.DuoPaths = (function () {
     const curated = window.MATH_THEORY_BANK || [];
     const mined = (window.MINED_THEORY_BANK && window.MINED_THEORY_BANK.math) || { mcq: [], tf: [] };
     const colors = [
-      { bg: '#1CB0F6', shade: '#1899D6' },
-      { bg: '#CE82FF', shade: '#A560E8' },
-      { bg: '#58CC02', shade: '#46A302' },
-      { bg: '#FF9600', shade: '#E07B00' }
+      { bg: '#4F46E5', shade: '#3730A3' },
+      { bg: '#8B5CF6', shade: '#6D28D9' },
+      { bg: '#10B981', shade: '#047857' },
+      { bg: '#F59E0B', shade: '#B45309' }
     ];
 
     return curated.map((ch, ci) => {
@@ -55,7 +55,7 @@ window.DuoPaths = (function () {
       }
       nodes.push(...chunkNodes(chTheoryMcq, `toan_${ch.id}_th`, `Lý thuyết ${ch.kicker}`, 18, 5, ['book', 'bolt', 'star']));
       if (!nodes.some(n => n.kind === 'chest')) {
-        nodes.push({ id: `toan_${ch.id}_chest`, kind: 'chest', icon: 'chest', label: 'Rương Công Thức (+40 💎)', gems: 40 });
+        nodes.push({ id: `toan_${ch.id}_chest`, kind: 'chest', icon: 'chest', label: 'Rương Công Thức (+40 🪙)', gems: 40 });
       }
       const tfPool = [...(ch.tf || []), ...chMinedTf.slice(0, 6)];
       if (tfPool.length) {
@@ -82,10 +82,10 @@ window.DuoPaths = (function () {
     const mined = (window.MINED_THEORY_BANK && window.MINED_THEORY_BANK.physics) || { mcq: [], tf: [] };
     const chIds = ['p_c1', 'p_c2', 'p_c3', 'p_c4'];
     const colors = [
-      { bg: '#58CC02', shade: '#46A302' },
-      { bg: '#1CB0F6', shade: '#1899D6' },
-      { bg: '#CE82FF', shade: '#A560E8' },
-      { bg: '#FF9600', shade: '#E07B00' }
+      { bg: '#4F46E5', shade: '#3730A3' },
+      { bg: '#0EA5E9', shade: '#0369A1' },
+      { bg: '#8B5CF6', shade: '#6D28D9' },
+      { bg: '#F59E0B', shade: '#B45309' }
     ];
 
     const units = bank.map((ch, ci) => {
@@ -107,7 +107,7 @@ window.DuoPaths = (function () {
       }
       nodes.push(...chunkNodes(combinedMcq, `vl_u${ci + 1}_th`, `Lý thuyết ${ch.kicker}`, 20, 6, ['book', 'bolt', 'star']));
       if (!nodes.some(n => n.kind === 'chest')) {
-        nodes.push({ id: `vl_u${ci + 1}_chest`, kind: 'chest', icon: 'chest', label: 'Rương Lý Thuyết (+45 💎)', gems: 45 });
+        nodes.push({ id: `vl_u${ci + 1}_chest`, kind: 'chest', icon: 'chest', label: 'Rương Lý Thuyết (+45 🪙)', gems: 45 });
       }
       if (combinedTf.length) {
         nodes.push({
@@ -165,7 +165,7 @@ window.DuoPaths = (function () {
       {
         id: 'hh_u1', unitNum: 1, title: 'Chặng 1: Ester – Lipid & Carbohydrate',
         desc: `Tổng hợp ${c1Pool.length + c2Pool.length} câu TN lý thuyết & công thức + Đúng/Sai Chương 1 & 2.`,
-        color: '#58CC02', shade: '#46A302', mascotMood: 'idle',
+        color: '#10B981', shade: '#047857', mascotMood: 'idle',
         nodes: [
           ...chunkNodes(c1Pool, 'hh_c1', 'Ester – Lipid & Xà phòng', 18, 4, ['star', 'book', 'bolt']),
           ...chunkNodes(c2Pool, 'hh_c2', 'Carbohydrate', 18, 3, ['book', 'bolt']),
@@ -178,7 +178,7 @@ window.DuoPaths = (function () {
         color: '#1CB0F6', shade: '#1899D6', mascotMood: 'encourage',
         nodes: [
           ...chunkNodes(c3Pool, 'hh_c3', 'Amine – Amino Acid – Protein', 18, 3, ['star', 'book', 'bolt']),
-          { id: 'hh_u2_chest', kind: 'chest', icon: 'chest', label: 'Rương Hữu Cơ (+45 💎)', gems: 45 },
+          { id: 'hh_u2_chest', kind: 'chest', icon: 'chest', label: 'Rương Hữu Cơ (+45 🪙)', gems: 45 },
           ...(ct[2]?.tf ? [{ id: 'hh_ct_tf3', kind: 'trophy', icon: 'trophy', label: 'Đúng / Sai: Amine – Amino Acid – Protein', xp: 50, loader: async () => tagTf(ct[2].tf, 'ctf3') }] : [])
         ]
       },
@@ -216,10 +216,10 @@ window.DuoPaths = (function () {
     const vb = window.ENGLISH_VOCAB_BANK || [];
     const mined = (window.MINED_THEORY_BANK && window.MINED_THEORY_BANK.english) || { mcq: [], tf: [] };
     const cols = [
-      { bg: '#1CB0F6', shade: '#1899D6' },
-      { bg: '#CE82FF', shade: '#A560E8' },
-      { bg: '#58CC02', shade: '#46A302' },
-      { bg: '#FF4B4B', shade: '#EA2B2B' }
+      { bg: '#4F46E5', shade: '#3730A3' },
+      { bg: '#8B5CF6', shade: '#6D28D9' },
+      { bg: '#10B981', shade: '#047857' },
+      { bg: '#F43F5E', shade: '#BE123C' }
     ];
     return vb.map((u, i) => {
       const extra = mined.mcq.filter(q => q.chapter === u.id);
@@ -228,7 +228,7 @@ window.DuoPaths = (function () {
         ...chunkNodes(pool, `en_${u.id}`, `Từ vựng & Ngữ pháp ${u.kicker}`, 18, 5, ['star', 'book', 'bolt'])
       ];
       if (!nodes.some(n => n.kind === 'chest')) {
-        nodes.push({ id: `${u.id}_chest`, kind: 'chest', icon: 'chest', label: 'Rương English (+40 💎)', gems: 40 });
+        nodes.push({ id: `${u.id}_chest`, kind: 'chest', icon: 'chest', label: 'Rương English (+40 🪙)', gems: 40 });
       }
       if (u.tf && u.tf.length) {
         nodes.push({
@@ -262,7 +262,7 @@ window.DuoPaths = (function () {
       mascotMood: i === 0 ? 'idle' : i === 1 ? 'encourage' : 'happy',
       nodes: [
         { id: `${u.id}_n1`, kind: 'lesson', icon: 'star', label: `Lý thuyết & Tư duy ${u.kicker} (${u.mcq.length} câu TN)`, xp: 35, loader: async () => tagMcq(u.mcq, `dg_${u.id}`) },
-        { id: `${u.id}_chest`, kind: 'chest', icon: 'chest', label: 'Rương ĐGNL (+45 💎)', gems: 45 },
+        { id: `${u.id}_chest`, kind: 'chest', icon: 'chest', label: 'Rương ĐGNL (+45 🪙)', gems: 45 },
         ...(u.tf && u.tf.length ? [{ id: `${u.id}_tf`, kind: 'trophy', icon: 'trophy', label: `Đúng / Sai Quy luật Logic (${u.tf.length} câu)`, xp: 50, loader: async () => tagTf(u.tf, `dgtf_${u.id}`) }] : [])
       ]
     }));

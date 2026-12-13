@@ -1,4 +1,4 @@
-// ==================== D4C AI EXAM SCANNER (PHOTOS + PDF + WORD + TXT -> INTERACTIVE MOET EXAM • GEMINI 4 HYDROGEN) ====================
+// ==================== NEXA AI EXAM SCANNER (PHOTOS + PDF + WORD + TXT -> INTERACTIVE MOET EXAM • GEMINI 4 HYDROGEN) ====================
 window.DuoScanner = (function () {
   const API_BASE = 'https://onthi12-api.phong-xac-suat-online.workers.dev';
   const STORAGE_KEY = 'd4c_scanned_exams_v1';
@@ -402,7 +402,7 @@ window.DuoScanner = (function () {
         <details class="scan-key-box" ${needsKey ? 'open' : ''}>
           <summary style="cursor:pointer;font-size:12.5px;font-weight:800;color:${needsKey ? 'var(--duo-red)' : 'var(--text-muted)'};">
             ${serverHasKey
-              ? `🔑 Kết nối API Gemini 4 Hydrogen: Đã sẵn sàng qua máy chủ D4C (${serverKeyCount >= 2 ? `${serverKeyCount} khóa dự phòng tự động đổi khi quá tải` : 'tùy chọn nhập khóa riêng'})`
+              ? `🔑 Kết nối API Gemini 4 Hydrogen: Đã sẵn sàng qua máy chủ NEXA (${serverKeyCount >= 2 ? `${serverKeyCount} khóa dự phòng tự động đổi khi quá tải` : 'tùy chọn nhập khóa riêng'})`
               : (userKey ? '🔑 Đã lưu khóa API Google AI Studio cá nhân trên máy bạn' : '🔑 Nhập khóa API miễn phí Google AI Studio (Gemini 4 Hydrogen)')}
           </summary>
           <div style="margin-top:8px;display:grid;gap:6px;">

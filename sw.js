@@ -1,5 +1,5 @@
-// ==================== ÔNTHILỚP12 SERVICE WORKER (PWA OFFLINE ~2MB) ====================
-const CACHE_NAME = 'onthi12-shell-v34';
+// ==================== NEXA SERVICE WORKER (PWA OFFLINE ~2MB) ====================
+const CACHE_NAME = 'nexa-shell-v35';
 const EXAM_CACHE_NAME = 'onthi12-exams-v1';
 
 // Core App Shell + Full 1,734 Theory Questions + Full 2,585 ĐGNL Questions (~2 MB total)
@@ -153,9 +153,9 @@ self.addEventListener('fetch', event => {
 // ==================== REAL EXTERNAL OS WEB PUSH HANDLERS ====================
 self.addEventListener('push', event => {
   let data = {
-    title: 'Trâu Xanh D4C nhắc nhẹ... 🐃🔥',
+    title: 'Trâu Chàm NEXA nhắc nhẹ... 🐃🔥',
     body: '3 phút làm 10 câu Anh/Lý giữ chuỗi Streak ngay kẻo cháy!',
-    tag: 'd4c-streak-reminder',
+    tag: 'nexa-streak-reminder',
     url: './?streak_save=1'
   };
   try {

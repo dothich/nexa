@@ -3,106 +3,109 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#58CC02" />
+  <meta name="theme-color" content="#4F46E5" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="D4C" />
-  <link rel="manifest" href="manifest.json?v=29" />
-  <link id="dynamicFavicon" rel="icon" href="assets/icon-192.png?v=29" />
-  <link rel="apple-touch-icon" href="assets/icon-192.png?v=29" />
-  <title>D4C — Học Chuẩn Duolingo • 699 Đề Bộ GD&amp;ĐT (Toán • Lý • Hóa • Anh)</title>
+  <meta name="apple-mobile-web-app-title" content="NEXA" />
+  <link rel="manifest" href="manifest.json?v=35" />
+  <link id="dynamicFavicon" rel="icon" href="assets/icon-192.png?v=35" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png?v=35" />
+  <title>NEXA — Học Viện Luyện Thi 12 &amp; ĐGNL • 699 Đề Bộ GD&amp;ĐT</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <link rel="stylesheet" href="styles.css?v=32">
+  <link rel="stylesheet" href="styles.css?v=35">
 </head>
 <body>
   <canvas id="confettiCanvas"></canvas>
 
-  <!-- ==================== 1. DUOLINGO 3-COLUMN APP SHELL ==================== -->
-  <div id="appShell" class="duo-shell">
-    <!-- Mobile Top HUD -->
-    <header class="duo-mobile-top">
-      <button class="duo-course-pill" id="btnMobCourse" onclick="toggleCourseMenu(event)"></button>
-      <div class="duo-hud-stats">
-        <button class="mob-install-btn" id="btnMobInstall" onclick="openInstallModal()" title="Cài App D4C lên điện thoại">📲 Cài App</button>
-        <button class="hud-stat streak" onclick="DuoStreak.openModal()" title="Hội Chuỗi VIP &amp; Lịch chuỗi"><svg class="hud-svg" viewBox="0 0 24 24"><path fill="#FF9600" d="M12.5 2C12.5 2 18 6.8 18 13a6 6 0 1 1-12 0c0-2.5 1.2-5 2.8-6.8 0 0 .2 2.2 1.7 2.8C10.5 6.4 12.5 2 12.5 2z"/><path fill="#FFC800" d="M12 11c1.8 1.6 2.5 3.2 2.5 4.5a2.5 2.5 0 0 1-5 0c0-1.3.7-2.9 2.5-4.5z"/></svg><span class="js-streak">1</span></button>
-        <button class="hud-stat gems" onclick="switchTab('shop')" title="Đá quý"><svg class="hud-svg" viewBox="0 0 24 24"><polygon fill="#1CB0F6" points="12,2 21,9 12,22 3,9"/><polygon fill="#7DD3FC" points="12,2 16,9 12,22 8,9"/></svg><span class="js-gems">500</span></button>
-        <button class="hud-stat hearts" onclick="openHeartsModal()" title="Tim"><svg class="hud-svg" viewBox="0 0 24 24"><path fill="#FF4B4B" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><span class="js-hearts">5</span></button>
+  <!-- ==================== 1. NEXA COMMAND CENTER SHELL ==================== -->
+  <div id="appShell" class="nx-shell">
+    <!-- Desktop Sticky Glass Command Topbar -->
+    <header class="nx-topbar" aria-label="Thanh điều hướng chính NEXA">
+      <div class="nx-topbar-inner">
+        <button class="nx-brand" onclick="switchTab('learn')" title="Về trang chủ NEXA">
+          <svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true">
+            <rect x="2" y="2" width="60" height="60" rx="16" fill="#4F46E5"/>
+            <path d="M17 24 C7 20 6 10 15 7 C12 12 15 17 21 19 Z" fill="#FBBF24" stroke="#D97706" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M47 24 C57 20 58 10 49 7 C52 12 49 17 43 19 Z" fill="#FBBF24" stroke="#D97706" stroke-width="1.5" stroke-linejoin="round"/>
+            <ellipse cx="12" cy="29" rx="6.5" ry="3.8" transform="rotate(-18 12 29)" fill="#3730A3"/>
+            <ellipse cx="52" cy="29" rx="6.5" ry="3.8" transform="rotate(18 52 29)" fill="#3730A3"/>
+            <rect x="14" y="16" width="36" height="36" rx="16" fill="#6366F1"/>
+            <circle cx="23.5" cy="30" r="5.2" fill="#FFF"/><circle cx="40.5" cy="30" r="5.2" fill="#FFF"/>
+            <circle cx="24.2" cy="30" r="2.8" fill="#0F172A"/><circle cx="41.2" cy="30" r="2.8" fill="#0F172A"/>
+            <circle cx="25.3" cy="28.7" r="1" fill="#FFF"/><circle cx="42.3" cy="28.7" r="1" fill="#FFF"/>
+            <ellipse cx="32" cy="43" rx="13.5" ry="9" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.5"/>
+            <ellipse cx="26.8" cy="42.4" rx="2.1" ry="2.7" fill="#78350F"/>
+            <ellipse cx="37.2" cy="42.4" rx="2.1" ry="2.7" fill="#78350F"/>
+            <path d="M28 46.8 A4.2 4.2 0 0 0 36 46.8" fill="none" stroke="#F59E0B" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+          <span class="nx-brand-text">NE<span>XA</span></span>
+        </button>
+
+        <nav class="nx-nav" id="duoNav">
+          <button class="duo-nav-item active" data-tab="learn" onclick="switchTab('learn')"><span>Lộ trình</span></button>
+          <button class="duo-nav-item" data-tab="bank" onclick="switchTab('bank')"><span>699 Đề</span></button>
+          <button class="duo-nav-item" data-tab="special" onclick="switchTab('special')"><span>Lý thuyết</span></button>
+          <button class="duo-nav-item" data-tab="dgnl" onclick="switchTab('dgnl')"><span>ĐGNL</span></button>
+          <button class="duo-nav-item nx-nav-scan" data-tab="scanner" onclick="DuoScanner.open()"><span>📸 Scan AI</span></button>
+          <button class="duo-nav-item" data-tab="games" onclick="switchTab('games')"><span>Game</span></button>
+          <button class="duo-nav-item" data-tab="league" onclick="switchTab('league')"><span>Giải đấu</span></button>
+          <button class="duo-nav-item" data-tab="profile" onclick="switchTab('profile')"><span>Hồ sơ</span></button>
+        </nav>
+
+        <div class="nx-hud-group">
+          <div class="course-dropdown-wrap">
+            <button class="duo-course-pill" id="btnDeskCourse" onclick="toggleCourseMenu(event)"></button>
+          </div>
+          <button class="hud-stat streak" onclick="DuoStreak.openModal()" title="Hội Chuỗi VIP &amp; Lịch chuỗi">
+            <svg class="hud-svg" viewBox="0 0 24 24"><path fill="#F59E0B" d="M12.5 2C12.5 2 18 6.8 18 13a6 6 0 1 1-12 0c0-2.5 1.2-5 2.8-6.8 0 0 .2 2.2 1.7 2.8C10.5 6.4 12.5 2 12.5 2z"/><path fill="#FDE68A" d="M12 11c1.8 1.6 2.5 3.2 2.5 4.5a2.5 2.5 0 0 1-5 0c0-1.3.7-2.9 2.5-4.5z"/></svg>
+            <span class="js-streak">1</span>
+          </button>
+          <button class="hud-stat gems" onclick="switchTab('shop')" title="Xu Tri Thức &amp; Cửa hàng NEXA">
+            <svg class="hud-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="#F59E0B"/><circle cx="12" cy="12" r="6.8" fill="#FBBF24" stroke="#FEF3C7" stroke-width="1.2"/><text x="12" y="15.6" text-anchor="middle" font-size="9.5" font-weight="900" fill="#78350F">X</text></svg>
+            <span class="js-gems">500</span>
+          </button>
+          <button class="nx-ico-btn" data-tab="quests" onclick="switchTab('quests')" title="Nhiệm vụ hằng ngày">🎯</button>
+          <button class="nx-ico-btn" id="btnPwaInstall" onclick="openInstallModal()" title="Cài App NEXA (Học Offline)">📲</button>
+        </div>
       </div>
     </header>
 
-    <!-- Left Navigation Sidebar -->
-    <aside class="duo-sidebar" aria-label="Điều hướng chính">
-      <button class="duo-brand" onclick="switchTab('learn')">
-        <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true">
-          <path d="M17 24 C6 20 5 8 15 5 C11 11 14 16 21 18 Z" fill="#FFC800" stroke="#CC8800" stroke-width="1.6" stroke-linejoin="round"/>
-          <path d="M47 24 C58 20 59 8 49 5 C53 11 50 16 43 18 Z" fill="#FFC800" stroke="#CC8800" stroke-width="1.6" stroke-linejoin="round"/>
-          <ellipse cx="12" cy="29" rx="7" ry="4" transform="rotate(-18 12 29)" fill="#46A302"/>
-          <ellipse cx="52" cy="29" rx="7" ry="4" transform="rotate(18 52 29)" fill="#46A302"/>
-          <rect x="13" y="16" width="38" height="37" rx="17" fill="#58CC02"/>
-          <path d="M23 18 Q32 10 41 18 Q36 22 32 21 Q28 22 23 18 Z" fill="#89E219"/>
-          <circle cx="23" cy="30" r="5.5" fill="#FFF"/><circle cx="41" cy="30" r="5.5" fill="#FFF"/>
-          <circle cx="24" cy="30" r="3" fill="#1F2937"/><circle cx="42" cy="30" r="3" fill="#1F2937"/>
-          <circle cx="25.2" cy="28.6" r="1.1" fill="#FFF"/><circle cx="43.2" cy="28.6" r="1.1" fill="#FFF"/>
-          <ellipse cx="32" cy="43" rx="14" ry="9.5" fill="#B7F46E" stroke="#46A302" stroke-width="1.4"/>
-          <ellipse cx="26.5" cy="42.5" rx="2.3" ry="3" fill="#2A5E02"/>
-          <ellipse cx="37.5" cy="42.5" rx="2.3" ry="3" fill="#2A5E02"/>
-          <path d="M28 47 A4.5 4.5 0 0 0 36 47" fill="none" stroke="#FFC800" stroke-width="2.5" stroke-linecap="round"/>
-        </svg>
-        <span class="duo-brand-text">D<span>4</span>C</span>
-      </button>
-
-      <nav class="duo-nav" id="duoNav">
-        <button class="duo-nav-item active" data-tab="learn" onclick="switchTab('learn')">
-          <span class="duo-nav-ico"><svg viewBox="0 0 28 28"><rect x="4" y="12" width="20" height="13" rx="3" fill="#58CC02"/><path d="M2 13L14 3l12 10H2z" fill="#FF4B4B"/><rect x="11" y="17" width="6" height="8" rx="1.5" fill="#FFC800"/></svg></span><span>HỌC LỘ TRÌNH</span>
-        </button>
-        <button class="duo-nav-item" data-tab="bank" onclick="switchTab('bank')">
-          <span class="duo-nav-ico"><svg viewBox="0 0 28 28"><rect x="4" y="4" width="14" height="20" rx="3" fill="#1CB0F6"/><rect x="10" y="6" width="14" height="18" rx="3" fill="#CE82FF"/><path d="M13 11h8M13 15h8M13 19h5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></span><span>LUYỆN THI (699)</span>
-        </button>
-        <button class="duo-nav-item" data-tab="special" onclick="switchTab('special')">
-          <span class="duo-nav-ico"><svg viewBox="0 0 28 28"><path d="M14 2.5l3.5 7.2 7.9 1.1-5.7 5.5 1.4 7.8L14 20.4l-7.1 3.7 1.4-7.8-5.7-5.5 7.9-1.1L14 2.5z" fill="#FFC800" stroke="#E5A400" stroke-width="1.5"/></svg></span><span>ĐẶC BIỆT &amp; LÝ THUYẾT</span>
-        </button>
-        <button class="duo-nav-item" data-tab="dgnl" onclick="switchTab('dgnl')">
-          <span class="duo-nav-ico"><svg viewBox="0 0 28 28"><rect x="3" y="4" width="22" height="20" rx="6" fill="#6366F1"/><path d="M9 14h10M14 9v10" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="14" cy="14" r="3.2" fill="#FFC800"/></svg></span><span>ĐÁNH GIÁ NĂNG LỰC</span>
-        </button>
-        <button class="duo-nav-item" data-tab="scanner" onclick="DuoScanner.open()">
-          <span class="duo-nav-ico"><svg viewBox="0 0 28 28"><rect x="3" y="6" width="22" height="16" rx="4" fill="#1CB0F6"/><path d="M9 6l2-3h6l2 3" fill="#0284C7"/><circle cx="14" cy="14" r="4.5" fill="#fff"/><circle cx="14" cy="14" r="2.2" fill="#6366F1"/><circle cx="20.5" cy="10" r="1.3" fill="#FFC800"/></svg></span><span>SCAN ĐỀ AI 📸</span>
-        </button>
-        <button class="duo-nav-item" data-tab="games" onclick="switchTab('games')">
-          <span class="duo-nav-ico"><svg viewBox="0 0 28 28"><rect x="2" y="7" width="24" height="15" rx="7" fill="#CE82FF"/><path d="M8 14.5h5M10.5 12v5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="18.5" cy="13" r="1.6" fill="#FFC800"/><circle cx="21" cy="16" r="1.6" fill="#58CC02"/></svg></span><span>GAME HỌC THUẬT</span>
-        </button>
-        <button class="duo-nav-item" data-tab="quests" onclick="switchTab('quests')">
-          <span class="duo-nav-ico"><svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="11" fill="#FF4B4B"/><circle cx="14" cy="14" r="7" fill="#fff"/><circle cx="14" cy="14" r="3.5" fill="#FF4B4B"/></svg></span><span>NHIỆM VỤ</span>
-        </button>
-        <button class="duo-nav-item" data-tab="league" onclick="switchTab('league')">
-          <span class="duo-nav-ico"><svg viewBox="0 0 28 28"><path d="M7 4h14v7a7 7 0 0 1-14 0V4z" fill="#FFC800"/><path d="M4 6h3v5a3 3 0 0 1-3-3V6zm20 0h-3v5a3 3 0 0 0 3-3V6z" fill="#FF9600"/><rect x="11" y="18" width="6" height="4" fill="#E5A400"/><rect x="8" y="22" width="12" height="3" rx="1.5" fill="#FF9600"/></svg></span><span>GIẢI ĐẤU</span>
-        </button>
-        <button class="duo-nav-item" data-tab="shop" onclick="switchTab('shop')">
-          <span class="duo-nav-ico"><svg viewBox="0 0 28 28"><rect x="4" y="10" width="20" height="14" rx="3" fill="#FF4B4B"/><path d="M2 10l2-6h20l2 6H2z" fill="#1CB0F6"/><rect x="10" y="15" width="8" height="9" rx="1.5" fill="#FFC800"/></svg></span><span>CỬA HÀNG</span>
-        </button>
-        <button class="duo-nav-item" data-tab="profile" onclick="switchTab('profile')">
-          <span class="duo-nav-ico"><svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="11" fill="#CE82FF"/><circle cx="14" cy="11" r="4" fill="#fff"/><path d="M7 22c1.5-3.5 4.2-5 7-5s5.5 1.5 7 5" fill="#fff"/></svg></span><span>HỒ SƠ</span>
-        </button>
-      </nav>
-
-      <div class="duo-sidebar-foot">
-        <button class="duo-mini-toggle" id="btnPwaInstall" style="grid-column:1/-1;color:var(--duo-green-dark);border-color:var(--duo-green);" onclick="openInstallModal()">📲 Cài App (Học Offline)</button>
+    <!-- Mobile Top Bar -->
+    <header class="duo-mobile-top">
+      <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+        <button class="nx-mob-logo" onclick="switchTab('learn')" aria-label="NEXA">NX</button>
+        <button class="duo-course-pill" id="btnMobCourse" onclick="toggleCourseMenu(event)"></button>
       </div>
-    </aside>
+      <div class="duo-hud-stats">
+        <button class="mob-install-btn" id="btnMobInstall" onclick="openInstallModal()" title="Cài App NEXA lên điện thoại">📲 Cài</button>
+        <button class="hud-stat streak" onclick="DuoStreak.openModal()" title="Hội Chuỗi VIP">
+          <svg class="hud-svg" viewBox="0 0 24 24"><path fill="#F59E0B" d="M12.5 2C12.5 2 18 6.8 18 13a6 6 0 1 1-12 0c0-2.5 1.2-5 2.8-6.8 0 0 .2 2.2 1.7 2.8C10.5 6.4 12.5 2 12.5 2z"/></svg>
+          <span class="js-streak">1</span>
+        </button>
+        <button class="hud-stat gems" onclick="switchTab('shop')" title="Xu Tri Thức">
+          <svg class="hud-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="#F59E0B"/><circle cx="12" cy="12" r="6.5" fill="#FBBF24"/></svg>
+          <span class="js-gems">500</span>
+        </button>
+      </div>
+    </header>
 
-    <!-- Center Main Content Area -->
-    <main class="duo-main" id="duoMain">
+    <!-- Active XP Boost Strip -->
+    <div id="boostBanner" class="boost-banner hidden"></div>
+
+    <!-- Main Centered Command Canvas -->
+    <main class="nx-main" id="duoMain">
       <!-- Hidden KPI anchors synced by tools/exam_cli.py -->
       <span class="hidden"><b id="kpiTotalExams">703</b><b id="kpiTotalQs">23.298</b></span>
 
-      <!-- TAB 1: LEARN (WINDING SKILL PATH) -->
+      <!-- TAB 1: LEARN (COMMAND CENTER BENTO + METRO ROADMAP) -->
       <section id="viewLearn" class="duo-tab-view">
-        <div class="duo-path-container" id="duoPathContainer"></div>
+        <div class="nx-learn-container" id="duoPathContainer"></div>
       </section>
 
-      <!-- TAB 2: EXAM BANK (BỘ GD&ĐT EXAMS + AI SCANNER) -->
+      <!-- TAB 2: EXAM BANK (699 BỘ GD&ĐT EXAMS + AI SCANNER) -->
       <section id="viewBank" class="duo-tab-view hidden">
         <div class="duo-bank-wrap">
           <div id="bankScannerAnchor"></div>
@@ -189,7 +192,7 @@
         <div class="duo-bank-wrap" id="dgnlHubWrap"></div>
       </section>
 
-      <!-- TAB 3C: GAME HỌC THUẬT ARCADE (8 PC + 8 MOBILE) -->
+      <!-- TAB 3C: GAME HỌC THUẬT ARCADE (8 PC + 6 MOBILE) -->
       <section id="viewGames" class="duo-tab-view hidden">
         <div class="duo-bank-wrap" id="gamesHubWrap"></div>
       </section>
@@ -199,12 +202,12 @@
         <div class="duo-panel-wrap" id="questsWrap"></div>
       </section>
 
-      <!-- TAB 5: 10-TIER WEEKLY LEAGUE -->
+      <!-- TAB 5: WEEKLY LEAGUE -->
       <section id="viewLeague" class="duo-tab-view hidden">
         <div class="duo-panel-wrap" id="leagueWrap"></div>
       </section>
 
-      <!-- TAB 6: GEM SHOP & MASCOT WARDROBE -->
+      <!-- TAB 6: NEXA STORE & MASCOT WARDROBE -->
       <section id="viewShop" class="duo-tab-view hidden">
         <div class="duo-panel-wrap" id="shopWrap"></div>
       </section>
@@ -215,75 +218,48 @@
       </section>
     </main>
 
-    <!-- Right HUD Sidebar (Desktop) -->
-    <aside class="duo-right-rail" id="duoRightRail">
-      <div class="duo-hud-bar">
-        <div class="course-dropdown-wrap">
-          <button class="duo-course-pill" id="btnDeskCourse" onclick="toggleCourseMenu(event)"></button>
-        </div>
-        <button class="hud-stat streak" onclick="DuoStreak.openModal()" title="Hội Chuỗi VIP &amp; Lịch chuỗi"><svg class="hud-svg" viewBox="0 0 24 24"><path fill="#FF9600" d="M12.5 2C12.5 2 18 6.8 18 13a6 6 0 1 1-12 0c0-2.5 1.2-5 2.8-6.8 0 0 .2 2.2 1.7 2.8C10.5 6.4 12.5 2 12.5 2z"/><path fill="#FFC800" d="M12 11c1.8 1.6 2.5 3.2 2.5 4.5a2.5 2.5 0 0 1-5 0c0-1.3.7-2.9 2.5-4.5z"/></svg><span class="js-streak">1</span></button>
-        <button class="hud-stat gems" onclick="switchTab('shop')" title="Đá quý"><svg class="hud-svg" viewBox="0 0 24 24"><polygon fill="#1CB0F6" points="12,2 21,9 12,22 3,9"/><polygon fill="#7DD3FC" points="12,2 16,9 12,22 8,9"/></svg><span class="js-gems">500</span></button>
-        <button class="hud-stat hearts" onclick="openHeartsModal()" title="Tim hiện tại"><svg class="hud-svg" viewBox="0 0 24 24"><path fill="#FF4B4B" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><span class="js-hearts">5</span></button>
-      </div>
-
-      <div id="boostBanner" class="boost-banner hidden"></div>
-      <div id="hudCountdownCard" class="duo-side-card"></div>
-      <div id="hudMistakesCard" class="duo-side-card hidden"></div>
-      <div id="hudLeagueCard" class="duo-side-card"></div>
-      <div id="hudQuestsCard" class="duo-side-card"></div>
-      <div id="hudQuickCard" class="duo-side-card"></div>
-    </aside>
-
-    <!-- Mobile Bottom Navigation -->
+    <!-- Mobile Floating Glass Pill Bottom Dock -->
     <nav class="duo-bottom-nav" id="duoBottomNav">
       <button class="bnav-btn active" data-tab="learn" onclick="switchTab('learn')"><span>🏠</span><small>Học</small></button>
       <button class="bnav-btn" data-tab="bank" onclick="switchTab('bank')"><span>📚</span><small>699 Đề</small></button>
       <button class="bnav-btn" data-tab="games" onclick="switchTab('games')"><span>🎮</span><small>Game</small></button>
-      <button class="bnav-btn" data-tab="scanner" onclick="DuoScanner.open()"><span>📸</span><small>Scan</small></button>
+      <button class="bnav-btn bnav-scan" data-tab="scanner" onclick="DuoScanner.open()"><span>📸</span><small>Scan</small></button>
       <button class="bnav-btn" data-tab="dgnl" onclick="switchTab('dgnl')"><span>🧠</span><small>ĐGNL</small></button>
       <button class="bnav-btn" data-tab="profile" onclick="switchTab('profile')"><span>👤</span><small>Hồ sơ</small></button>
     </nav>
   </div>
 
-  <!-- Course Switcher Popover (like Duolingo Flag Menu) -->
+  <!-- Course Switcher Popover -->
   <div id="coursePopover" class="course-popover hidden"></div>
-  <!-- Learning Path Node Preview Popover (like Duolingo Start/Legendary Card) -->
+  <!-- Metro Station Preview Popover -->
   <div id="nodePopover" class="node-popover hidden"></div>
 
-  <!-- ==================== 2. FULL-SCREEN DUOLINGO LESSON VIEW ==================== -->
+  <!-- ==================== 2. FULL-SCREEN NEXA PRACTICE STAGE (NO HEART LOCK) ==================== -->
   <div id="duoLessonView" class="duo-lesson-shell hidden">
     <header class="lesson-top">
-      <button class="lesson-close" id="btnLessonClose" title="Thoát bài học">✕</button>
+      <button class="lesson-close" id="btnLessonClose" title="Thoát trạm luyện">✕</button>
       <div class="lesson-prog-track">
-        <div class="lesson-prog-fill" id="lessonProgFill"><div class="lesson-prog-gloss"></div></div>
+        <div class="lesson-prog-fill" id="lessonProgFill"></div>
       </div>
       <span class="lesson-combo hidden" id="lessonCombo">🔥 3x</span>
-      <div class="lesson-hearts" id="lessonHearts">❤️ 5</div>
+      <span class="nx-unlimited-pill" title="Luyện tập không giới hạn, không mất tim">∞ Tự do</span>
       <button class="lesson-mute" onclick="DuoCoach.toggleScratchpad()" title="Mở Bảng Nháp vẽ tay">✏️</button>
       <button class="lesson-mute" id="btnLessonMute" onclick="toggleSoundUI()" title="Bật/tắt âm thanh">🔊</button>
     </header>
 
     <div class="lesson-requeue-banner hidden" id="lessonRequeueBanner">
-      🔁 <strong>ÔN LẠI CÂU SAI!</strong> Làm đúng các câu vừa nhầm để hoàn thành bài học nhé!
+      🔁 <strong>ÔN LẠI CÂU SAI!</strong> Chinh phục lại các câu vừa nhầm để đạt 100% độ chắc kiến thức!
     </div>
 
     <main class="lesson-stage">
       <div class="lesson-meta-row">
-        <span class="lesson-kicker" id="lessonKicker">BÀI HỌC LỘ TRÌNH</span>
+        <span class="lesson-kicker" id="lessonKicker">TRẠM LUYỆN NEXA</span>
         <span class="lesson-counter" id="lessonCounter">Câu 1 / 10</span>
       </div>
       <div id="lessonBody"></div>
     </main>
 
-    <!-- Sticky Bottom Check Bar -->
-    <footer class="lesson-footer" id="lessonFooter">
-      <div class="lesson-footer-inner">
-        <button class="duo-btn duo-btn-ghost" id="btnLessonSkip">BỎ QUA</button>
-        <button class="duo-btn duo-btn-green duo-btn-lg" id="btnLessonCheck" disabled>KIỂM TRA</button>
-      </div>
-    </footer>
-
-    <!-- Slide-Up Authentic Duolingo Feedback Sheet -->
+    <!-- Floating Cyber Feedback Card -->
     <div class="duo-feedback-sheet hidden" id="lessonFeedback">
       <div class="feedback-inner">
         <div class="feedback-left">
@@ -293,16 +269,24 @@
             <div class="feedback-exp" id="feedbackExp"></div>
           </div>
         </div>
-        <button class="duo-btn duo-btn-lg" id="btnLessonNext">TIẾP TỤC</button>
+        <button class="duo-btn duo-btn-lg" id="btnLessonNext">TIẾP TỤC →</button>
       </div>
     </div>
+
+    <!-- Sticky Bottom Action Bar -->
+    <footer class="lesson-footer" id="lessonFooter">
+      <div class="lesson-footer-inner">
+        <button class="duo-btn duo-btn-ghost" id="btnLessonSkip">BỎ QUA</button>
+        <button class="duo-btn duo-btn-green duo-btn-lg" id="btnLessonCheck" disabled>KIỂM TRA ĐÁP ÁN</button>
+      </div>
+    </footer>
   </div>
 
-  <!-- ==================== 3. LESSON COMPLETE CELEBRATION VIEW ==================== -->
+  <!-- ==================== 3. SESSION COMPLETE CELEBRATION VIEW ==================== -->
   <div id="duoCompleteView" class="duo-complete-shell hidden">
     <div class="complete-card">
       <div id="completeMascot"></div>
-      <h1 id="completeHeadline">Hoàn thành bài học!</h1>
+      <h1 id="completeHeadline">Hoàn thành trạm luyện!</h1>
       <p id="completeSub">Phong độ quá đỉnh! Kiến thức đã vào đầu chắc nịch rồi đó!</p>
       <div class="complete-stats">
         <div class="cstat-box gold">
@@ -314,8 +298,8 @@
           <div class="cstat-val" id="completeAcc">100%</div>
         </div>
         <div class="cstat-box blue">
-          <div class="cstat-lbl">ĐÁ QUÝ</div>
-          <div class="cstat-val" id="completeGems">+15 💎</div>
+          <div class="cstat-lbl">XU TRI THỨC</div>
+          <div class="cstat-val" id="completeGems">+15 🪙</div>
         </div>
       </div>
       <div class="complete-actions" style="gap:10px;flex-wrap:wrap;">
@@ -325,7 +309,7 @@
     </div>
   </div>
 
-  <!-- ==================== 4. FULL BỘ GD&ĐT EXAM ROOM (50P / 90P — NO HEART LOCK) ==================== -->
+  <!-- ==================== 4. FULL BỘ GD&ĐT EXAM ROOM (50P / 90P / 150P) ==================== -->
   <div id="quizView" class="hidden">
     <header class="exam-room-nav">
       <div class="exam-room-nav-inner">
@@ -398,12 +382,12 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 1: SỔ TAY CÔNG THỨC & NGỮ PHÁP 4 MÔN ==================== -->
+  <!-- ==================== MODAL 1: SỔ TAY CÔNG THỨC & NGỮ PHÁP 5 MÔN ==================== -->
   <div id="formulaModal" class="modal-backdrop hidden">
     <div class="modal-box">
       <div class="modal-head" style="flex-wrap:wrap;">
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-          <h3 style="font-size:17px;font-weight:900;">📖 Sổ Tay Kiến Thức</h3>
+          <h3 style="font-size:17px;font-weight:900;">📖 Sổ Tay Kiến Thức NEXA</h3>
           <div class="segmented" id="formulaModalTabs">
             <button data-fsub="toan" class="active">Toán</button>
             <button data-fsub="vat-li">Vật lí</button>
@@ -421,36 +405,25 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 2: TRUNG TÂM TIM (HEARTS CENTER) ==================== -->
-  <div id="heartsModal" class="modal-backdrop hidden">
-    <div class="modal-box" style="max-width:460px;">
-      <div class="modal-head">
-        <h3 style="font-size:17px;font-weight:900;">❤️ Trung Tâm Tim</h3>
-        <button class="duo-btn duo-btn-sm duo-btn-ghost" onclick="closeModal('heartsModal')">Đóng</button>
-      </div>
-      <div class="modal-body" id="heartsModalBody"></div>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL 3: STREAK CELEBRATION ==================== -->
+  <!-- ==================== MODAL 2: STREAK CELEBRATION ==================== -->
   <div id="streakModal" class="modal-backdrop hidden">
     <div class="modal-box" style="max-width:440px;text-align:center;">
       <div class="modal-body" id="streakModalBody" style="padding:28px 24px;display:flex;flex-direction:column;align-items:center;gap:12px;"></div>
     </div>
   </div>
 
-  <!-- ==================== MODAL 4: TÀI KHOẢN (ĐĂNG NHẬP / ĐĂNG KÝ) ==================== -->
+  <!-- ==================== MODAL 3: TÀI KHOẢN (ĐĂNG NHẬP / ĐĂNG KÝ) ==================== -->
   <div id="authModal" class="modal-backdrop hidden">
     <div class="modal-box" style="max-width:440px;">
       <div class="modal-head">
-        <h3 style="font-size:17px;font-weight:900;">👤 Tài Khoản D4C</h3>
+        <h3 style="font-size:17px;font-weight:900;">👤 Tài Khoản NEXA</h3>
         <button class="duo-btn duo-btn-sm duo-btn-ghost" onclick="closeModal('authModal')">Đóng</button>
       </div>
       <div class="modal-body" id="authModalBody"></div>
     </div>
   </div>
 
-  <!-- ==================== MODAL 5: THÁCH ĐẤU BẠN BÈ ==================== -->
+  <!-- ==================== MODAL 4: THÁCH ĐẤU BẠN BÈ ==================== -->
   <div id="challengeModal" class="modal-backdrop hidden">
     <div class="modal-box" style="max-width:460px;">
       <div class="modal-head">
@@ -461,11 +434,11 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 6: CÀI APP PWA LÊN ĐIỆN THOẠI ==================== -->
+  <!-- ==================== MODAL 5: CÀI APP PWA LÊN ĐIỆN THOẠI ==================== -->
   <div id="installModal" class="modal-backdrop hidden">
     <div class="modal-box" style="max-width:460px;">
       <div class="modal-head">
-        <h3 style="font-size:17px;font-weight:900;">📲 Cài App D4C &amp; Học Offline</h3>
+        <h3 style="font-size:17px;font-weight:900;">📲 Cài App NEXA &amp; Học Offline</h3>
         <button class="duo-btn duo-btn-sm duo-btn-ghost" onclick="closeModal('installModal')">Đóng</button>
       </div>
       <div class="modal-body" id="installModalBody"></div>
@@ -497,17 +470,17 @@
   <script src="data/dgnl-subjects.js?v=8"></script>
   <script src="data/mined-theory.js?v=13"></script>
   <script src="js/duo-sound.js"></script>
-  <script src="js/duo-mascot.js?v=28"></script>
-  <script src="js/duo-state.js?v=28"></script>
+  <script src="js/duo-mascot.js?v=35"></script>
+  <script src="js/duo-state.js?v=35"></script>
   <script src="js/duo-cloud.js?v=7"></script>
-  <script src="js/duo-challenge.js?v=28"></script>
-  <script src="js/duo-paths.js?v=10"></script>
-  <script src="js/duo-coach.js?v=28"></script>
-  <script src="js/duo-widget.js?v=28"></script>
-  <script src="js/duo-blitz.js?v=21"></script>
-  <script src="js/duo-streak.js?v=22"></script>
-  <script src="js/games/arcade-core.js?v=30"></script>
-  <script src="js/duo-scanner.js?v=34"></script>
-  <script src="app.js?v=34"></script>
+  <script src="js/duo-challenge.js?v=35"></script>
+  <script src="js/duo-paths.js?v=35"></script>
+  <script src="js/duo-coach.js?v=35"></script>
+  <script src="js/duo-widget.js?v=35"></script>
+  <script src="js/duo-blitz.js?v=35"></script>
+  <script src="js/duo-streak.js?v=35"></script>
+  <script src="js/games/arcade-core.js?v=35"></script>
+  <script src="js/duo-scanner.js?v=35"></script>
+  <script src="app.js?v=35"></script>
 </body>
 </html>

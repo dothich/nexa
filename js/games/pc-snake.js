@@ -157,7 +157,7 @@ D4CGame.register('pc-snake', {
         if (hitApple.idx === q.answer) {
           eaten++;
           score += speedKey === 'fast' ? 50 : speedKey === 'normal' ? 40 : 30;
-          burst(cx, cy, '#58CC02');
+          burst(cx, cy, '#10B981');
           burst(cx, cy, '#FFC800');
           if (window.DuoSound) window.DuoSound.correct();
           qIdx++;
@@ -243,7 +243,7 @@ D4CGame.register('pc-snake', {
         const s = snake[i];
         const cx = s.x * CELL + CELL / 2, cy = s.y * CELL + CELL / 2;
         const rad = i === 0 ? CELL * 0.48 : CELL * (0.43 - Math.min(0.14, i * 0.01));
-        g.fillStyle = i === 0 ? '#89E219' : (i % 2 === 0 ? '#58CC02' : '#46A302');
+        g.fillStyle = i === 0 ? '#34D399' : (i % 2 === 0 ? '#10B981' : '#059669');
         g.beginPath(); g.arc(cx, cy, rad, 0, Math.PI * 2); g.fill();
 
         if (i === 0) {
@@ -269,7 +269,7 @@ D4CGame.register('pc-snake', {
       if (paused) {
         g.fillStyle = 'rgba(15,23,42,0.58)';
         g.fillRect(W / 2 - 195, H / 2 - 26, 390, 52);
-        g.strokeStyle = '#58CC02';
+        g.strokeStyle = '#10B981';
         g.lineWidth = 2.5;
         g.strokeRect(W / 2 - 195, H / 2 - 26, 390, 52);
         g.fillStyle = '#FFFFFF';

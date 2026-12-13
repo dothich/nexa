@@ -20,13 +20,13 @@ D4CGame.register('pc-typeracer', {
             <span id="trProgText">0 / ${TOTAL} từ</span>
           </div>
           <div style="position:relative;height:34px;border-radius:12px;background:rgba(255,255,255,0.12);margin-bottom:12px;overflow:hidden;border:1.5px dashed rgba(255,255,255,0.28);">
-            <div id="trPlayerBar" style="height:100%;width:0%;background:linear-gradient(90deg,#58CC02,#89E219);transition:width .25s ease;"></div>
+            <div id="trPlayerBar" style="height:100%;width:0%;background:linear-gradient(90deg,#10B981,#34D399);transition:width .25s ease;"></div>
             <span id="trPlayerCar" style="position:absolute;top:50%;left:2%;transform:translateY(-50%);font-size:22px;transition:left .25s ease;">🏎️</span>
             <span style="position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:16px;">🏁</span>
           </div>
 
           <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;margin-bottom:6px;opacity:.85;">
-            <span>🐃 XE TRÂU XANH BOT (32 WPM)</span>
+            <span>🐃 XE TRÂU CHÀM BOT (32 WPM)</span>
             <span id="trBotPct">0%</span>
           </div>
           <div style="position:relative;height:28px;border-radius:12px;background:rgba(255,255,255,0.1);overflow:hidden;">
@@ -81,7 +81,7 @@ D4CGame.register('pc-typeracer', {
         const ch = target[i];
         if (i < lowVal.length) {
           const ok = lowVal[i] === ch.toLowerCase();
-          html += `<span style="color:${ok ? '#58CC02' : '#FF4B4B'};text-decoration:${ok ? 'none' : 'underline'};">${lowVal[i]}</span>`;
+          html += `<span style="color:${ok ? '#10B981' : '#FF4B4B'};text-decoration:${ok ? 'none' : 'underline'};">${lowVal[i]}</span>`;
         } else if (i < hintRevealed || ch === '-') {
           html += `<span style="color:var(--duo-blue);opacity:0.75;">${ch}</span>`;
         } else {
@@ -125,7 +125,7 @@ D4CGame.register('pc-typeracer', {
       ctx.finish({
         score,
         won: beatBot,
-        subtitle: beatBot ? '🏆 Bạn đã vượt mặt Xe Trâu Xanh Bot về đích đầu tiên!' : 'Xe Trâu Xanh Bot vừa chạm đích trước một chút — thử lại nhé!',
+        subtitle: beatBot ? '🏆 Bạn đã vượt mặt Xe Trâu Chàm Bot về đích đầu tiên!' : 'Xe Trâu Chàm Bot vừa chạm đích trước một chút — thử lại nhé!',
         stats: [
           { label: 'TỐC ĐỘ GÕ', value: `${wpm} WPM`, color: 'green' },
           { label: 'CHÍNH XÁC', value: `${acc}%`, color: 'blue' }

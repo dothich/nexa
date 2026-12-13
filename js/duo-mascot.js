@@ -1,4 +1,4 @@
-// ==================== D4C ANIMATED SVG GREEN BUFFALO MASCOT (TRÂU XANH D4C — 14 BIỂU CẢM) ====================
+// ==================== NEXA ANIMATED SVG CYBER-INDIGO BUFFALO MASCOT (TRÂU CHÀM ÁNH KIM — 14 BIỂU CẢM) ====================
 window.DuoMascot = {
   render(mood = 'idle', size = 110, accessories = []) {
     const acc = new Set(accessories || []);
@@ -9,16 +9,17 @@ window.DuoMascot = {
       mood === 'melting' ? 'mascot-melt' :
       mood === 'happy' || mood === 'cool' || mood === 'king' ? 'mascot-happy' : 'mascot-idle';
 
-    // Signature D4C Green palette (shifts fiery orange-red in rage mode)
-    const bodyFill = mood === 'rage' ? '#DC2626' : '#58CC02';
-    const shadeFill = mood === 'rage' ? '#991B1B' : '#46A302';
-    const bellyFill = mood === 'rage' ? '#FB923C' : '#89E219';
-    const hornFill = mood === 'rage' ? '#FDE047' : '#FEF3C7';
+    // Signature NEXA Cyber-Indigo & Amber Gold palette (shifts fiery crimson in rage mode)
+    const bodyFill = mood === 'rage' ? '#E11D48' : '#4F46E5';
+    const shadeFill = mood === 'rage' ? '#9F1239' : '#3730A3';
+    const bellyFill = mood === 'rage' ? '#FB923C' : '#818CF8';
+    const earInner = mood === 'rage' ? '#FECDD3' : '#C7D2FE';
+    const hornFill = mood === 'rage' ? '#FDE047' : '#FBBF24';
     const hornStroke = mood === 'rage' ? '#EA580C' : '#D97706';
-    const snoutFill = mood === 'rage' ? '#FDBA74' : '#FDE68A';
+    const snoutFill = mood === 'rage' ? '#FDBA74' : '#FEF3C7';
     const snoutStroke = mood === 'rage' ? '#C2410C' : '#F59E0B';
 
-    // Curved Buffalo Horns (droopy when melting, blazing when rage)
+    // Curved Amber-Gold Buffalo Horns (droopy when melting, blazing when rage)
     const hornsSvg = mood === 'melting' ? `
       <path d="M30 34 Q14 38 12 52 Q21 48 31 44 Z" fill="${hornFill}" stroke="${hornStroke}" stroke-width="2" stroke-linejoin="round"/>
       <path d="M90 34 Q106 38 108 52 Q99 48 89 44 Z" fill="${hornFill}" stroke="${hornStroke}" stroke-width="2" stroke-linejoin="round"/>
@@ -30,17 +31,17 @@ window.DuoMascot = {
     // Expressive Buffalo Ears
     const earsSvg = `
       <ellipse cx="19" cy="44" rx="11" ry="6.5" transform="rotate(-18 19 44)" fill="${shadeFill}"/>
-      <ellipse cx="19" cy="44" rx="6.5" ry="3.2" transform="rotate(-18 19 44)" fill="#BBF7D0" opacity="0.7"/>
+      <ellipse cx="19" cy="44" rx="6.5" ry="3.2" transform="rotate(-18 19 44)" fill="${earInner}" opacity="0.8"/>
       <ellipse cx="101" cy="44" rx="11" ry="6.5" transform="rotate(18 101 44)" fill="${shadeFill}"/>
-      <ellipse cx="101" cy="44" rx="6.5" ry="3.2" transform="rotate(18 101 44)" fill="#BBF7D0" opacity="0.7"/>
+      <ellipse cx="101" cy="44" rx="6.5" ry="3.2" transform="rotate(18 101 44)" fill="${earInner}" opacity="0.8"/>
     `;
 
     // Eye shapes by mood
     let eyesSvg = '';
     if (mood === 'happy' || mood === 'jump' || mood === 'king') {
       eyesSvg = `
-        <path d="M34 51 Q42 42 50 51" fill="none" stroke="#1F2937" stroke-width="4.4" stroke-linecap="round"/>
-        <path d="M70 51 Q78 42 86 51" fill="none" stroke="#1F2937" stroke-width="4.4" stroke-linecap="round"/>
+        <path d="M34 51 Q42 42 50 51" fill="none" stroke="#FFFFFF" stroke-width="4.4" stroke-linecap="round"/>
+        <path d="M70 51 Q78 42 86 51" fill="none" stroke="#FFFFFF" stroke-width="4.4" stroke-linecap="round"/>
       `;
     } else if (mood === 'shock' || mood === 'panic') {
       eyesSvg = `
@@ -112,10 +113,10 @@ window.DuoMascot = {
       `;
     } else if (mood === 'sleep') {
       eyesSvg = `
-        <path d="M34 52 Q42 57 50 52" fill="none" stroke="#1F2937" stroke-width="3.8" stroke-linecap="round"/>
-        <path d="M70 52 Q78 57 86 52" fill="none" stroke="#1F2937" stroke-width="3.8" stroke-linecap="round"/>
-        <text x="92" y="34" font-size="14" font-weight="900" fill="#1CB0F6">Z</text>
-        <text x="102" y="23" font-size="11" font-weight="900" fill="#1CB0F6">z</text>
+        <path d="M34 52 Q42 57 50 52" fill="none" stroke="#FFFFFF" stroke-width="3.8" stroke-linecap="round"/>
+        <path d="M70 52 Q78 57 86 52" fill="none" stroke="#FFFFFF" stroke-width="3.8" stroke-linecap="round"/>
+        <text x="92" y="34" font-size="14" font-weight="900" fill="#FBBF24">Z</text>
+        <text x="102" y="23" font-size="11" font-weight="900" fill="#FBBF24">z</text>
       `;
     } else {
       eyesSvg = `
@@ -153,9 +154,9 @@ window.DuoMascot = {
     ` : '';
 
     const meltPuddleSvg = mood === 'melting' ? `
-      <ellipse cx="60" cy="110" rx="50" ry="9" fill="#58CC02"/>
-      <path d="M22 94 Q28 113 38 106 Q48 116 60 106 Q72 116 84 106 Q92 113 98 94 Z" fill="#58CC02"/>
-      <ellipse cx="44" cy="111" rx="12" ry="3" fill="#89E219" opacity="0.7"/>
+      <ellipse cx="60" cy="110" rx="50" ry="9" fill="#4F46E5"/>
+      <path d="M22 94 Q28 113 38 106 Q48 116 60 106 Q72 116 84 106 Q92 113 98 94 Z" fill="#4F46E5"/>
+      <ellipse cx="44" cy="111" rx="12" ry="3" fill="#818CF8" opacity="0.75"/>
     ` : '';
 
     const panicPropsSvg = mood === 'panic' ? `
@@ -200,10 +201,10 @@ window.DuoMascot = {
 
     const showCrown = acc.has('crown') || mood === 'king';
     const crownSvg = showCrown ? `
-      <path d="M40 24 L45 8 L60 18 L75 8 L80 24 Z" fill="#FFC800" stroke="#E5A400" stroke-width="2.5" stroke-linejoin="round"/>
-      <circle cx="45" cy="8" r="3" fill="#FF4B4B"/>
-      <circle cx="60" cy="13" r="3" fill="#1CB0F6"/>
-      <circle cx="75" cy="8" r="3" fill="#FF4B4B"/>
+      <path d="M40 24 L45 8 L60 18 L75 8 L80 24 Z" fill="#F59E0B" stroke="#B45309" stroke-width="2.5" stroke-linejoin="round"/>
+      <circle cx="45" cy="8" r="3" fill="#F43F5E"/>
+      <circle cx="60" cy="13" r="3" fill="#38BDF8"/>
+      <circle cx="75" cy="8" r="3" fill="#F43F5E"/>
     ` : '';
 
     const gradCapSvg = acc.has('grad-cap') && !showCrown ? `
@@ -277,17 +278,17 @@ window.DuoMascot = {
 
   phrases: {
     correct: [
-      'Cày mượt như Trâu Xanh D4C luôn!',
-      'Chính xác tuyệt đối, quá đỉnh!',
-      'Quá trâu bò, giữ phong độ 9+ nhé!',
-      '10 điểm không có nhưng!',
-      'Húc bay câu hỏi trong 1 nốt nhạc!'
+      'Chuẩn xác tuyệt đối! Giữ nhịp học đỉnh cao cùng NEXA!',
+      'Bứt tốc quá mượt — phong độ thủ khoa là đây!',
+      'Đỉnh cao! Trâu Chàm NEXA thả nhẹ điểm 10 cho bạn!',
+      'Chính xác trong 1 nốt nhạc — tiếp tục nối chuỗi Combo!',
+      'Tư duy sắc bén cực kỳ! Tiến thẳng tới 9+ thôi!'
     ],
     wrong: [
-      'Hơi trượt nhẹ, xem kỹ lời giải rồi cày lại nhé!',
-      'Không sao đâu, Trâu Xanh ghi lại để lát ôn cho chắc!',
-      'Sai một lần nhớ cả đời — cố lên nào!',
-      'Cày lại câu này ở cuối bài là thuộc làu ngay!'
+      'Không sao đâu — NEXA không trừ tim, xem nhanh lời giải rồi làm tiếp!',
+      'Trâu Chàm đã lưu câu này vào Kho Câu Sai để lát ôn chắc lại nhé!',
+      'Sai một lần nhớ cả đời — cuối bài ta chinh phục lại câu này!',
+      'Bẫy đề khá tinh vi, đọc kỹ mẹo giải bên dưới rồi cày tiếp nào!'
     ]
   },
 

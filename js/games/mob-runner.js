@@ -123,7 +123,7 @@ D4CGame.register('mob-runner', {
             ctx.finish({
               score,
               won: passed >= 5,
-              subtitle: `Trâu Xanh đã vượt qua ${passed} cổng đáp án!`,
+              subtitle: `Trâu Chàm đã vượt qua ${passed} cổng đáp án!`,
               stats: [
                 { label: 'CỔNG VƯỢT QUA', value: `${passed}`, color: 'green' },
                 { label: 'ĐIỂM TỐC ĐỘ', value: `${score}`, color: 'blue' }
@@ -170,9 +170,9 @@ D4CGame.register('mob-runner', {
       // Draw Running Buffalo Player
       const py = H - 48;
       g.save();
-      g.shadowColor = '#58CC02';
+      g.shadowColor = '#10B981';
       g.shadowBlur = 14;
-      g.fillStyle = '#58CC02';
+      g.fillStyle = '#10B981';
       g.beginPath(); g.arc(playerX, py, 24, 0, Math.PI * 2); g.fill();
       g.restore();
       g.font = '26px sans-serif';
