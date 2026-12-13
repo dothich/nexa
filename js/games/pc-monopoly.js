@@ -43,7 +43,7 @@ D4CGame.register('pc-monopoly', {
     let busy = false;
     let alive = true;
     let diceVal = 6;
-    let logLines = ['🏁 Chào mừng đến Cờ Tỉ Phú D4C! Tung xúc xắc để bắt đầu ván 1v1 với Cú Xanh Bot.'];
+    let logLines = ['🏁 Chào mừng đến Cờ Tỉ Phú D4C! Tung xúc xắc để bắt đầu ván 1v1 với Trâu Xanh Bot.'];
     let pool = D4CGame.shuffle(D4CGame.getMcqPool('all'));
     let qIdx = 0;
 
@@ -91,7 +91,7 @@ D4CGame.register('pc-monopoly', {
                 <div class="mp-turn-tag" id="mpTurnTag">Lượt 1 / ${MAX_TURNS}</div>
               </div>
               <div class="mp-player-card bot">
-                <div class="mp-pc-name">🦉 CÚ XANH BOT</div>
+                <div class="mp-pc-name">🐃 TRÂU XANH BOT</div>
                 <div class="mp-pc-money" id="mpBotMoney">600đ</div>
                 <div class="mp-pc-sub" id="mpBotSub">0 trường • Tổng 600đ</div>
               </div>
@@ -128,7 +128,7 @@ D4CGame.register('pc-monopoly', {
               : `${t.price}đ`;
         }
         if (pawnEl) {
-          pawnEl.innerHTML = `${pPos === i ? '<span class="mp-pawn you" title="Bạn">👤</span>' : ''}${bPos === i ? '<span class="mp-pawn bot" title="Cú Xanh Bot">🦉</span>' : ''}`;
+          pawnEl.innerHTML = `${pPos === i ? '<span class="mp-pawn you" title="Bạn">👤</span>' : ''}${bPos === i ? '<span class="mp-pawn bot" title="Trâu Xanh Bot">🐃</span>' : ''}`;
         }
       });
 
@@ -145,7 +145,7 @@ D4CGame.register('pc-monopoly', {
 
       ctx.topRightEl.innerHTML = `
         <span class="blitz-pill score">👤 ${netWorth('player')}đ</span>
-        <span class="blitz-pill">🦉 ${netWorth('bot')}đ</span>
+        <span class="blitz-pill">🐃 ${netWorth('bot')}đ</span>
         <span class="blitz-pill">Lượt ${Math.min(turn, MAX_TURNS)}/${MAX_TURNS}</span>`;
     }
 
@@ -180,7 +180,7 @@ D4CGame.register('pc-monopoly', {
           if (pPos === 0) { pMoney += 200; pushLog('🏁 Bạn đi qua Xuất Phát: nhận +200đ!'); }
         } else {
           bPos = (bPos + 1) % TILES.length;
-          if (bPos === 0) { bMoney += 200; pushLog('🏁 Cú Xanh Bot qua Xuất Phát: +200đ!'); }
+          if (bPos === 0) { bMoney += 200; pushLog('🏁 Trâu Xanh Bot qua Xuất Phát: +200đ!'); }
         }
         if (window.DuoSound) window.DuoSound.pop();
         syncVisuals();
@@ -252,7 +252,7 @@ D4CGame.register('pc-monopoly', {
             );
           } else if (tile.type === 'prop' && owners[pPos] === 'bot') {
             openQuizModal(
-              `Bạn vào trường của Cú Xanh Bot! Trả lời ĐÚNG để giảm 50% học phí (${Math.round(tile.rent / 2)}đ thay vì ${tile.rent}đ)!`,
+              `Bạn vào trường của Trâu Xanh Bot! Trả lời ĐÚNG để giảm 50% học phí (${Math.round(tile.rent / 2)}đ thay vì ${tile.rent}đ)!`,
               `💸 ĐẤT CỦA BOT • ${tile.name}`,
               (ok) => {
                 const fee = ok ? Math.round(tile.rent / 2) : tile.rent;
@@ -296,15 +296,15 @@ D4CGame.register('pc-monopoly', {
             const bt = TILES[bPos];
             if (bt.type === 'prop' && !owners[bPos] && bMoney >= bt.price && Math.random() < 0.72) {
               bMoney -= bt.price; owners[bPos] = 'bot';
-              pushLog(`🦉 Cú Xanh Bot tung ${bRoll} và mua ${bt.name}!`);
+              pushLog(`🐃 Trâu Xanh Bot tung ${bRoll} và mua ${bt.name}!`);
             } else if (bt.type === 'prop' && owners[bPos] === 'player') {
               bMoney -= bt.rent; pMoney += bt.rent;
-              pushLog(`💰 Cú Xanh Bot bước vào ${bt.name} của bạn → nộp +${bt.rent}đ!`);
+              pushLog(`💰 Trâu Xanh Bot bước vào ${bt.name} của bạn → nộp +${bt.rent}đ!`);
             } else if (bt.type === 'bonus' || bt.type === 'chance') {
               bMoney += 70;
-              pushLog(`🦉 Cú Xanh Bot nhặt được +70đ tại ${bt.name}.`);
+              pushLog(`🐃 Trâu Xanh Bot nhặt được +70đ tại ${bt.name}.`);
             } else {
-              pushLog(`🦉 Cú Xanh Bot tung ${bRoll} → ${bt.name}.`);
+              pushLog(`🐃 Trâu Xanh Bot tung ${bRoll} → ${bt.name}.`);
             }
             turn++;
             busy = false;
@@ -318,7 +318,7 @@ D4CGame.register('pc-monopoly', {
               ctx.finish({
                 score: Math.max(80, Math.round(pTotal / 3)),
                 won,
-                subtitle: won ? `🏆 Bạn thắng Cú Xanh Bot (${pTotal}đ vs ${bTotal}đ)!` : `Cú Xanh Bot thắng sát nút (${bTotal}đ vs ${pTotal}đ)!`,
+                subtitle: won ? `🏆 Bạn thắng Trâu Xanh Bot (${pTotal}đ vs ${bTotal}đ)!` : `Trâu Xanh Bot thắng sát nút (${bTotal}đ vs ${pTotal}đ)!`,
                 stats: [
                   { label: 'TỔNG TÀI SẢN BẠN', value: `${pTotal}đ`, color: 'green' },
                   { label: 'TỔNG TÀI SẢN BOT', value: `${bTotal}đ`, color: 'blue' }

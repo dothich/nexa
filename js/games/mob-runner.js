@@ -123,7 +123,7 @@ D4CGame.register('mob-runner', {
             ctx.finish({
               score,
               won: passed >= 5,
-              subtitle: `Cú Xanh đã vượt qua ${passed} cổng đáp án!`,
+              subtitle: `Trâu Xanh đã vượt qua ${passed} cổng đáp án!`,
               stats: [
                 { label: 'CỔNG VƯỢT QUA', value: `${passed}`, color: 'green' },
                 { label: 'ĐIỂM TỐC ĐỘ', value: `${score}`, color: 'blue' }
@@ -167,7 +167,7 @@ D4CGame.register('mob-runner', {
         g.fillText(LETTERS[i], i * LANE_W + LANE_W / 2, gateY + 22);
       }
 
-      // Draw Running Owl Player
+      // Draw Running Buffalo Player
       const py = H - 48;
       g.save();
       g.shadowColor = '#58CC02';
@@ -178,7 +178,7 @@ D4CGame.register('mob-runner', {
       g.font = '26px sans-serif';
       g.textAlign = 'center';
       g.textBaseline = 'middle';
-      g.fillText('🦉', playerX, py + 2);
+      g.fillText('🐃', playerX, py + 2);
 
       rafId = requestAnimationFrame(loop);
     }

@@ -10,18 +10,18 @@ window.D4CGame = (function () {
   const CATALOG = [
     // ---------- 8 PC GAMES ----------
     { id: 'pc-meteor',      platform: 'pc', num: 1,  file: 'pc-meteor.js',      icon: '☄️', name: 'Mưa Thiên Thạch Công Thức',  desc: 'Bắn laser phá thiên thạch mang câu hỏi/công thức trước khi rơi xuống thành phố! (Phím 1–4)', tags: ['Canvas 60fps', 'Phím 1–4', '4 môn'], color: '#1CB0F6' },
-    { id: 'pc-typeracer',   platform: 'pc', num: 2,  file: 'pc-typeracer.js',   icon: '⌨️', name: 'Đua Gõ Siêu Tốc',           desc: 'Gõ chuẩn từ vựng Tiếng Anh 12 theo nghĩa Việt để tăng tốc vượt xe Cú Xanh Bot! (Đo WPM)', tags: ['Bàn phím', 'Tiếng Anh 12', 'WPM'], color: '#58CC02' },
+    { id: 'pc-typeracer',   platform: 'pc', num: 2,  file: 'pc-typeracer.js',   icon: '⌨️', name: 'Đua Gõ Siêu Tốc',           desc: 'Gõ chuẩn từ vựng Tiếng Anh 12 theo nghĩa Việt để tăng tốc vượt xe Trâu Xanh Bot! (Đo WPM)', tags: ['Bàn phím', 'Tiếng Anh 12', 'WPM'], color: '#58CC02' },
     { id: 'pc-tower',       platform: 'pc', num: 4,  file: 'pc-tower.js',       icon: '🏰', name: 'Thủ Thành Tri Thức',        desc: 'Trả lời đúng kiếm Vàng xây & nâng cấp 3 loại Tháp Toán/Lý/Hóa chặn 5 sóng quái vật!', tags: ['Tower Defense', 'Canvas', '4 môn'], color: '#FF9600' },
-    { id: 'pc-millionaire', platform: 'pc', num: 5,  file: 'pc-millionaire.js', icon: '💰', name: 'Ai Là Triệu Phú THPT',      desc: '15 câu thang tiền thưởng, 3 mốc an toàn & đủ 4 quyền trợ giúp: 50:50, Hỏi Cú Xanh, Đổi câu, Khán giả!', tags: ['15 câu', '4 trợ giúp', 'Tổng hợp'], color: '#FFC800' },
+    { id: 'pc-millionaire', platform: 'pc', num: 5,  file: 'pc-millionaire.js', icon: '💰', name: 'Ai Là Triệu Phú THPT',      desc: '15 câu thang tiền thưởng, 3 mốc an toàn & đủ 4 quyền trợ giúp: 50:50, Hỏi Trâu Xanh, Đổi câu, Khán giả!', tags: ['15 câu', '4 trợ giúp', 'Tổng hợp'], color: '#FFC800' },
     { id: 'pc-boss',        platform: 'pc', num: 6,  file: 'pc-boss.js',        icon: '⚔️', name: 'Đấu Boss Chương (RPG)',     desc: 'Hạ gục 4 Trùm cuối: Tích Phân, Hạt Nhân, Polymer, Ngữ Pháp bằng combo chí mạng & kỹ năng!', tags: ['RPG', 'Kỹ năng', '4 Boss'], color: '#CE82FF' },
     { id: 'pc-minesweeper', platform: 'pc', num: 8,  file: 'pc-minesweeper.js', icon: '💣', name: 'Dò Mìn Lý Thuyết',          desc: 'Bàn cờ Dò Mìn 9×9 chuẩn flood-fill; bấm trúng bom được 1 cơ hội gỡ bom bằng câu Đúng/Sai 10s!', tags: ['Dò mìn 9×9', 'Đúng/Sai', 'Chiến thuật'], color: '#FF4B4B' },
     { id: 'pc-snake',       platform: 'pc', num: 9,  file: 'pc-snake.js',       icon: '🐍', name: 'Rắn Săn Đáp Án',            desc: 'Lái rắn bằng WASD / Mũi tên ăn đúng quả táo A/B/C/D tương ứng câu hỏi trên bảng!', tags: ['WASD / Mũi tên', 'Canvas', '4 môn'], color: '#10B981' },
-    { id: 'pc-monopoly',    platform: 'pc', num: 10, file: 'pc-monopoly.js',    icon: '🗺️', name: 'Cờ Tỉ Phú Ôn Thi',          desc: 'Đổ xúc xắc quanh bàn cờ 20 ô trường/Sở GD, giải câu hỏi để mua đất & đấu 1v1 với Cú Xanh Bot!', tags: ['Bàn cờ 6×6', 'Xúc xắc 3D', '5 môn'], color: '#6366F1' },
+    { id: 'pc-monopoly',    platform: 'pc', num: 10, file: 'pc-monopoly.js',    icon: '🗺️', name: 'Cờ Tỉ Phú Ôn Thi',          desc: 'Đổ xúc xắc quanh bàn cờ 20 ô trường/Sở GD, giải câu hỏi để mua đất & đấu 1v1 với Trâu Xanh Bot!', tags: ['Bàn cờ 6×6', 'Xúc xắc 3D', '5 môn'], color: '#6366F1' },
 
     // ---------- 6 MOBILE GAMES (#1, #2, #5, #6, #7, #8) ----------
     { id: 'mob-tinder',     platform: 'mobile', num: 1, file: 'mob-tinder.js',  icon: '👆', name: 'Quẹt Đúng / Sai Siêu Tốc', desc: 'Vuốt PHẢI = Đúng, vuốt TRÁI = Sai với hàng trăm nhận định lý thuyết & bẫy công thức!', tags: ['Vuốt 1 ngón', 'Đúng/Sai', 'Combo'], color: '#FF4B4B' },
     { id: 'mob-balloon',    platform: 'mobile', num: 2, file: 'mob-balloon.js', icon: '🎈', name: 'Bắn Bóng Đáp Án',          desc: '4 quả bóng bay mang 4 đáp án bay lên liên tục; chạm vỡ đúng bóng trước khi bay mất!', tags: ['Chạm nhanh', 'Canvas dọc', '4 môn'], color: '#1CB0F6' },
-    { id: 'mob-runner',     platform: 'mobile', num: 5, file: 'mob-runner.js',  icon: '🏃', name: 'Chạy Đua Vượt Cổng',       desc: 'Vuốt trái/phải chuyển 3 làn đường đưa Cú Xanh chui đúng cổng đáp án đang lao tới!', tags: ['3 làn dọc', 'Vuốt làn', 'Canvas'], color: '#58CC02' },
+    { id: 'mob-runner',     platform: 'mobile', num: 5, file: 'mob-runner.js',  icon: '🏃', name: 'Chạy Đua Vượt Cổng',       desc: 'Vuốt trái/phải chuyển 3 làn đường đưa Trâu Xanh chui đúng cổng đáp án đang lao tới!', tags: ['3 làn dọc', 'Vuốt làn', 'Canvas'], color: '#58CC02' },
     { id: 'mob-bomb',       platform: 'mobile', num: 6, file: 'mob-bomb.js',    icon: '💣', name: 'Gỡ Bom 15 Giây',           desc: 'Chạm cắt đúng 1 trong 4 sợi dây màu (Đỏ/Xanh/Vàng/Tím) trước khi quả bom phát nổ!', tags: ['Cắt dây SVG', 'Hồi hộp', '4 môn'], color: '#EA580C' },
     { id: 'mob-tower',      platform: 'mobile', num: 7, file: 'mob-tower.js',   icon: '🗼', name: 'Xây Tháp Công Thức',       desc: 'Mỗi câu trả lời đúng thả thêm 1 tầng tháp vút lên vũ trụ — lập kỷ lục tầng cao nhất!', tags: ['Xây tháp', 'Canvas dọc', '4 môn'], color: '#A855F7' },
     { id: 'mob-slot',       platform: 'mobile', num: 8, file: 'mob-slot.js',    icon: '🎰', name: 'Máy Quay Xèng Ôn Tập',     desc: 'Quay 3 cuộn chọn Môn – Hệ số thưởng (x2/x3/x5/JACKPOT x8!) rồi giải câu hỏi ăn nổ hũ!', tags: ['Quay xèng', 'Nổ hũ 💎', '4 môn'], color: '#FFC800' }
@@ -255,7 +255,7 @@ window.D4CGame = (function () {
     if (LOADED_SCRIPTS[file]) return Promise.resolve();
     return new Promise((resolve, reject) => {
       const s = document.createElement('script');
-      s.src = `js/games/${file}?v=25`;
+      s.src = `js/games/${file}?v=28`;
       s.onload = () => { LOADED_SCRIPTS[file] = true; resolve(); };
       s.onerror = () => reject(new Error('Không tải được file game ' + file));
       document.head.appendChild(s);
@@ -344,10 +344,10 @@ window.D4CGame = (function () {
 
     const bodyEl = document.getElementById('asBody');
     if (!bodyEl) return;
-    const owlHtml = window.DuoMascot ? window.DuoMascot.render(won ? 'king' : 'encourage', 108, []) : '';
+    const mascotHtml = window.DuoMascot ? window.DuoMascot.render(won ? 'king' : 'encourage', 108, []) : '';
     bodyEl.innerHTML = `
       <div class="blitz-result" style="max-width:560px;margin:auto;">
-        ${owlHtml}
+        ${mascotHtml}
         ${isNew ? `<div class="blitz-new-rec">🏆 KỶ LỤC MỚI!</div>` : ''}
         <h1>${meta.icon} ${score} điểm</h1>
         <p>${subtitle || meta.name} • Kỷ lục cao nhất: <b>${best}</b></p>

@@ -1,4 +1,4 @@
-// ==================== D4C — GIANT UNHINGED OWL WIDGET (8 MOODS), 3-PHASE STREAK-SAVER & REAL EXTERNAL WEB PUSH ====================
+// ==================== D4C — GIANT UNHINGED BUFFALO WIDGET (8 MOODS), 3-PHASE STREAK-SAVER & REAL EXTERNAL WEB PUSH ====================
 window.DuoWidget = (function () {
   const NOTIF_KEY = 'd4c_notif_cfg';
   const API_BASE = 'https://onthi12-api.phong-xac-suat-online.workers.dev';
@@ -12,7 +12,7 @@ window.DuoWidget = (function () {
       quotes: [
         'Đỉnh nóc kịch trần! Hôm nay giữ Streak gọn ơ luôn bro!',
         'Học xong sớm thế này mới là dân chơi hệ 9+ chứ!',
-        'Cú đeo kính râm ngồi chill chờ cậu lên Top 1 Giải đấu đây!',
+        'Trâu đeo kính râm ngồi chill chờ cậu lên Top 1 Giải đấu đây!',
         'Chuỗi ngày an toàn tuyệt đối! Làm thêm bài nữa cho bạn bè hết cửa đuổi!'
       ]
     },
@@ -33,8 +33,8 @@ window.DuoWidget = (function () {
       theme: 'theme-morning',
       quotes: [
         'Chào buổi sáng! Làm nhẹ 10 câu Anh hoặc Lý giữ chuỗi cho tỉnh táo nào!',
-        'Sáng nay giữ chuỗi sớm, cả ngày tha hồ đi chơi không sợ Cú đòi nợ!',
-        'Cú vừa pha xong ly cà phê, cậu vào làm 10 câu lý thuyết lấy hên đi!',
+        'Sáng nay giữ chuỗi sớm, cả ngày tha hồ đi chơi không sợ Trâu đòi nợ!',
+        'Trâu vừa pha xong ly cà phê, cậu vào làm 10 câu lý thuyết lấy hên đi!',
         'Người thành công thường giữ chuỗi D4C trước 11 giờ trưa đấy!'
       ]
     },
@@ -55,8 +55,8 @@ window.DuoWidget = (function () {
       theme: 'theme-melting',
       quotes: [
         'Mình đang tan chảy thành vũng nước xanh lè vì chờ cậu vào giữ chuỗi đây này... 🫠',
-        'Nóng lòng chờ cậu ôn bài quá nên Cú sắp bốc hơi luôn rồi...',
-        'Một bài 10 câu thôi là Cú đông cứng lại bình thường ngay, làm ơn đó!',
+        'Nóng lòng chờ cậu ôn bài quá nên Trâu sắp bốc hơi luôn rồi...',
+        'Một bài 10 câu thôi là Trâu đông cứng lại bình thường ngay, làm ơn đó!',
         'Cậu không vào học là mai chỉ còn lại vũng nước màu xanh trên màn hình thôi...'
       ]
     },
@@ -66,9 +66,9 @@ window.DuoWidget = (function () {
       theme: 'theme-guilt',
       quotes: [
         'Những thông báo này có vẻ không hiệu quả nữa rồi. Mình tạm dừng gửi nhé... 💔',
-        'Không sao đâu, cậu cứ đi chơi đi... Cú ngồi một mình ôn công thức cũng quen rồi 🥺',
-        'Chuỗi Streak mình với cậu xây bao ngày... cậu nỡ bỏ thật sao?',
-        'Cú chỉ cần 3 phút của cậu thôi mà... khó đến thế sao? 🥺'
+        'Không sao đâu, cậu cứ đi chơi đi... Trâu ngồi một mình gặm công thức cũng quen rồi 🥺',
+        'Chuỗi Streak mình với cậu cày bao ngày... cậu nỡ bỏ thật sao?',
+        'Trâu chỉ cần 3 phút của cậu thôi mà... khó đến thế sao? 🥺'
       ]
     },
     {
@@ -79,7 +79,7 @@ window.DuoWidget = (function () {
         'CỨU TÔI!! Ngọn lửa Streak đang tắt dần rồi, đổ mồ hôi hột luôn nè!!',
         'Báo động đỏ! Chỉ còn vài tiếng nữa là chuỗi ngày cày cuốc bay màu!',
         'Đừng ngủ vội!! Làm 10 câu Anh/Lý cứu cái Streak rồi ngủ cho ngon!',
-        'Tim Cú đang đập 200 nhịp/phút rồi! Bấm nút giữ chuỗi lẹ lên!!'
+        'Tim Trâu đang đập 200 nhịp/phút rồi! Bấm nút giữ chuỗi lẹ lên!!'
       ]
     },
     {
@@ -87,20 +87,20 @@ window.DuoWidget = (function () {
       tag: '🔥 23H • TỐI HẬU THƯ',
       theme: 'theme-rage',
       quotes: [
-        'HỌC 3 PHÚT THÔI MÀ, ĐỪNG ĐỂ TAO PHẢI QUA TẬN NHÀ!!',
-        'CÒN CHƯA HỌC HẢ?! Đồng hồ sắp điểm 00:00 rồi đó bạn hiền!!',
-        'Bốc hỏa thật sự rồi nha! Bấm vào làm 10 câu Anh/Lý NGAY LẬP TỨC!!',
-        'Nhớ lấy cái Streak của bạn! 1 bài thôi, không là Cú dỗi 1 tuần luôn!!'
+        'HỌC 3 PHÚT THÔI MÀ, ĐỪNG ĐỂ TRÂU PHÌ KHÓI QUA TẬN NHÀ HÚC!!',
+        'CÒN CHƯA CÀY HẢ?! Đồng hồ sắp điểm 00:00 rồi đó bạn hiền!!',
+        'Phì khói mũi thật sự rồi nha! Bấm vào làm 10 câu Anh/Lý NGAY LẬP TỨC!!',
+        'Nhớ lấy cái Streak của bạn! 1 bài thôi, không là Trâu dỗi 1 tuần luôn!!'
       ]
     }
   ];
 
   const NOTIF_TITLES = [
-    'Cú Xanh D4C nhắc nhẹ... 🔥',
+    'Trâu Xanh D4C nhắc nhẹ... 🐃🔥',
     'CẢNH BÁO MẤT STREAK! 🚨',
-    'Cú Xanh đang nhìn bạn đấy 😒',
-    'Thông báo cuối cùng từ D4C... 💔',
-    'Đừng để Cú phải qua tận nhà! 🔥'
+    'Trâu Xanh đang lườm bạn đấy 😒',
+    'Thông báo cuối cùng từ Trâu D4C... 💔',
+    'Đừng để Trâu phì khói qua tận nhà! 🐃🔥'
   ];
 
   let previewIdx = null;
@@ -326,7 +326,7 @@ window.DuoWidget = (function () {
       }
     }
 
-    // 2. Update live browser tab Favicon to match current owl mood
+    // 2. Update live browser tab Favicon to match current buffalo mood
     if (typeof document !== 'undefined' && window.DuoMascot) {
       const bgMap = {
         cool: '#22C55E', king: '#F59E0B', morning: '#0EA5E9', sassy: '#7C3AED',
@@ -384,26 +384,26 @@ window.DuoWidget = (function () {
     const { idx, mood } = getCurrentMoodObj();
     const quote = mood.quotes[(quoteOffset + new Date().getDate()) % mood.quotes.length];
     const phase = getSemesterPhase();
-    const owlHtml = window.DuoMascot ? window.DuoMascot.render(mood.id, 134, s.equippedAcc) : '';
+    const mascotHtml = window.DuoMascot ? window.DuoMascot.render(mood.id, 134, s.equippedAcc) : '';
     const showTimer = !studiedToday || previewIdx >= 3;
 
-    // Keep dynamic favicon & PWA badge synced with current owl mood
+    // Keep dynamic favicon & PWA badge synced with current buffalo mood
     setTimeout(syncIconAndBadge, 0);
 
     return `
-      <section class="d4c-owl-widget ${mood.theme}" id="d4cOwlWidget" aria-label="Widget Cú Xanh D4C">
+      <section class="d4c-owl-widget ${mood.theme}" id="d4cOwlWidget" aria-label="Widget Trâu Xanh D4C">
         <div class="ow-top-row">
           <span class="ow-badge">${mood.tag}</span>
           <div class="ow-top-actions">
-            <button class="ow-mini-btn" onclick="DuoWidget.cycleMood()" title="Xem thử cả 8 biểu cảm Cú Xanh cực bựa">🎭 Đổi mặt (${idx + 1}/8)</button>
+            <button class="ow-mini-btn" onclick="DuoWidget.cycleMood()" title="Xem thử cả 8 biểu cảm Trâu Xanh cực bựa">🎭 Đổi mặt (${idx + 1}/8)</button>
             ${previewIdx !== null ? `<button class="ow-mini-btn" onclick="DuoWidget.resetAutoMood()" title="Quay về chế độ tự động theo giờ">↻ Tự động</button>` : ''}
             <button class="ow-mini-btn" onclick="switchTab('profile')" title="Cài đặt Thông báo & Giao diện trong Hồ sơ">⚙️</button>
           </div>
         </div>
 
         <div class="ow-main">
-          <button class="ow-mascot-btn" onclick="DuoWidget.nextQuote()" title="Bấm vào Cú để nghe câu cà khịa khác!">
-            ${owlHtml}
+          <button class="ow-mascot-btn" onclick="DuoWidget.nextQuote()" title="Bấm vào Trâu Xanh để nghe câu cà khịa khác!">
+            ${mascotHtml}
           </button>
 
           <div class="ow-right">
@@ -549,9 +549,9 @@ window.DuoWidget = (function () {
       banner.className = 'd4c-push-banner';
       document.body.appendChild(banner);
     }
-    const owlMini = window.DuoMascot ? window.DuoMascot.render(moodId, 46, []) : '🦉';
+    const mascotMini = window.DuoMascot ? window.DuoMascot.render(moodId, 46, []) : '🐃';
     banner.innerHTML = `
-      <div class="dpb-ico">${owlMini}</div>
+      <div class="dpb-ico">${mascotMini}</div>
       <div class="dpb-body">
         <div class="dpb-head"><strong>${title}</strong><span>vừa xong • D4C</span></div>
         <div class="dpb-text">${body}</div>

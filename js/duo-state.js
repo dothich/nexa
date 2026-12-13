@@ -35,7 +35,7 @@
     },
     {
       id: 'acc_grad-cap', type: 'accessory', accId: 'grad-cap', name: 'Mũ Cử Nhân Đỗ Đại Học',
-      desc: 'Trang bị mũ cử nhân danh giá cho Mascot Cú xanh.',
+      desc: 'Trang bị mũ cử nhân danh giá cho Mascot Trâu Xanh D4C.',
       price: 300, icon: '🎓', badge: 'Phụ kiện'
     },
     {
@@ -277,7 +277,7 @@
         { id: 'a_leg', title: 'Bậc thầy Huyền Thoại', desc: 'Vượt thử thách Huyền Thoại tím', icon: '👑', cur: legDone, target: 3, color: '#CE82FF' },
         { id: 'a_exams', title: 'Chiến binh Phòng thi', desc: 'Hoàn thành đề thi chuẩn Bộ GD&ĐT', icon: '📝', cur: examsDone, target: 10, color: '#1CB0F6' },
         { id: 'a_mistake', title: 'Diệt sạch lỗi sai', desc: 'Sửa đúng các câu trong Kho Câu Sai', icon: '🛡️', cur: s.mistakesFixed || 0, target: 10, color: '#FF4B4B' },
-        { id: 'a_wardrobe', title: 'Cú Xanh Sành Điệu', desc: 'Sở hữu phụ kiện Mascot trong Cửa hàng', icon: '🎓', cur: accCount, target: 2, color: '#06B6D4' }
+        { id: 'a_wardrobe', title: 'Trâu Xanh Sành Điệu', desc: 'Sở hữu phụ kiện Mascot trong Cửa hàng', icon: '🎓', cur: accCount, target: 2, color: '#06B6D4' }
       ];
     },
 
@@ -360,7 +360,7 @@
         const botXp = Math.round((35 + seed * 2.4) * (dayOfWeek / 4.2) * scale);
         return { name, xp: botXp, isUser: false, avatar: name[0] };
       });
-      rows.push({ name: `${s.displayName || 'Bạn'} (Bạn)`, xp: s.weeklyXp, isUser: true, avatar: '🦉' });
+      rows.push({ name: `${s.displayName || 'Bạn'} (Bạn)`, xp: s.weeklyXp, isUser: true, avatar: '🐃' });
       rows.sort((a, b) => b.xp - a.xp);
       const userRank = rows.findIndex(r => r.isUser) + 1;
       return { league: cur, nextLeague: next, rows, userRank };

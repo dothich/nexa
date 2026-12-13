@@ -65,7 +65,7 @@ D4CGame.register('pc-boss', {
           <div class="duo-card" style="background:linear-gradient(135deg,#1E1B4B,#312E81);color:#fff;border-color:#4F46E5;padding:16px 18px;">
             <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center;">
               <div>
-                <div style="font-size:12px;font-weight:900;color:#86EFAC;">🦉 CHIẾN BINH D4C</div>
+                <div style="font-size:12px;font-weight:900;color:#86EFAC;">🐃 CHIẾN BINH D4C</div>
                 <div style="height:14px;background:rgba(255,255,255,0.18);border-radius:999px;overflow:hidden;margin:6px 0;">
                   <div id="rpgPlayerBar" style="height:100%;width:100%;background:#58CC02;transition:width .25s;"></div>
                 </div>

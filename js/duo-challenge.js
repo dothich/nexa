@@ -58,7 +58,7 @@ window.DuoChallenge = (function () {
     if (!body) return;
     const metric = ch.metric === 'acc' ? `${ch.val}%` : `${ch.val}/10`;
     const metricLbl = ch.metric === 'acc' ? 'Độ chính xác' : 'Điểm số';
-    const mascotHtml = window.DuoMascot ? window.DuoMascot.render('jump', 96, []) : '🦉';
+    const mascotHtml = window.DuoMascot ? window.DuoMascot.render('jump', 96, []) : '🐃';
     body.innerHTML = `
       <div style="text-align:center;">
         <div style="display:inline-block;padding:5px 14px;border-radius:999px;background:var(--duo-orange-soft);color:var(--duo-orange-dark);font-size:12px;font-weight:900;letter-spacing:.05em;margin-bottom:8px;">⚔️ LỜI THÁCH ĐẤU TỪ BẠN BÈ</div>
@@ -123,7 +123,7 @@ window.DuoChallenge = (function () {
     const headline = outcome === 'win' ? '🏆 BẠN ĐÃ CHIẾN THẮNG!' : outcome === 'draw' ? '🤝 HÒA NHAU CỰC CĂNG!' : '🔥 SUÝT THẮNG RỒI — PHỤC THÙ NGAY!';
     const badgeColor = outcome === 'win' ? 'var(--duo-green)' : outcome === 'draw' ? 'var(--duo-blue)' : 'var(--duo-orange)';
     const mascotMood = outcome === 'win' ? 'jump' : outcome === 'draw' ? 'happy' : 'encourage';
-    const mascotHtml = window.DuoMascot ? window.DuoMascot.render(mascotMood, 92, window.DuoState ? window.DuoState.get().equippedAcc : []) : '🦉';
+    const mascotHtml = window.DuoMascot ? window.DuoMascot.render(mascotMood, 92, window.DuoState ? window.DuoState.get().equippedAcc : []) : '🐃';
 
     const rematchPayload = { ...ch, from: myName, val: myResult.val, sec: mySec };
 

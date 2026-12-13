@@ -596,7 +596,7 @@ function updateAllHUD() {
         <button class="duo-btn duo-btn-gold duo-btn-sm" style="width:100%;" onclick="DuoBlitz.openLauncher()">⚡ Đấu Trường 60 Giây</button>
         <button class="duo-btn duo-btn-ghost duo-btn-sm" style="width:100%;" onclick="openFormulasModal('${activeCourse}')">📖 Sổ tay ${cm.short}</button>
         <button class="duo-btn duo-btn-ghost duo-btn-sm" style="width:100%;color:var(--duo-red);" onclick="startHeartPractice()">❤️ Luyện hồi tim (+1 ♥)</button>
-        <button class="duo-btn duo-btn-blue duo-btn-sm" style="width:100%;" onclick="switchTab('bank')">📚 Kho 688 Đề Bộ GD</button>
+        <button class="duo-btn duo-btn-blue duo-btn-sm" style="width:100%;" onclick="switchTab('bank')">📚 Kho 699 Đề Bộ GD</button>
       </div>`;
   }
 
@@ -1257,7 +1257,7 @@ function showStreakCelebration() {
   openModal('streakModal');
 }
 
-// ==================== TAB 2: FULL 688-EXAM BANK ====================
+// ==================== TAB 2: FULL 699-EXAM BANK ====================
 function openBankFor(subKey) {
   hubSubject = BANK_SUBJECT_KEYS.includes(subKey) ? subKey : 'toan';
   hubState.page = 1;
@@ -1488,7 +1488,7 @@ function renderSpecialHub() {
           <p style="font-size:13.5px;opacity:.95;">Học theo chế độ Duolingo (có Tim, Combo, ôn lại câu sai) hoặc thi thử bấm giờ 30 phút!</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="duo-btn duo-btn-white duo-btn-sm" onclick="startPhysTheoryRandom('duo')">🦉 Học Duolingo (15 câu)</button>
+          <button class="duo-btn duo-btn-white duo-btn-sm" onclick="startPhysTheoryRandom('duo')">🐃 Học Duolingo (15 câu)</button>
           <button class="duo-btn duo-btn-white duo-btn-sm" onclick="startPhysTheoryRandom('exam')">⏱️ Thi 18 TN + 4 Đ/S</button>
         </div>
       </div>
@@ -1502,7 +1502,7 @@ function renderSpecialHub() {
             <div class="exam-card-title">${ch.title}</div>
             <div class="exam-card-meta">${ch.desc}</div>
             <div class="exam-card-actions">
-              <button class="duo-btn duo-btn-green duo-btn-sm" style="flex:1;" onclick="startPhysTheoryChapter(${idx},'duo')">🦉 Học Duo</button>
+              <button class="duo-btn duo-btn-green duo-btn-sm" style="flex:1;" onclick="startPhysTheoryChapter(${idx},'duo')">🐃 Học Duo</button>
               <button class="duo-btn duo-btn-ghost duo-btn-sm" onclick="startPhysTheoryChapter(${idx},'exam')">📝 Phòng thi</button>
             </div>
           </div>`).join('')}
@@ -1788,7 +1788,7 @@ function renderDgnlHub() {
           <div class="exam-card-title">${p.name} ĐGNL — Bài luyện số ${i + 1}</div>
           <div class="exam-card-meta">Có đáp án &amp; giải thích chi tiết, tự gom câu sai vào Kho Câu Sai.</div>
           <div class="exam-card-actions">
-            <button class="duo-btn duo-btn-green duo-btn-sm" style="flex:1;" onclick="startDgnlSubjectDrill('${p.id}',${start},${end},'duo')">🦉 Học Duolingo</button>
+            <button class="duo-btn duo-btn-green duo-btn-sm" style="flex:1;" onclick="startDgnlSubjectDrill('${p.id}',${start},${end},'duo')">🐃 Học Duolingo</button>
             <button class="duo-btn duo-btn-ghost duo-btn-sm" onclick="startDgnlSubjectDrill('${p.id}',${start},${end},'exam')">⏱️ Bấm giờ</button>
           </div>
         </div>`);
@@ -2231,7 +2231,7 @@ function renderProfileView() {
 
     <div class="duo-card">
       <h3 style="font-family:var(--font-head);font-size:18px;font-weight:900;margin-bottom:8px;">☁️ Đồng bộ tiến độ giữa Điện thoại &amp; Máy tính</h3>
-      <p style="font-size:13px;color:var(--text-muted);font-weight:600;margin-bottom:12px;">Sao chép Mã đồng bộ ở thiết bị này và dán vào thiết bị kia để giữ nguyên XP, Đá quý, Streak và 688 đề đã làm.</p>
+      <p style="font-size:13px;color:var(--text-muted);font-weight:600;margin-bottom:12px;">Sao chép Mã đồng bộ ở thiết bị này và dán vào thiết bị kia để giữ nguyên XP, Đá quý, Streak và 699 đề đã làm.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
         <button class="duo-btn duo-btn-blue duo-btn-sm" onclick="copySyncCodeUI()">📋 Sao chép mã đồng bộ</button>
         <button class="duo-btn duo-btn-ghost duo-btn-sm" onclick="importSyncCodeUI()">📥 Nhập mã từ máy khác</button>
@@ -2940,11 +2940,11 @@ function openHeartsModal() {
     <div style="margin-bottom:8px;">${DuoMascot.render(s.hearts === 0 ? 'shock' : 'idle', 92, s.equippedAcc)}</div>
     <div style="font-size:28px;letter-spacing:4px;margin-bottom:6px;">${'❤️'.repeat(s.hearts)}${'🤍'.repeat(DuoState.HEART_MAX - s.hearts)}</div>
     <h3 style="font-family:var(--font-head);font-size:20px;font-weight:900;">${s.hearts === 0 ? 'Bạn đã hết Tim!' : `Bạn đang có ${s.hearts}/5 Tim`}</h3>
-    <p style="font-size:13.5px;color:var(--text-muted);font-weight:700;margin:6px 0 16px;">${DuoState.getHeartRegenText()} • Lưu ý: Phòng thi 688 đề Bộ GD KHÔNG bao giờ bị khóa bởi Tim!</p>
+    <p style="font-size:13.5px;color:var(--text-muted);font-weight:700;margin:6px 0 16px;">${DuoState.getHeartRegenText()} • Lưu ý: Phòng thi 699 đề Bộ GD KHÔNG bao giờ bị khóa bởi Tim!</p>
     <div style="display:grid;gap:10px;">
       <button class="duo-btn duo-btn-green" onclick="startHeartPractice()">❤️ Luyện tập hồi +1 Tim (Miễn phí)</button>
       <button class="duo-btn duo-btn-blue" onclick="refillHeartsFromModal()">💎 Hồi đầy 5 Tim (350 Đá quý)</button>
-      <button class="duo-btn duo-btn-ghost" onclick="closeModal('heartsModal');switchTab('bank');">📚 Sang Phòng thi 688 đề (Không mất tim)</button>
+      <button class="duo-btn duo-btn-ghost" onclick="closeModal('heartsModal');switchTab('bank');">📚 Sang Phòng thi 699 đề (Không mất tim)</button>
     </div>`;
   openModal('heartsModal');
 }

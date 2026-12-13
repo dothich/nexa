@@ -1,5 +1,5 @@
 // ==================== ÔNTHILỚP12 SERVICE WORKER (PWA OFFLINE ~2MB) ====================
-const CACHE_NAME = 'onthi12-shell-v27';
+const CACHE_NAME = 'onthi12-shell-v28';
 const EXAM_CACHE_NAME = 'onthi12-exams-v1';
 
 // Core App Shell + Full 1,734 Theory Questions + Full 2,585 ĐGNL Questions (~2 MB total)
@@ -88,7 +88,7 @@ self.addEventListener('fetch', event => {
   // Never cache dynamic Cloudflare Worker API calls
   if (url.hostname.includes('workers.dev')) return;
 
-  // On-demand cache for 688 PDF Exam JSONs & WebP Page-Atlas images
+  // On-demand cache for 699 PDF Exam JSONs & WebP Page-Atlas images
   if (url.pathname.includes('/data/exams/') || url.pathname.includes('/assets/exams/')) {
     event.respondWith(
       caches.open(EXAM_CACHE_NAME).then(async cache => {
@@ -153,7 +153,7 @@ self.addEventListener('fetch', event => {
 // ==================== REAL EXTERNAL OS WEB PUSH HANDLERS ====================
 self.addEventListener('push', event => {
   let data = {
-    title: 'Cú Xanh D4C nhắc nhẹ... 🔥',
+    title: 'Trâu Xanh D4C nhắc nhẹ... 🐃🔥',
     body: '3 phút làm 10 câu Anh/Lý giữ chuỗi Streak ngay kẻo cháy!',
     tag: 'd4c-streak-reminder',
     url: './?streak_save=1'

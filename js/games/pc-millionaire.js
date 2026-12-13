@@ -34,7 +34,7 @@ D4CGame.register('pc-millionaire', {
           <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;">
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button class="duo-btn duo-btn-sm duo-btn-blue" id="hlFifty">✂️ 50:50</button>
-              <button class="duo-btn duo-btn-sm duo-btn-green" id="hlOwl">🦉 Hỏi Cú Xanh</button>
+              <button class="duo-btn duo-btn-sm duo-btn-green" id="hlOwl">🐃 Hỏi Trâu Xanh</button>
               <button class="duo-btn duo-btn-sm duo-btn-gold" id="hlAud">📊 Khán giả</button>
               <button class="duo-btn duo-btn-sm duo-btn-ghost" id="hlSwap">🔄 Đổi câu</button>
             </div>
@@ -171,7 +171,7 @@ D4CGame.register('pc-millionaire', {
       const pick = confident ? q.answer : [0, 1, 2, 3].find(i => i !== q.answer);
       const box = document.getElementById('milAssistBox');
       box.classList.remove('hidden');
-      box.innerHTML = `<strong>🦉 Cú Xanh D4C tư vấn:</strong> "Theo sổ tay của mình thì đáp án chắc kèo nhất là <b>${LETTERS[pick]}</b> (tự tin ${confident ? '92%' : '68%'}) nhé bro!"`;
+      box.innerHTML = `<strong>🐃 Trâu Xanh D4C tư vấn:</strong> "Theo sổ tay của Trâu thì đáp án chắc kèo nhất là <b>${LETTERS[pick]}</b> (tự tin ${confident ? '92%' : '68%'}) nhé bro!"`;
       if (window.DuoSound) window.DuoSound.pop();
     });
 

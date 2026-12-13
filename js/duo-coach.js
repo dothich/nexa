@@ -76,7 +76,7 @@ window.DuoCoach = (function () {
       } else {
         title = 'Phong độ xuất sắc trên cả 5 môn!';
         desc = 'Thử sức ngay 1 đề Đánh giá năng lực V-ACT 120 câu hoặc đề Bộ GD&ĐT để giữ vững phong độ 9+.';
-        ctaText = '📚 Mở Kho 688 Đề';
+        ctaText = '📚 Mở Kho 699 Đề';
         ctaAction = `switchTab('bank')`;
       }
     }

@@ -12,26 +12,26 @@ const SESSION_TTL_MS = 90 * 24 * 60 * 60 * 1000; // 90 ngày tự động đăng
 
 const PUSH_SLOTS = {
   s16: {
-    titles: ['Cú Xanh D4C đang nhìn bạn đấy 😒', 'Cà khịa nhẹ buổi chiều 📱'],
+    titles: ['Trâu Xanh D4C đang lườm bạn đấy 😒', 'Trâu cà khịa nhẹ buổi chiều 🐃📱'],
     bodies: [
-      'Lướt TikTok 2 tiếng rồi mà vẫn bảo "chưa có thời gian" giữ chuỗi D4C à?',
-      'Cầm điện thoại bấm lia lịa mà né mỗi cái icon màu xanh lá là sao nhỉ?',
-      '3 phút làm 10 câu Anh/Lý giữ chuỗi ngay kẻo tối lại quên đó bro!'
+      'Lướt TikTok 2 tiếng rồi mà vẫn bảo "chưa có thời gian" cày D4C với Trâu à?',
+      'Cầm điện thoại bấm lia lịa mà né mỗi con Trâu màu xanh lá là sao nhỉ?',
+      '3 phút làm 10 câu Anh/Lý giữ chuỗi ngay kẻo tối Trâu phì khói đó bro!'
     ]
   },
   s20: {
-    titles: ['Thông báo từ D4C... 💔', 'Cú Xanh D4C đang tan chảy 🫠'],
+    titles: ['Thông báo từ Trâu Xanh D4C... 💔', 'Trâu Xanh D4C đang tan chảy 🫠'],
     bodies: [
-      'Những thông báo này có vẻ không hiệu quả nữa rồi. Mình tạm dừng gửi nhé... 💔',
-      'Mình đang tan chảy thành vũng xanh lè vì chờ cậu làm 10 câu giữ chuỗi đây này... 🫠',
-      'Chuỗi Streak mình với cậu xây bao ngày... cậu nỡ bỏ thật sao? 🥺'
+      'Những thông báo này có vẻ không hiệu quả nữa rồi. Trâu tạm dừng gửi nhé... 💔',
+      'Trâu đang tan chảy thành vũng xanh lè vì chờ cậu làm 10 câu giữ chuỗi đây này... 🫠',
+      'Chuỗi Streak mình với cậu cày bao ngày... cậu nỡ bỏ Trâu thật sao? 🥺'
     ]
   },
   s22: {
-    titles: ['CẢNH BÁO MẤT STREAK! 🚨', 'Đừng để Cú phải qua tận nhà! 🔥'],
+    titles: ['CẢNH BÁO MẤT STREAK! 🚨', 'Đừng để Trâu phì khói qua tận nhà! 🐃🔥'],
     bodies: [
-      'HỌC 3 PHÚT THÔI MÀ, ĐỪNG ĐỂ TAO PHẢI QUA TẬN NHÀ!!',
-      'CÒN CHƯA HỌC HẢ?! Sắp 00:00 cháy sạch chuỗi Streak rồi đó bạn hiền!!',
+      'HỌC 3 PHÚT THÔI MÀ, ĐỪNG ĐỂ TRÂU PHÌ KHÓI QUA TẬN NHÀ HÚC!!',
+      'CÒN CHƯA CÀY HẢ?! Sắp 00:00 cháy sạch chuỗi Streak rồi đó bạn hiền!!',
       'Tối hậu thư cuối ngày! Bấm vào làm 10 câu Anh/Lý cứu chuỗi NGAY LẬP TỨC!!'
     ]
   }
