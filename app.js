@@ -2190,7 +2190,7 @@ function renderProfileView() {
             ${DuoSound.isMuted() ? '🔇 Âm thanh: Đang tắt (Bấm để bật)' : '🔊 Âm thanh: Đang bật (Bấm để tắt)'}
           </button>
           <button class="duo-btn duo-btn-blue duo-btn-sm" onclick="forceUpdateApp()">
-            🔄 Cập nhật bản mới (v31)
+            🔄 Cập nhật bản mới (v32)
           </button>
         </div>
         ${window.DuoWidget ? DuoWidget.renderNotifSettingsHtml() : ''}

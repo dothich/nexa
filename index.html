@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <link rel="stylesheet" href="styles.css?v=30">
+  <link rel="stylesheet" href="styles.css?v=32">
 </head>
 <body>
   <canvas id="confettiCanvas"></canvas>
@@ -26,7 +26,6 @@
     <header class="duo-mobile-top">
       <button class="duo-course-pill" id="btnMobCourse" onclick="toggleCourseMenu(event)"></button>
       <div class="duo-hud-stats">
-        <button class="mob-install-btn" style="background:linear-gradient(135deg,#1CB0F6,#6366F1);color:#fff;border-color:#4F46E5;" onclick="DuoScanner.open()" title="Chụp ảnh đề thi tạo đề AI">📸 Scan</button>
         <button class="mob-install-btn" id="btnMobInstall" onclick="openInstallModal()" title="Cài App D4C lên điện thoại">📲 Cài App</button>
         <button class="hud-stat streak" onclick="DuoStreak.openModal()" title="Hội Chuỗi VIP &amp; Lịch chuỗi"><svg class="hud-svg" viewBox="0 0 24 24"><path fill="#FF9600" d="M12.5 2C12.5 2 18 6.8 18 13a6 6 0 1 1-12 0c0-2.5 1.2-5 2.8-6.8 0 0 .2 2.2 1.7 2.8C10.5 6.4 12.5 2 12.5 2z"/><path fill="#FFC800" d="M12 11c1.8 1.6 2.5 3.2 2.5 4.5a2.5 2.5 0 0 1-5 0c0-1.3.7-2.9 2.5-4.5z"/></svg><span class="js-streak">1</span></button>
         <button class="hud-stat gems" onclick="switchTab('shop')" title="Đá quý"><svg class="hud-svg" viewBox="0 0 24 24"><polygon fill="#1CB0F6" points="12,2 21,9 12,22 3,9"/><polygon fill="#7DD3FC" points="12,2 16,9 12,22 8,9"/></svg><span class="js-gems">500</span></button>
@@ -62,14 +61,14 @@
         <button class="duo-nav-item" data-tab="bank" onclick="switchTab('bank')">
           <span class="duo-nav-ico"><svg viewBox="0 0 28 28"><rect x="4" y="4" width="14" height="20" rx="3" fill="#1CB0F6"/><rect x="10" y="6" width="14" height="18" rx="3" fill="#CE82FF"/><path d="M13 11h8M13 15h8M13 19h5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></span><span>LUYỆN THI (699)</span>
         </button>
-        <button class="duo-nav-item" data-tab="scanner" onclick="DuoScanner.open()">
-          <span class="duo-nav-ico"><svg viewBox="0 0 28 28"><rect x="3" y="6" width="22" height="16" rx="4" fill="#1CB0F6"/><path d="M9 6l2-3h6l2 3" fill="#0284C7"/><circle cx="14" cy="14" r="4.5" fill="#fff"/><circle cx="14" cy="14" r="2.2" fill="#6366F1"/><circle cx="20.5" cy="10" r="1.3" fill="#FFC800"/></svg></span><span>SCAN ĐỀ AI 📸</span>
-        </button>
         <button class="duo-nav-item" data-tab="special" onclick="switchTab('special')">
           <span class="duo-nav-ico"><svg viewBox="0 0 28 28"><path d="M14 2.5l3.5 7.2 7.9 1.1-5.7 5.5 1.4 7.8L14 20.4l-7.1 3.7 1.4-7.8-5.7-5.5 7.9-1.1L14 2.5z" fill="#FFC800" stroke="#E5A400" stroke-width="1.5"/></svg></span><span>ĐẶC BIỆT &amp; LÝ THUYẾT</span>
         </button>
         <button class="duo-nav-item" data-tab="dgnl" onclick="switchTab('dgnl')">
           <span class="duo-nav-ico"><svg viewBox="0 0 28 28"><rect x="3" y="4" width="22" height="20" rx="6" fill="#6366F1"/><path d="M9 14h10M14 9v10" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="14" cy="14" r="3.2" fill="#FFC800"/></svg></span><span>ĐÁNH GIÁ NĂNG LỰC</span>
+        </button>
+        <button class="duo-nav-item" data-tab="scanner" onclick="DuoScanner.open()">
+          <span class="duo-nav-ico"><svg viewBox="0 0 28 28"><rect x="3" y="6" width="22" height="16" rx="4" fill="#1CB0F6"/><path d="M9 6l2-3h6l2 3" fill="#0284C7"/><circle cx="14" cy="14" r="4.5" fill="#fff"/><circle cx="14" cy="14" r="2.2" fill="#6366F1"/><circle cx="20.5" cy="10" r="1.3" fill="#FFC800"/></svg></span><span>SCAN ĐỀ AI 📸</span>
         </button>
         <button class="duo-nav-item" data-tab="games" onclick="switchTab('games')">
           <span class="duo-nav-ico"><svg viewBox="0 0 28 28"><rect x="2" y="7" width="24" height="15" rx="7" fill="#CE82FF"/><path d="M8 14.5h5M10.5 12v5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="18.5" cy="13" r="1.6" fill="#FFC800"/><circle cx="21" cy="16" r="1.6" fill="#58CC02"/></svg></span><span>GAME HỌC THUẬT</span>
@@ -240,6 +239,7 @@
       <button class="bnav-btn active" data-tab="learn" onclick="switchTab('learn')"><span>🏠</span><small>Học</small></button>
       <button class="bnav-btn" data-tab="bank" onclick="switchTab('bank')"><span>📚</span><small>699 Đề</small></button>
       <button class="bnav-btn" data-tab="games" onclick="switchTab('games')"><span>🎮</span><small>Game</small></button>
+      <button class="bnav-btn" data-tab="scanner" onclick="DuoScanner.open()"><span>📸</span><small>Scan</small></button>
       <button class="bnav-btn" data-tab="dgnl" onclick="switchTab('dgnl')"><span>🧠</span><small>ĐGNL</small></button>
       <button class="bnav-btn" data-tab="profile" onclick="switchTab('profile')"><span>👤</span><small>Hồ sơ</small></button>
     </nav>
@@ -508,6 +508,6 @@
   <script src="js/duo-streak.js?v=22"></script>
   <script src="js/games/arcade-core.js?v=30"></script>
   <script src="js/duo-scanner.js?v=31"></script>
-  <script src="app.js?v=31"></script>
+  <script src="app.js?v=32"></script>
 </body>
 </html>

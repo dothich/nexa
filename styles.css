@@ -1220,15 +1220,15 @@ button { cursor: pointer; }
   .duo-main { padding: 16px 14px 88px; }
   .duo-bottom-nav {
     position: fixed; bottom: 0; left: 0; right: 0; z-index: 45;
-    display: grid; grid-template-columns: repeat(5, 1fr);
-    background: var(--bg); border-top: 2px solid var(--border); padding: 6px 4px;
+    display: grid; grid-template-columns: repeat(6, 1fr);
+    background: var(--bg); border-top: 2px solid var(--border); padding: 6px 2px;
   }
   .bnav-btn {
     display: flex; flex-direction: column; align-items: center; gap: 2px;
-    border: none; background: transparent; color: var(--text-muted); font-weight: 800; padding: 4px 2px; border-radius: 10px;
+    border: none; background: transparent; color: var(--text-muted); font-weight: 800; padding: 4px 1px; border-radius: 10px;
   }
-  .bnav-btn span { font-size: 20px; }
-  .bnav-btn small { font-size: 10.5px; }
+  .bnav-btn span { font-size: 19px; }
+  .bnav-btn small { font-size: 10px; white-space: nowrap; }
   .bnav-btn.active { background: var(--duo-blue-soft); color: var(--duo-blue); }
   .quiz-layout { grid-template-columns: 1fr; }
   .sidebar { position: static; }
