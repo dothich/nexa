@@ -1,13 +1,17 @@
-// ==================== D4C AI EXAM SCANNER (1–12 PHOTOS -> INTERACTIVE MOET EXAM • GEMINI 4 HYDROGEN) ====================
+// ==================== D4C AI EXAM SCANNER (PHOTOS + PDF + WORD + TXT -> INTERACTIVE MOET EXAM • GEMINI 4 HYDROGEN) ====================
 window.DuoScanner = (function () {
   const API_BASE = 'https://onthi12-api.phong-xac-suat-online.workers.dev';
   const STORAGE_KEY = 'd4c_scanned_exams_v1';
   const API_KEY_STORE = 'd4c_gemini_user_key';
-  const MAX_PHOTOS = 12;
+  const MAX_PHOTOS = 20;
   const BATCH_SIZE = 3; // 3 trang/đợt giữ trọn bài đọc hiểu + câu hỏi mà vẫn siêu nhanh!
+  const TEXT_CHUNK_CHARS = 12000;
   const LETTERS = ['A', 'B', 'C', 'D'];
 
-  let photos = []; // { id, dataUrl, rot: 0|90|180|270, name }
+  let photos = [];   // { id, dataUrl, rot: 0|90|180|270, name, sourceTag?: 'PDF' }
+  let docFiles = []; // { id, name, ext, text, chars }
+  let importingFile = false;
+  let pdfJsPromise = null;
   let solveAnswers = true;
   let subjectHint = 'Tự nhận diện';
   let timeLimit = 50;
@@ -286,41 +290,71 @@ window.DuoScanner = (function () {
       return;
     }
 
+    const totalSources = photos.length + docFiles.length;
+    const busy = scanning || importingFile;
+    const scanBtnLabel = importingFile
+      ? `⏳ ${statusMsg || 'Đang tách trang file đề...'}`
+      : scanning
+        ? '⏳ Đang quét & dựng đề...'
+        : totalSources
+          ? `🚀 QUÉT ${photos.length ? `${photos.length} TRANG` : ''}${photos.length && docFiles.length ? ' + ' : ''}${docFiles.length ? `${docFiles.length} FILE` : ''} & TẠO ĐỀ NGAY`
+          : '🚀 QUÉT ẢNH / FILE & TẠO ĐỀ NGAY';
+
     body.innerHTML = `
       ${renderModalTabsHtml()}
       <div class="scan-studio">
         <div class="scan-dropzone" id="scanDropzone">
-          <div style="font-size:36px;line-height:1;margin-bottom:6px;">📷</div>
+          <div style="font-size:36px;line-height:1;margin-bottom:6px;">📷📄</div>
           <div style="font-family:var(--font-head);font-size:16px;font-weight:900;color:var(--text-strong);">
-            Chọn hoặc chụp từ 1 đến ${MAX_PHOTOS} ảnh đề thi
+            Chụp ảnh, chọn ảnh hoặc tải File đề (PDF • Word • TXT)
           </div>
           <div style="font-size:12.5px;font-weight:600;color:var(--text-muted);margin:4px 0 12px;">
-            Hỗ trợ trọn bộ 3 dạng chuẩn Bộ GD&amp;ĐT: <b>Trắc nghiệm (A/B/C/D)</b> • <b>Đúng/Sai (a/b/c/d)</b> • <b>Trả lời ngắn</b> + tự cắt hình vẽ!
+            Tự tách trang <b>PDF</b> &amp; đọc công thức <b>Word (.docx)</b> kết hợp ảnh chụp (tối đa ${MAX_PHOTOS} trang) → dựng trọn bộ 3 dạng chuẩn Bộ GD&amp;ĐT + tự cắt hình vẽ!
           </div>
           <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
             <label class="duo-btn duo-btn-blue duo-btn-sm" style="cursor:pointer;">
-              🖼️ Chọn nhiều ảnh (${photos.length}/${MAX_PHOTOS})
-              <input type="file" id="scanFileInput" accept="image/*" multiple style="display:none;" ${scanning ? 'disabled' : ''} />
+              🖼️ Thêm ảnh (${photos.length}/${MAX_PHOTOS})
+              <input type="file" id="scanFileInput" accept="image/*" multiple style="display:none;" ${busy ? 'disabled' : ''} />
             </label>
             <label class="duo-btn duo-btn-green duo-btn-sm" style="cursor:pointer;">
-              📸 Chụp bằng Camera
-              <input type="file" id="scanCamInput" accept="image/*" capture="environment" style="display:none;" ${scanning ? 'disabled' : ''} />
+              📸 Chụp Camera
+              <input type="file" id="scanCamInput" accept="image/*" capture="environment" style="display:none;" ${busy ? 'disabled' : ''} />
             </label>
-            ${photos.length ? `<button class="duo-btn duo-btn-sm duo-btn-ghost" onclick="DuoScanner.clearPhotos()" ${scanning ? 'disabled' : ''}>🗑️ Xóa tất cả</button>` : ''}
+            <label class="duo-btn duo-btn-gold duo-btn-sm" style="cursor:pointer;">
+              📄 Tải File Đề (PDF / Word / TXT)
+              <input type="file" id="scanDocInput" accept=".pdf,.docx,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" multiple style="display:none;" ${busy ? 'disabled' : ''} />
+            </label>
+            ${totalSources ? `<button class="duo-btn duo-btn-sm duo-btn-ghost" onclick="DuoScanner.clearPhotos()" ${busy ? 'disabled' : ''}>🗑️ Xóa hết</button>` : ''}
           </div>
         </div>
+
+        ${docFiles.length ? `
+          <div style="display:grid;gap:6px;">
+            <div style="font-size:12px;font-weight:900;color:var(--text-muted);">📄 FILE ĐỀ VĂN BẢN ĐÃ TẢI LÊN (${docFiles.length})</div>
+            ${docFiles.map((df, i) => `
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:14px;background:var(--surface-soft);border:2px solid var(--duo-gold);">
+                <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
+                  <span style="font-size:22px;flex-shrink:0;">${df.ext === 'docx' ? '📘' : '📝'}</span>
+                  <div style="min-width:0;">
+                    <div style="font-weight:900;font-size:13.5px;color:var(--text-strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${df.name}</div>
+                    <div style="font-size:11.5px;color:var(--text-muted);font-weight:700;">${df.ext.toUpperCase()} • ${df.chars.toLocaleString('vi-VN')} ký tự đã trích xuất</div>
+                  </div>
+                </div>
+                <button class="duo-btn duo-btn-sm duo-btn-ghost" style="color:var(--duo-red);" onclick="DuoScanner.removeDoc(${i})" ${busy ? 'disabled' : ''} title="Xóa file này">✕</button>
+              </div>`).join('')}
+          </div>` : ''}
 
         ${photos.length ? `
           <div class="scan-thumb-grid">
             ${photos.map((p, i) => `
               <div class="scan-thumb">
-                <div class="st-badge">Trang ${i + 1}</div>
+                <div class="st-badge">${p.sourceTag === 'PDF' ? '📄 ' : ''}Trang ${i + 1}</div>
                 <img src="${p.dataUrl}" alt="Trang ${i + 1}" style="transform:rotate(${p.rot}deg);" />
                 <div class="st-actions">
-                  <button onclick="DuoScanner.movePhoto(${i}, -1)" title="Đưa lên trước" ${i === 0 || scanning ? 'disabled' : ''}>◀</button>
-                  <button onclick="DuoScanner.rotatePhoto(${i})" title="Xoay 90°" ${scanning ? 'disabled' : ''}>↻</button>
-                  <button onclick="DuoScanner.movePhoto(${i}, 1)" title="Đưa ra sau" ${i === photos.length - 1 || scanning ? 'disabled' : ''}>▶</button>
-                  <button onclick="DuoScanner.removePhoto(${i})" title="Xóa ảnh" style="color:var(--duo-red);" ${scanning ? 'disabled' : ''}>✕</button>
+                  <button onclick="DuoScanner.movePhoto(${i}, -1)" title="Đưa lên trước" ${i === 0 || busy ? 'disabled' : ''}>◀</button>
+                  <button onclick="DuoScanner.rotatePhoto(${i})" title="Xoay 90°" ${busy ? 'disabled' : ''}>↻</button>
+                  <button onclick="DuoScanner.movePhoto(${i}, 1)" title="Đưa ra sau" ${i === photos.length - 1 || busy ? 'disabled' : ''}>▶</button>
+                  <button onclick="DuoScanner.removePhoto(${i})" title="Xóa trang" style="color:var(--duo-red);" ${busy ? 'disabled' : ''}>✕</button>
                 </div>
               </div>`).join('')}
           </div>` : ''}
@@ -331,18 +365,18 @@ window.DuoScanner = (function () {
             🤖 Bạn có cần AI (Google Gemini 4 Hydrogen) giải đáp án ra luôn không?
           </div>
           <div class="scan-solve-grid">
-            <button class="scan-solve-btn ${solveAnswers ? 'active' : ''}" onclick="DuoScanner.setSolveMode(true)" ${scanning ? 'disabled' : ''}>
+            <button class="scan-solve-btn ${solveAnswers ? 'active' : ''}" onclick="DuoScanner.setSolveMode(true)" ${busy ? 'disabled' : ''}>
               <div style="font-size:18px;">✅</div>
               <div>
                 <strong>Có — Giải đáp án &amp; lời giải</strong>
                 <small>Dùng API Gemini 4 Hydrogen giải chi tiết từng câu rồi tạo đề chấm điểm tự động</small>
               </div>
             </button>
-            <button class="scan-solve-btn ${!solveAnswers ? 'active' : ''}" onclick="DuoScanner.setSolveMode(false)" ${scanning ? 'disabled' : ''}>
+            <button class="scan-solve-btn ${!solveAnswers ? 'active' : ''}" onclick="DuoScanner.setSolveMode(false)" ${busy ? 'disabled' : ''}>
               <div style="font-size:18px;">📝</div>
               <div>
                 <strong>Không — Chỉ tạo đề để tự làm</strong>
-                <small>Quét siêu nhanh chuyển ảnh thành đề trên máy (không cần giải đáp án trước)</small>
+                <small>Quét siêu nhanh chuyển ảnh / file thành đề trên máy (không cần giải đáp án trước)</small>
               </div>
             </button>
           </div>
@@ -351,13 +385,13 @@ window.DuoScanner = (function () {
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;">
           <div>
             <label style="font-size:12px;font-weight:800;color:var(--text-muted);display:block;margin-bottom:4px;">Môn học gợi ý</label>
-            <select id="scanSubjectSel" class="filter-select" style="width:100%;" onchange="DuoScanner.setSubjectHint(this.value)" ${scanning ? 'disabled' : ''}>
+            <select id="scanSubjectSel" class="filter-select" style="width:100%;" onchange="DuoScanner.setSubjectHint(this.value)" ${busy ? 'disabled' : ''}>
               ${['Tự nhận diện', 'Toán học 12', 'Vật lí 12', 'Hóa học 12', 'Tiếng Anh 12', 'Đánh giá năng lực'].map(s => `<option value="${s}" ${s === subjectHint ? 'selected' : ''}>${s}</option>`).join('')}
             </select>
           </div>
           <div>
             <label style="font-size:12px;font-weight:800;color:var(--text-muted);display:block;margin-bottom:4px;">Thời gian phòng thi</label>
-            <select id="scanTimeSel" class="filter-select" style="width:100%;" onchange="DuoScanner.setTimeLimit(Number(this.value))" ${scanning ? 'disabled' : ''}>
+            <select id="scanTimeSel" class="filter-select" style="width:100%;" onchange="DuoScanner.setTimeLimit(Number(this.value))" ${busy ? 'disabled' : ''}>
               <option value="50" ${timeLimit === 50 ? 'selected' : ''}>50 phút (Lý / Hóa / Anh)</option>
               <option value="90" ${timeLimit === 90 ? 'selected' : ''}>90 phút (Toán 12)</option>
               <option value="150" ${timeLimit === 150 ? 'selected' : ''}>150 phút (ĐGNL)</option>
@@ -379,24 +413,26 @@ window.DuoScanner = (function () {
           </div>
         </details>
 
-        ${scanning ? `
+        ${busy ? `
           <div class="scan-progress-box">
             <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:900;color:var(--duo-blue);margin-bottom:6px;">
-              <span>⏳ ${statusMsg || 'Đang phân tích đề thi bằng Gemini 4 Hydrogen...'}</span>
+              <span>⏳ ${statusMsg || 'Đang xử lý đề thi...'}</span>
               <span>${progressPct}%</span>
             </div>
             <div class="hub-progress-track" style="height:10px;"><div class="hub-progress-fill" style="width:${progressPct}%;background:var(--duo-blue);"></div></div>
           </div>` : ''}
 
-        <button class="duo-btn duo-btn-green duo-btn-lg" style="width:100%;" onclick="DuoScanner.startScan()" ${!photos.length || scanning ? 'disabled' : ''}>
-          ${scanning ? '⏳ Đang quét & dựng đề...' : `🚀 QUÉT ${photos.length || ''} ẢNH & TẠO ĐỀ NGAY`}
+        <button class="duo-btn duo-btn-green duo-btn-lg" style="width:100%;" onclick="DuoScanner.startScan()" ${!totalSources || busy ? 'disabled' : ''}>
+          ${scanBtnLabel}
         </button>
       </div>`;
 
     const fi = document.getElementById('scanFileInput');
     const ci = document.getElementById('scanCamInput');
+    const di = document.getElementById('scanDocInput');
     if (fi) fi.addEventListener('change', e => addFiles(e.target.files));
     if (ci) ci.addEventListener('change', e => addFiles(e.target.files));
+    if (di) di.addEventListener('change', e => addFiles(e.target.files));
 
     const dz = document.getElementById('scanDropzone');
     if (dz) {
@@ -410,22 +446,276 @@ window.DuoScanner = (function () {
     }
   }
 
-  async function addFiles(fileList) {
-    const arr = Array.from(fileList || []).filter(f => f.type.startsWith('image/'));
-    if (!arr.length) return;
+  // ==================== LAZY PDF.JS RENDERER & PURE-JS DOCX/OMML EXTRACTOR ====================
+  function ensurePdfJs() {
+    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    if (pdfJsPromise) return pdfJsPromise;
+    const sources = [
+      {
+        lib: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
+        worker: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'
+      },
+      {
+        lib: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',
+        worker: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js'
+      }
+    ];
+    pdfJsPromise = new Promise((resolve, reject) => {
+      let idx = 0;
+      const tryNext = () => {
+        if (idx >= sources.length) { pdfJsPromise = null; reject(new Error('Không tải được trình đọc PDF (kiểm tra kết nối mạng).')); return; }
+        const src = sources[idx++];
+        const s = document.createElement('script');
+        s.src = src.lib;
+        s.onload = () => {
+          if (window.pdfjsLib) {
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc = src.worker;
+            resolve(window.pdfjsLib);
+          } else {
+            tryNext();
+          }
+        };
+        s.onerror = tryNext;
+        document.head.appendChild(s);
+      };
+      tryNext();
+    });
+    return pdfJsPromise;
+  }
+
+  async function importPdfFile(file) {
     const room = MAX_PHOTOS - photos.length;
     if (room <= 0) {
-      if (window.showToast) window.showToast(`Tối đa ${MAX_PHOTOS} ảnh mỗi lần quét!`);
-      return;
+      if (window.showToast) window.showToast(`Đã đủ tối đa ${MAX_PHOTOS} trang!`);
+      return 0;
     }
-    for (const f of arr.slice(0, room)) {
-      try {
-        const url = await readFileAsDataUrl(f);
-        photos.push({ id: `${Date.now()}_${Math.random()}`, dataUrl: url, rot: 0, name: f.name });
-      } catch {}
+    renderStudio(`Đang mở file PDF "${file.name}"...`, 8);
+    const pdfjsLib = await ensurePdfJs();
+    const buf = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise;
+    const totalPages = pdf.numPages;
+    const takePages = Math.min(totalPages, room);
+    let added = 0;
+
+    for (let p = 1; p <= takePages; p++) {
+      const pct = Math.round((p / takePages) * 95);
+      renderStudio(`Đang tách trang PDF "${file.name}" (${p}/${takePages})...`, pct);
+      const page = await pdf.getPage(p);
+      const vp1 = page.getViewport({ scale: 1 });
+      const scale = Math.min(2.0, 1550 / Math.max(vp1.width, vp1.height));
+      const vp = page.getViewport({ scale });
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(vp.width);
+      canvas.height = Math.round(vp.height);
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      await page.render({ canvasContext: ctx, viewport: vp }).promise;
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.86);
+      photos.push({
+        id: `${Date.now()}_${p}_${Math.random()}`,
+        dataUrl,
+        rot: 0,
+        name: `${file.name} (tr.${p})`,
+        sourceTag: 'PDF'
+      });
+      added++;
     }
-    if (window.DuoSound) window.DuoSound.pop();
-    renderStudio();
+    if (totalPages > takePages && window.showToast) {
+      window.showToast(`📄 File PDF có ${totalPages} trang — đã lấy ${takePages} trang đầu (có thể xóa bớt trang thừa nếu cần).`);
+    }
+    return added;
+  }
+
+  async function inflateRawBytes(u8) {
+    if (typeof DecompressionStream === 'undefined') {
+      throw new Error('Trình duyệt hiện tại không hỗ trợ giải nén .docx — hãy xuất sang PDF hoặc ảnh chụp nhé!');
+    }
+    const ds = new DecompressionStream('deflate-raw');
+    const stream = new Blob([u8]).stream().pipeThrough(ds);
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  }
+
+  async function extractZipEntryText(arrayBuffer, targetEntry = 'word/document.xml') {
+    const bytes = new Uint8Array(arrayBuffer);
+    const dv = new DataView(arrayBuffer);
+    // Find End of Central Directory (EOCD: 0x06054b50)
+    let eocdPos = -1;
+    const minPos = Math.max(0, bytes.length - 65557);
+    for (let i = bytes.length - 22; i >= minPos; i--) {
+      if (dv.getUint32(i, true) === 0x06054b50) { eocdPos = i; break; }
+    }
+    if (eocdPos < 0) throw new Error('File Word (.docx) không đúng định dạng chuẩn.');
+
+    const cdOffset = dv.getUint32(eocdPos + 16, true);
+    const cdCount = dv.getUint16(eocdPos + 10, true);
+    const decoder = new TextDecoder('utf-8');
+    let ptr = cdOffset;
+
+    for (let n = 0; n < cdCount && ptr + 46 <= bytes.length; n++) {
+      if (dv.getUint32(ptr, true) !== 0x02014b50) break;
+      const compMethod = dv.getUint16(ptr + 10, true);
+      const compSize = dv.getUint32(ptr + 20, true);
+      const nameLen = dv.getUint16(ptr + 28, true);
+      const extraLen = dv.getUint16(ptr + 30, true);
+      const commentLen = dv.getUint16(ptr + 32, true);
+      const localOffset = dv.getUint32(ptr + 42, true);
+      const entryName = decoder.decode(bytes.subarray(ptr + 46, ptr + 46 + nameLen));
+
+      if (entryName === targetEntry) {
+        const lNameLen = dv.getUint16(localOffset + 26, true);
+        const lExtraLen = dv.getUint16(localOffset + 28, true);
+        const dataStart = localOffset + 30 + lNameLen + lExtraLen;
+        const compSlice = bytes.subarray(dataStart, dataStart + compSize);
+        if (compMethod === 0) return decoder.decode(compSlice);
+        if (compMethod === 8) return decoder.decode(await inflateRawBytes(compSlice));
+        throw new Error(`Không hỗ trợ phương thức nén ZIP (${compMethod}) trong file .docx.`);
+      }
+      ptr += 46 + nameLen + extraLen + commentLen;
+    }
+    throw new Error('Không tìm thấy nội dung văn bản (word/document.xml) trong file .docx.');
+  }
+
+  function ommlNodeToLatex(node) {
+    if (!node) return '';
+    if (node.nodeType === 3) return node.nodeValue || '';
+    const ln = node.localName || '';
+    const kids = Array.from(node.childNodes || []);
+    const childBy = name => kids.find(c => c.localName === name);
+
+    if (ln === 't') return node.textContent || '';
+    if (ln === 'f') {
+      const num = ommlNodeToLatex(childBy('num'));
+      const den = ommlNodeToLatex(childBy('den'));
+      return `\\frac{${num}}{${den}}`;
+    }
+    if (ln === 'rad') {
+      const deg = ommlNodeToLatex(childBy('deg')).trim();
+      const e = ommlNodeToLatex(childBy('e'));
+      return deg ? `\\sqrt[${deg}]{${e}}` : `\\sqrt{${e}}`;
+    }
+    if (ln === 'sSup') {
+      return `${ommlNodeToLatex(childBy('e'))}^{${ommlNodeToLatex(childBy('sup'))}}`;
+    }
+    if (ln === 'sSub') {
+      return `${ommlNodeToLatex(childBy('e'))}_{${ommlNodeToLatex(childBy('sub'))}}`;
+    }
+    if (ln === 'sSubSup') {
+      return `${ommlNodeToLatex(childBy('e'))}_{${ommlNodeToLatex(childBy('sub'))}}^{${ommlNodeToLatex(childBy('sup'))}}`;
+    }
+    if (ln === 'nary') {
+      const sub = ommlNodeToLatex(childBy('sub'));
+      const sup = ommlNodeToLatex(childBy('sup'));
+      const e = ommlNodeToLatex(childBy('e'));
+      return `\\int_{${sub}}^{${sup}} ${e}`;
+    }
+    if (ln === 'd') {
+      const inner = kids.filter(c => c.localName === 'e').map(ommlNodeToLatex).join(', ');
+      return `(${inner})`;
+    }
+    return kids.map(ommlNodeToLatex).join('');
+  }
+
+  async function extractDocxText(file) {
+    const xmlStr = await extractZipEntryText(await file.arrayBuffer(), 'word/document.xml');
+    const doc = new DOMParser().parseFromString(xmlStr, 'application/xml');
+    const paras = Array.from(doc.getElementsByTagName('*')).filter(el => el.localName === 'p');
+    const lines = [];
+
+    for (const p of paras) {
+      let line = '';
+      const walk = node => {
+        const ln = node.localName || '';
+        if (ln === 'oMath') {
+          const tex = ommlNodeToLatex(node).trim();
+          if (tex) line += `$${tex}$`;
+          return;
+        }
+        if (ln === 't' && node.namespaceURI && !node.namespaceURI.includes('math')) {
+          line += node.textContent || '';
+          return;
+        }
+        if (ln === 'tab') { line += ' '; return; }
+        if (ln === 'br') { line += '\n'; return; }
+        for (const ch of (node.childNodes || [])) walk(ch);
+      };
+      walk(p);
+      const clean = line.replace(/\s+/g, ' ').trim();
+      if (clean) lines.push(clean);
+    }
+    return lines.join('\n');
+  }
+
+  function splitTextChunks(text, maxChars = TEXT_CHUNK_CHARS) {
+    const clean = String(text || '').trim();
+    if (clean.length <= maxChars) return [clean];
+    const chunks = [];
+    const lines = clean.split('\n');
+    let cur = '';
+    for (const ln of lines) {
+      const isNewQ = /^(Câu|Question|Bài|PHẦN|PART)\s+\d+/i.test(ln.trim());
+      if (cur.length + ln.length + 1 > maxChars && cur.length > 2000 && isNewQ) {
+        chunks.push(cur.trim());
+        cur = ln;
+      } else if (cur.length + ln.length + 1 > maxChars + 2500) {
+        chunks.push(cur.trim());
+        cur = ln;
+      } else {
+        cur += (cur ? '\n' : '') + ln;
+      }
+    }
+    if (cur.trim()) chunks.push(cur.trim());
+    return chunks;
+  }
+
+  async function addFiles(fileList) {
+    const files = Array.from(fileList || []);
+    if (!files.length || scanning || importingFile) return;
+
+    importingFile = true;
+    let addedCount = 0;
+    try {
+      for (const f of files) {
+        const nameLow = (f.name || '').toLowerCase();
+        if (f.type.startsWith('image/')) {
+          if (photos.length >= MAX_PHOTOS) {
+            if (window.showToast) window.showToast(`Tối đa ${MAX_PHOTOS} trang mỗi lần quét!`);
+            continue;
+          }
+          const url = await readFileAsDataUrl(f);
+          photos.push({ id: `${Date.now()}_${Math.random()}`, dataUrl: url, rot: 0, name: f.name });
+          addedCount++;
+        } else if (f.type === 'application/pdf' || nameLow.endsWith('.pdf')) {
+          addedCount += await importPdfFile(f);
+        } else if (nameLow.endsWith('.docx') || f.type.includes('wordprocessingml')) {
+          renderStudio(`Đang trích xuất nội dung & công thức từ "${f.name}"...`, 40);
+          const txt = await extractDocxText(f);
+          if (!txt || txt.length < 15) {
+            if (window.showToast) window.showToast(`⚠️ File "${f.name}" không có chữ (có thể là ảnh dán trong Word — hãy xuất PDF rồi tải lên nhé!).`);
+            continue;
+          }
+          docFiles.push({ id: `${Date.now()}_${Math.random()}`, name: f.name, ext: 'docx', text: txt, chars: txt.length });
+          addedCount++;
+        } else if (nameLow.endsWith('.txt') || nameLow.endsWith('.md') || f.type.startsWith('text/')) {
+          const txt = (await f.text()).trim();
+          if (txt.length >= 15) {
+            docFiles.push({ id: `${Date.now()}_${Math.random()}`, name: f.name, ext: 'txt', text: txt, chars: txt.length });
+            addedCount++;
+          }
+        } else if (nameLow.endsWith('.doc')) {
+          if (window.showToast) window.showToast('⚠️ File .doc cũ chưa hỗ trợ trực tiếp — hãy lưu thành .docx hoặc PDF rồi tải lên nhé!');
+        } else {
+          if (window.showToast) window.showToast(`⚠️ Chưa hỗ trợ định dạng "${f.name}". Hãy chọn Ảnh, PDF, Word (.docx) hoặc TXT!`);
+        }
+      }
+      if (addedCount > 0 && window.DuoSound) window.DuoSound.pop();
+    } catch (err) {
+      if (window.DuoSound) window.DuoSound.wrong();
+      if (window.showToast) window.showToast(`⚠️ Lỗi đọc file: ${err.message}`);
+    } finally {
+      importingFile = false;
+      renderStudio();
+    }
   }
 
   function rotatePhoto(idx) {
@@ -446,8 +736,14 @@ window.DuoScanner = (function () {
     renderStudio();
   }
 
+  function removeDoc(idx) {
+    docFiles.splice(idx, 1);
+    renderStudio();
+  }
+
   function clearPhotos() {
     photos = [];
+    docFiles = [];
     renderStudio();
   }
 
@@ -456,62 +752,75 @@ window.DuoScanner = (function () {
   function setTimeLimit(v) { timeLimit = v || 50; }
   function saveKeyInput(v) { setUserApiKey(v); }
 
-  // ==================== MULTI-PAGE SCAN PIPELINE ====================
+  // ==================== MULTI-PAGE & FILE SCAN PIPELINE ====================
+  async function callScanEndpoint(payload, retryLabel, pct) {
+    let data = null;
+    for (let tries = 0; tries < 2; tries++) {
+      const resp = await fetch(`${API_BASE}/api/scan-exam`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      data = await resp.json().catch(() => ({ ok: false, error: 'Phản hồi máy chủ không hợp lệ.' }));
+      if (resp.ok && data.ok) return data;
+      if ((resp.status === 502 || resp.status === 503 || resp.status === 429) && tries === 0) {
+        renderStudio(`Máy chủ AI đang đông, tự động thử lại ${retryLabel}...`, pct);
+        await new Promise(r => setTimeout(r, 2000));
+        continue;
+      }
+      throw new Error(data.error || `Lỗi quét đề (${resp.status})`);
+    }
+    return data;
+  }
+
   async function startScan() {
-    if (!photos.length || scanning) return;
+    if ((!photos.length && !docFiles.length) || scanning || importingFile) return;
     scanning = true;
     const allQuestions = [];
     let detectedTitle = '';
     let detectedSubject = subjectHint !== 'Tự nhận diện' ? subjectHint : 'Tổng hợp';
+    const fallbackFileName = (docFiles[0]?.name || photos[0]?.name || '').replace(/\.(pdf|docx|txt|md|jpg|jpeg|png|webp)(\s*\(tr\.\d+\))?$/i, '').trim();
 
     try {
-      renderStudio('Đang nén & tối ưu độ nét ảnh chụp...', 8);
       const prepared = [];
-      for (let i = 0; i < photos.length; i++) {
-        const cleanUrl = await compressAndRotate(photos[i].dataUrl, photos[i].rot, 1600, 0.85);
-        prepared.push(cleanUrl);
+      if (photos.length) {
+        renderStudio('Đang tối ưu độ nét các trang ảnh / PDF...', 8);
+        for (let i = 0; i < photos.length; i++) {
+          const cleanUrl = await compressAndRotate(photos[i].dataUrl, photos[i].rot, 1600, 0.85);
+          prepared.push(cleanUrl);
+        }
       }
 
-      const totalBatches = Math.ceil(prepared.length / BATCH_SIZE);
+      const photoBatches = Math.ceil(prepared.length / BATCH_SIZE);
+      const textTasks = [];
+      for (const df of docFiles) {
+        const chunks = splitTextChunks(df.text);
+        chunks.forEach((chunk, ci) => textTasks.push({ fileName: df.name, chunk, partIdx: ci + 1, partTotal: chunks.length }));
+      }
+      const totalSteps = Math.max(1, photoBatches + textTasks.length);
+      let doneSteps = 0;
       const customApiKey = getUserApiKey();
 
-      for (let b = 0; b < totalBatches; b++) {
+      // 1. Scan all Photos & PDF-rendered pages
+      for (let b = 0; b < photoBatches; b++) {
         const startIdx = b * BATCH_SIZE;
         const slice = prepared.slice(startIdx, startIdx + BATCH_SIZE);
-        const pct = Math.min(92, Math.round(15 + ((b + 0.4) / totalBatches) * 75));
-        renderStudio(
-          `${solveAnswers ? 'AI đang đọc & giải đáp án' : 'AI đang số hóa'} trang ${startIdx + 1}–${startIdx + slice.length} / ${prepared.length}...`,
-          pct
-        );
+        const pct = Math.min(92, Math.round(14 + ((doneSteps + 0.35) / totalSteps) * 76));
+        const label = `trang ${startIdx + 1}–${startIdx + slice.length} / ${prepared.length}`;
+        renderStudio(`${solveAnswers ? 'AI đang đọc & giải đáp án' : 'AI đang số hóa'} ${label}...`, pct);
 
         const prevLastQuestion = allQuestions.length ? (allQuestions[allQuestions.length - 1].num || allQuestions.length) : 0;
-        let data = null;
-        for (let tries = 0; tries < 2; tries++) {
-          const resp = await fetch(`${API_BASE}/api/scan-exam`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              images: slice.map(url => ({ mimeType: 'image/jpeg', data: url.split(',')[1] })),
-              solveAnswers,
-              subjectHint,
-              prevLastQuestion,
-              customApiKey
-            })
-          });
-          data = await resp.json().catch(() => ({ ok: false, error: 'Phản hồi máy chủ không hợp lệ.' }));
-          if (resp.ok && data.ok) break;
-          if ((resp.status === 502 || resp.status === 503 || resp.status === 429) && tries === 0) {
-            renderStudio(`Máy chủ AI đang đông, tự động thử lại trang ${startIdx + 1}–${startIdx + slice.length}...`, pct);
-            await new Promise(r => setTimeout(r, 2500));
-            continue;
-          }
-          throw new Error(data.error || `Lỗi quét đề (${resp.status})`);
-        }
+        const data = await callScanEndpoint({
+          images: slice.map(url => ({ mimeType: 'image/jpeg', data: url.split(',')[1] })),
+          solveAnswers,
+          subjectHint,
+          prevLastQuestion,
+          customApiKey
+        }, label, pct);
 
         if (!detectedTitle && data.title) detectedTitle = data.title;
         if (detectedSubject === 'Tổng hợp' && data.subject) detectedSubject = data.subject;
 
-        // Crop any detected figures directly from the compressed batch pages
         for (const q of (data.questions || [])) {
           let figImg = '';
           if (Array.isArray(q.figBox) && q.figBox.length === 4) {
@@ -524,10 +833,39 @@ window.DuoScanner = (function () {
             image: figImg || undefined
           });
         }
+        doneSteps++;
+      }
+
+      // 2. Scan all Word (.docx) & TXT file chunks
+      for (const task of textTasks) {
+        const pct = Math.min(94, Math.round(14 + ((doneSteps + 0.35) / totalSteps) * 78));
+        const label = task.partTotal > 1 ? `file "${task.fileName}" (phần ${task.partIdx}/${task.partTotal})` : `file "${task.fileName}"`;
+        renderStudio(`${solveAnswers ? 'AI đang đọc & giải đáp án' : 'AI đang số hóa'} ${label}...`, pct);
+
+        const prevLastQuestion = allQuestions.length ? (allQuestions[allQuestions.length - 1].num || allQuestions.length) : 0;
+        const data = await callScanEndpoint({
+          rawText: task.chunk,
+          sourceFileName: task.fileName,
+          solveAnswers,
+          subjectHint,
+          prevLastQuestion,
+          customApiKey
+        }, label, pct);
+
+        if (!detectedTitle && data.title) detectedTitle = data.title;
+        if (detectedSubject === 'Tổng hợp' && data.subject) detectedSubject = data.subject;
+
+        for (const q of (data.questions || [])) {
+          allQuestions.push({
+            ...q,
+            uid: `sc_${Date.now()}_${allQuestions.length + 1}`
+          });
+        }
+        doneSteps++;
       }
 
       if (!allQuestions.length) {
-        throw new Error('Không tìm thấy câu hỏi nào trong ảnh. Hãy thử chụp rõ nét và đủ ánh sáng hơn!');
+        throw new Error('Không tìm thấy câu hỏi nào trong ảnh / file. Hãy kiểm tra lại nội dung rõ nét hơn nhé!');
       }
 
       renderStudio('Hoàn tất dựng đề!', 100);
@@ -535,7 +873,7 @@ window.DuoScanner = (function () {
       showNameConfirm = false;
       draftExam = {
         id: `scan_${Date.now()}`,
-        title: detectedTitle || `Đề tự Scan (${new Date().toLocaleDateString('vi-VN')})`,
+        title: detectedTitle || fallbackFileName || `Đề tự Scan (${new Date().toLocaleDateString('vi-VN')})`,
         subject: detectedSubject,
         type: detectedSubject.includes('Toán') ? 'math-moet' : detectedSubject.includes('Anh') ? 'english-moet' : 'physics-moet',
         curriculum: '2018',
@@ -654,6 +992,7 @@ window.DuoScanner = (function () {
     draftNameEdited = false;
     showNameConfirm = false;
     photos = [];
+    docFiles = [];
     renderStudio();
   }
 
@@ -721,7 +1060,7 @@ window.DuoScanner = (function () {
         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
           <div>
             <div style="font-size:11px;font-weight:900;color:var(--duo-blue);letter-spacing:.05em;">📸 AI EXAM SCANNER • GEMINI 4 HYDROGEN (3 KHÓA DỰ PHÒNG)</div>
-            <div style="font-family:var(--font-head);font-size:17px;font-weight:900;color:var(--text-strong);margin-top:2px;">Chụp 1–12 ảnh đề giấy → Biến thành đề thi tương tác ngay!</div>
+            <div style="font-family:var(--font-head);font-size:17px;font-weight:900;color:var(--text-strong);margin-top:2px;">Chụp ảnh hoặc tải File đề (PDF / Word / TXT) → Tạo đề thi tương tác ngay!</div>
             <div style="font-size:12.5px;font-weight:600;color:var(--text-muted);margin-top:2px;">Tự tách chuẩn Trắc nghiệm / Đúng-Sai / Trả lời ngắn, đặt tên &amp; lưu vào <b>Lịch sử đề tạo</b> để làm lại bất cứ lúc nào.</div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -761,6 +1100,7 @@ window.DuoScanner = (function () {
     rotatePhoto,
     movePhoto,
     removePhoto,
+    removeDoc,
     clearPhotos,
     setSolveMode,
     setSubjectHint,

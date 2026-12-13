@@ -195,8 +195,10 @@ function extractInteractionText(respJson) {
 export async function handleScanExam(request, env, jsonResp) {
   const body = await request.json().catch(() => ({}));
   const images = Array.isArray(body.images) ? body.images.slice(0, 4) : [];
-  if (!images.length) {
-    return jsonResp(request, { ok: false, error: 'Chưa có ảnh đề thi nào để quét!' }, 400);
+  const rawText = String(body.rawText || '').trim().slice(0, 32000);
+  const sourceFileName = String(body.sourceFileName || '').trim().slice(0, 120);
+  if (!images.length && !rawText) {
+    return jsonResp(request, { ok: false, error: 'Chưa có ảnh hoặc nội dung file đề thi nào để quét!' }, 400);
   }
 
   const keyCandidates = [
@@ -225,10 +227,18 @@ export async function handleScanExam(request, env, jsonResp) {
     if (!data) continue;
     inputParts.push({ type: 'image', mime_type: mime, data });
   }
-  if (!inputParts.length) {
-    return jsonResp(request, { ok: false, error: 'Dữ liệu ảnh không hợp lệ.' }, 400);
+  if (!inputParts.length && !rawText) {
+    return jsonResp(request, { ok: false, error: 'Dữ liệu ảnh hoặc file không hợp lệ.' }, 400);
   }
-  inputParts.push({ type: 'text', text: buildPrompt({ solveAnswers, subjectHint, prevLastQuestion }) });
+  const promptText = buildPrompt({ solveAnswers, subjectHint, prevLastQuestion });
+  if (rawText) {
+    inputParts.push({
+      type: 'text',
+      text: `${promptText}\n\n=== NỘI DUNG FILE ĐỀ THI${sourceFileName ? ` (${sourceFileName})` : ''} ===\n${rawText}`
+    });
+  } else {
+    inputParts.push({ type: 'text', text: promptText });
+  }
 
   const FALLBACK_1 = 'gemini-3.5-flash-lite';
   const FALLBACK_2 = 'gemini-3.1-flash-lite';
