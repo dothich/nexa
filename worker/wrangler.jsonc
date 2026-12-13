@@ -21,5 +21,11 @@
   },
   "triggers": {
     "crons": ["*/15 * * * *"]
-  }
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "SCAN_PROXY", "class_name": "ScanProxyDO" }]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["ScanProxyDO"] }
+  ]
 }

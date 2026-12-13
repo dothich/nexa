@@ -1,9 +1,882 @@
 {
-  "mode": "offline",
-  "imagesTested": 50,
-  "imagesCompressedOk": 50,
-  "maxCompressedKb": 320.8,
-  "normalizerPassed": 50,
-  "normalizerTotal": 50,
-  "webImagesCount": 0
+  "mode": "live",
+  "model": "gemini-4-hydrogen",
+  "runs": 50,
+  "passed": 43,
+  "passRatePct": 86.0,
+  "totalExtracted": 331,
+  "byType": {
+    "mcq": 221,
+    "tf": 58,
+    "short": 52
+  },
+  "diagramsDetected": 58,
+  "details": [
+    {
+      "run": 1,
+      "source": "real_math_p0.webp",
+      "subject": "Toán học 12",
+      "solveAnswers": false,
+      "status": 200,
+      "sec": 11.92,
+      "qCount": 5,
+      "qTypes": {
+        "mcq": 5,
+        "tf": 0,
+        "short": 0
+      },
+      "figs": 2,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run": 2,
+      "source": "real_math_p0.webp",
+      "subject": "Toán học 12",
+      "solveAnswers": true,
+      "status": 200,
+      "sec": 29.51,
+      "qCount": 6,
+      "qTypes": {
+        "mcq": 6,
+        "tf": 0,
+        "short": 0
+      },
+      "figs": 3,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run": 3,
+      "source": "real_math_p0.webp",
+      "subject": "Toán học 12",
+      "solveAnswers": true,
+      "status": 200,
+      "sec": 12.59,
+      "qCount": 3,
+      "qTypes": {
+        "mcq": 3,
+        "tf": 0,
+        "short": 0
+      },
+      "figs": 2,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run": 4,
+      "source": "real_math_p0.webp",
+      "subject": "Toán học 12",
+      "solveAnswers": true,
+      "status": 200,
+      "sec": 14.44,
+      "qCount": 6,
+      "qTypes": {
+        "mcq": 6,
+        "tf": 0,
+        "short": 0
+      },
+      "figs": 3,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run": 5,
+      "source": "real_math_p0.webp",
+      "subject": "Toán học 12",
+      "solveAnswers": true,
+      "status": 502,
+      "sec": 140.59,
+      "qCount": 0,
+      "qTypes": {
+        "mcq": 0,
+        "tf": 0,
+        "short": 0
+      },
+      "figs": 0,
+      "ok": false,
+      "errors": [
+        "API returned ok=False: Lỗi Google API (503): {\"error\":{\"message\":\"gemini-3.5-flash-lite is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}"
+      ]
+    },
+    {
+      "run": 6,
+      "source": "real_math_p0.webp",
+      "subject": "Toán học 12",
+      "solveAnswers": false,
+      "status": 200,
+      "sec": 12.21,
+      "qCount": 5,
+      "qTypes": {
+        "mcq": 5,
+        "tf": 0,
+        "short": 0
+      },
+      "figs": 3,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run": 7,
+      "source": "real_math_p2.webp",
+      "subject": "Toán học 12",
+      "solveAnswers": true,
+      "status": 200,
+      "sec": 11.05,
+      "qCount": 2,
+      "qTypes": {
+        "mcq": 1,
+        "tf": 1,
+        "short": 0
+      },
+      "figs": 2,
+      "ok": false,
+      "errors": [
+        "Q2: solved tf missing boolean answer"
+      ]
+    },
+    {
+      "run": 8,
+      "source": "real_math_p2.webp",
+      "subject": "Toán học 12",
+      "solveAnswers": true,
+      "status": 200,
+      "sec": 11.98,
+      "qCount": 5,
+      "qTypes": {
+        "mcq": 0,
+        "tf": 4,
+        "short": 1
+      },
+      "figs": 2,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run": 9,
+      "source": "real_math_p2.webp",
+      "subject": "Toán học 12",
+      "solveAnswers": true,
+      "status": 200,
+      "sec": 32.41,
+      "qCount": 4,
+      "qTypes": {
+        "mcq": 1,
+        "tf": 3,
+        "short": 0
+      },
+      "figs": 3,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run": 10,
+      "source": "real_math_p2.webp",
+      "subject": "Toán học 12",
+      "solveAnswers": true,
+      "status": 200,
+      "sec": 31.01,
+      "qCount": 4,
+      "qTypes": {
+        "mcq": 0,
+        "tf": 4,
+        "short": 0
+      },
+      "figs": 2,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run": 11,
+      "source": "real_math_p2.webp",
+      "subject": "Toán học 12",
+      "solveAnswers": false,
+      "status": 200,
+      "sec": 14.14,
+      "qCount": 5,
+      "qTypes": {
+        "mcq": 2,
+        "tf": 3,
+        "short": 0
+      },
+      "figs": 1,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run": 12,
+      "source": "real_math_p2.webp",
+      "subject": "Toán học 12",
+      "solveAnswers": true,
+      "status": 200,
+      "sec": 14.57,
+      "qCount": 4,
+      "qTypes": {
+        "mcq": 0,
+        "tf": 4,
+        "short": 0
+      },
+      "figs": 1,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run": 13,
+      "source": "real_math_p3.webp",
+      "subject": "Toán học 12",
+      "solveAnswers": true,
+      "status": 200,
+      "sec": 11.36,
+      "qCount": 4,
+      "qTypes": {
+        "mcq": 0,
+        "tf": 3,
+        "short": 1
+      },
+      "figs": 1,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run": 14,
+      "source": "real_math_p3.webp",
+      "subject": "Toán học 12",
+      "solveAnswers": true,
+      "status": 200,
+      "sec": 15.77,
+      "qCount": 5,
+      "qTypes": {
+        "mcq": 0,
+        "tf": 0,
+        "short": 5
+      },
+      "figs": 3,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run": 15,
+      "source": "real_physics_p0.webp",
+      "subject": "Vật lí 12",
+      "solveAnswers": true,
+      "status": 502,
+      "sec": 53.08,
+      "qCount": 0,
+      "qTypes": {
+        "mcq": 0,
+        "tf": 0,
+        "short": 0
+      },
+      "figs": 0,
+      "ok": false,
+      "errors": [
+        "API returned ok=False: Lỗi Google API (503): {\"error\":{\"message\":\"gemini-3.5-flash-lite is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}"
+      ]
+    },
+    {
+      "run": 16,
+      "source": "real_physics_p0.webp",
+      "subject": "Vật lí 12",
+      "solveAnswers": false,
+      "status": 200,
+      "sec": 13.82,
+      "qCount": 13,
+      "qTypes": {
+        "mcq": 13,
+        "tf": 0,
+        "short": 0
+      },
+      "figs": 0,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run": 17,
+      "source": "real_physics_p0.webp",
+      "subject": "Vật lí 12",
+      "solveAnswers": true,
+      "status": 200,
+      "sec": 54.61,
+      "qCount": 7,
+      "qTypes": {
+        "mcq": 7,
+        "tf": 0,
+        "short": 0
+      },
+      "figs": 1,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run": 18,
+      "source": "real_physics_p0.webp",
+      "subject": "Vật lí 12",
+      "solveAnswers": true,
+      "status": 200,
+      "sec": 17.59,
+      "qCount": 6,
+      "qTypes": {
+        "mcq": 6,
+        "tf": 0,
+        "short": 0
+      },
+      "figs": 0,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run": 19,
+      "source": "real_physics_p0.webp",
+      "subject": "Vật lí 12",
+      "solveAnswers": true,
+      "status": 200,
+      "sec": 39.68,
+      "qCount": 9,
+      "qTypes": {
+        "mcq": 9,
+        "tf": 0,
+        "short": 0
+      },
+      "figs": 1,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run": 20,
+      "source": "real_physics_p0.webp",
+      "subject": "Vật lí 12",
+      "solveAnswers": true,
+      "status": 200,
+      "sec": 16.75,
+      "qCount": 12,
+      "qTypes": {
+        "mcq": 12,
+        "tf": 0,
+        "short": 0
+      },
+      "figs": 1,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run": 21,
+      "source": "real_physics_p2.webp",
+      "subject": "Vật lí 12",
+      "solveAnswers": false,
+      "status": 200,
+      "sec": 11.53,
+      "qCount": 5,
+      "qTypes": {
+        "mcq": 1,
+        "tf": 4,
+        "short": 0
+      },
+      "figs": 3,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run": 22,
+      "source": "real_physics_p2.webp",
+      "subject": "Vật lí 12",
+      "solveAnswers": true,
+      "status": 200,
+      "sec": 66.92,
+      "qCount": 5,
+      "qTypes": {
+        "mcq": 0,
+        "tf": 3,
+        "short": 2
+      },
+      "figs": 1,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run": 23,
+      "source": "real_physics_p2.webp",
+      "subject": "Vật lí 12",
+      "solveAnswers": true,
+      "status": 200,
+      "sec": 17.79,
+      "qCount": 9,
+      "qTypes": {
+        "mcq": 1,
+        "tf": 4,
+        "short": 4
+      },
+      "figs": 0,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run": 24,
+      "source": "real_physics_p2.webp",
+      "subject": "Vật lí 12",
+      "solveAnswers": true,
+      "status": 200,
+      "sec": 128.92,
+      "qCount": 6,
+      "qTypes": {
+        "mcq": 3,
+        "tf": 3,
+        "short": 0
+      },
+      "figs": 1,
+      "ok": false,
+      "errors": [
+        "Q6: solved tf missing boolean answer"
+      ]
+    },
+    {
+      "run": 25,
+      "source": "real_physics_p2.webp",
+      "subject": "Vật lí 12",
+      "solveAnswers": true,
+      "status": 200,
+      "sec": 14.21,
+      "qCount": 8,
+      "qTypes": {
+        "mcq": 0,
+        "tf": 2,
+        "short": 6
+      },
+      "figs": 2,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run": 26,
+      "source": "real_physics_p2.webp",
+      "subject": "Vật lí 12",
+      "solveAnswers": false,
+      "status": 200,
+      "sec": 11.66,
+      "qCount": 8,
+      "qTypes": {
+        "mcq": 0,
+        "tf": 2,
+        "short": 6
+      },
+      "figs": 2,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run": 27,
+      "source": "real_physics_p3.webp",
+      "subject": "Vật lí 12",
+      "solveAnswers": true,
+      "status": 200,
+      "sec": 13.95,
+      "qCount": 6,
+      "qTypes": {
+        "mcq": 0,
+        "tf": 0,
+        "short": 6
+      },
+      "figs": 0,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run": 28,
+      "source": "real_physics_p3.webp",
+      "subject": "Vật lí 12",
+      "solveAnswers": true,
+      "status": 502,
+      "sec": 54.39,
+      "qCount": 0,
+      "qTypes": {
+        "mcq": 0,
+        "tf": 0,
+        "short": 0
+      },
+      "figs": 0,
+      "ok": false,
+      "errors": [
+        "API returned ok=False: Lỗi Google API (503): {\"error\":{\"message\":\"gemini-3.5-flash-lite is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}"
+      ]
+    },
+    {
+      "run": 29,
+      "source": "real_chemistry_p0.webp",
+      "subject": "Hóa học 12",
+      "solveAnswers": true,
+      "status": 200,
+      "sec": 14.0,
+      "qCount": 7,
+      "qTypes": {
+        "mcq": 7,
+        "tf": 0,
+        "short": 0
+      },
+      "figs": 1,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run": 30,
+      "source": "real_chemistry_p0.webp",
+      "subject": "Hóa học 12",
+      "solveAnswers": true,
+      "status": 200,
+      "sec": 55.6,
+      "qCount": 11,
+      "qTypes": {
+        "mcq": 11,
+        "tf": 0,
+        "short": 0
+      },
+      "figs": 2,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run": 31,
+      "source": "real_chemistry_p0.webp",
+      "subject": "Hóa học 12",
+      "solveAnswers": false,
+      "status": 200,
+      "sec": 18.63,
+      "qCount": 9,
+      "qTypes": {
+        "mcq": 8,
+        "tf": 1,
+        "short": 0
+      },
+      "figs": 0,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run": 32,
+      "source": "real_chemistry_p0.webp",
+      "subject": "Hóa học 12",
+      "solveAnswers": true,
+      "status": 200,
+      "sec": 15.01,
+      "qCount": 10,
+      "qTypes": {
+        "mcq": 10,
+        "tf": 0,
+        "short": 0
+      },
+      "figs": 1,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run": 33,
+      "source": "real_chemistry_p0.webp",
+      "subject": "Hóa học 12",
+      "solveAnswers": true,
+      "status": 200,
+      "sec": 33.24,
+      "qCount": 10,
+      "qTypes": {
+        "mcq": 10,
+        "tf": 0,
+        "short": 0
+      },
+      "figs": 1,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run": 34,
+      "source": "real_chemistry_p0.webp",
+      "subject": "Hóa học 12",
+      "solveAnswers": true,
+      "status": 200,
+      "sec": 12.34,
+      "qCount": 7,
+      "qTypes": {
+        "mcq": 7,
+        "tf": 0,
+        "short": 0
+      },
+      "figs": 1,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run": 35,
+      "source": "real_chemistry_p2.webp",
+      "subject": "Hóa học 12",
+      "solveAnswers": true,
+      "status": 200,
+      "sec": 12.37,
+      "qCount": 7,
+      "qTypes": {
+        "mcq": 6,
+        "tf": 1,
+        "short": 0
+      },
+      "figs": 1,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run": 36,
+      "source": "real_chemistry_p2.webp",
+      "subject": "Hóa học 12",
+      "solveAnswers": false,
+      "status": 200,
+      "sec": 10.67,
+      "qCount": 2,
+      "qTypes": {
+        "mcq": 0,
+        "tf": 2,
+        "short": 0
+      },
+      "figs": 1,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run": 37,
+      "source": "real_chemistry_p2.webp",
+      "subject": "Hóa học 12",
+      "solveAnswers": true,
+      "status": 200,
+      "sec": 14.33,
+      "qCount": 8,
+      "qTypes": {
+        "mcq": 0,
+        "tf": 4,
+        "short": 4
+      },
+      "figs": 2,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run": 38,
+      "source": "real_chemistry_p2.webp",
+      "subject": "Hóa học 12",
+      "solveAnswers": true,
+      "status": 200,
+      "sec": 15.54,
+      "qCount": 7,
+      "qTypes": {
+        "mcq": 0,
+        "tf": 2,
+        "short": 5
+      },
+      "figs": 3,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run": 39,
+      "source": "real_chemistry_p2.webp",
+      "subject": "Hóa học 12",
+      "solveAnswers": true,
+      "status": 200,
+      "sec": 19.52,
+      "qCount": 8,
+      "qTypes": {
+        "mcq": 0,
+        "tf": 2,
+        "short": 6
+      },
+      "figs": 0,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run": 40,
+      "source": "real_chemistry_p2.webp",
+      "subject": "Hóa học 12",
+      "solveAnswers": true,
+      "status": 200,
+      "sec": 12.38,
+      "qCount": 3,
+      "qTypes": {
+        "mcq": 0,
+        "tf": 3,
+        "short": 0
+      },
+      "figs": 1,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run": 41,
+      "source": "real_chemistry_p3.webp",
+      "subject": "Hóa học 12",
+      "solveAnswers": false,
+      "status": 200,
+      "sec": 30.01,
+      "qCount": 3,
+      "qTypes": {
+        "mcq": 0,
+        "tf": 3,
+        "short": 0
+      },
+      "figs": 3,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run": 42,
+      "source": "real_chemistry_p3.webp",
+      "subject": "Hóa học 12",
+      "solveAnswers": true,
+      "status": 200,
+      "sec": 37.02,
+      "qCount": 6,
+      "qTypes": {
+        "mcq": 0,
+        "tf": 0,
+        "short": 6
+      },
+      "figs": 1,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run": 43,
+      "source": "real_english_p0.webp",
+      "subject": "Tiếng Anh 12",
+      "solveAnswers": true,
+      "status": 200,
+      "sec": 15.82,
+      "qCount": 12,
+      "qTypes": {
+        "mcq": 12,
+        "tf": 0,
+        "short": 0
+      },
+      "figs": 0,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run": 44,
+      "source": "real_english_p0.webp",
+      "subject": "Tiếng Anh 12",
+      "solveAnswers": true,
+      "status": 200,
+      "sec": 29.15,
+      "qCount": 9,
+      "qTypes": {
+        "mcq": 9,
+        "tf": 0,
+        "short": 0
+      },
+      "figs": 0,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run": 45,
+      "source": "real_english_p0.webp",
+      "subject": "Tiếng Anh 12",
+      "solveAnswers": true,
+      "status": 502,
+      "sec": 49.94,
+      "qCount": 0,
+      "qTypes": {
+        "mcq": 0,
+        "tf": 0,
+        "short": 0
+      },
+      "figs": 0,
+      "ok": false,
+      "errors": [
+        "API returned ok=False: Lỗi Google API (503): {\"error\":{\"message\":\"gemini-3.5-flash-lite is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}"
+      ]
+    },
+    {
+      "run": 46,
+      "source": "real_english_p0.webp",
+      "subject": "Tiếng Anh 12",
+      "solveAnswers": false,
+      "status": 200,
+      "sec": 17.17,
+      "qCount": 20,
+      "qTypes": {
+        "mcq": 20,
+        "tf": 0,
+        "short": 0
+      },
+      "figs": 0,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run": 47,
+      "source": "real_english_p0.webp",
+      "subject": "Tiếng Anh 12",
+      "solveAnswers": true,
+      "status": 200,
+      "sec": 12.79,
+      "qCount": 4,
+      "qTypes": {
+        "mcq": 4,
+        "tf": 0,
+        "short": 0
+      },
+      "figs": 0,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run": 48,
+      "source": "real_english_p0.webp",
+      "subject": "Tiếng Anh 12",
+      "solveAnswers": true,
+      "status": 200,
+      "sec": 31.27,
+      "qCount": 12,
+      "qTypes": {
+        "mcq": 12,
+        "tf": 0,
+        "short": 0
+      },
+      "figs": 0,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run": 49,
+      "source": "real_english_p2.webp",
+      "subject": "Tiếng Anh 12",
+      "solveAnswers": true,
+      "status": 200,
+      "sec": 40.84,
+      "qCount": 13,
+      "qTypes": {
+        "mcq": 13,
+        "tf": 0,
+        "short": 0
+      },
+      "figs": 0,
+      "ok": false,
+      "errors": [
+        "Q1: solved mcq missing answer",
+        "Q2: solved mcq missing answer",
+        "Q3: solved mcq missing answer"
+      ]
+    },
+    {
+      "run": 50,
+      "source": "real_english_p2.webp",
+      "subject": "Tiếng Anh 12",
+      "solveAnswers": true,
+      "status": 200,
+      "sec": 16.87,
+      "qCount": 11,
+      "qTypes": {
+        "mcq": 11,
+        "tf": 0,
+        "short": 0
+      },
+      "figs": 0,
+      "ok": true,
+      "errors": []
+    }
+  ]
 }

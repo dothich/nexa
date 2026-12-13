@@ -4,7 +4,7 @@ window.DuoScanner = (function () {
   const STORAGE_KEY = 'd4c_scanned_exams_v1';
   const API_KEY_STORE = 'd4c_gemini_user_key';
   const MAX_PHOTOS = 12;
-  const BATCH_SIZE = 2; // 2 trang/đợt để không bao giờ bị cắt cụt câu hỏi hay timeout!
+  const BATCH_SIZE = 3; // 3 trang/đợt giữ trọn bài đọc hiểu + câu hỏi mà vẫn siêu nhanh!
   const LETTERS = ['A', 'B', 'C', 'D'];
 
   let photos = []; // { id, dataUrl, rot: 0|90|180|270, name }
@@ -358,19 +358,26 @@ window.DuoScanner = (function () {
         );
 
         const prevLastQuestion = allQuestions.length ? (allQuestions[allQuestions.length - 1].num || allQuestions.length) : 0;
-        const resp = await fetch(`${API_BASE}/api/scan-exam`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            images: slice.map(url => ({ mimeType: 'image/jpeg', data: url.split(',')[1] })),
-            solveAnswers,
-            subjectHint,
-            prevLastQuestion,
-            customApiKey
-          })
-        });
-        const data = await resp.json().catch(() => ({ ok: false, error: 'Phản hồi máy chủ không hợp lệ.' }));
-        if (!resp.ok || !data.ok) {
+        let data = null;
+        for (let tries = 0; tries < 2; tries++) {
+          const resp = await fetch(`${API_BASE}/api/scan-exam`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              images: slice.map(url => ({ mimeType: 'image/jpeg', data: url.split(',')[1] })),
+              solveAnswers,
+              subjectHint,
+              prevLastQuestion,
+              customApiKey
+            })
+          });
+          data = await resp.json().catch(() => ({ ok: false, error: 'Phản hồi máy chủ không hợp lệ.' }));
+          if (resp.ok && data.ok) break;
+          if ((resp.status === 502 || resp.status === 503 || resp.status === 429) && tries === 0) {
+            renderStudio(`Máy chủ AI đang đông, tự động thử lại trang ${startIdx + 1}–${startIdx + slice.length}...`, pct);
+            await new Promise(r => setTimeout(r, 2500));
+            continue;
+          }
           throw new Error(data.error || `Lỗi quét đề (${resp.status})`);
         }
 

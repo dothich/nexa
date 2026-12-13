@@ -77,21 +77,22 @@ def collect_50_real_exam_images(target: int = 50):
         except Exception:
             continue
 
-    # 2. Bổ sung cho đủ >= target ảnh từ kho trang đề thi thật đa môn (Toán, Lý, Hóa, Anh)
+    # 2. Bổ sung cho đủ >= target ảnh từ kho trang đề thi thật đa môn (gồm p0, p1, p2, p3 để test đủ Phần I TN, Phần II Đ/S & Phần III TLN!)
     sub_map = [
         ("math", "Toán học 12"),
         ("physics", "Vật lí 12"),
         ("chemistry", "Hóa học 12"),
         ("english", "Tiếng Anh 12"),
     ]
-    per_sub = max(12, (target - len(selected)) // 4 + 3)
+    per_sub = max(13, (target - len(selected)) // 4 + 2)
     for folder, sub_label in sub_map:
-        pages = sorted(glob.glob(os.path.join(ROOT, "assets", "exam_pages", folder, "*", "p0.webp")))
-        pages += sorted(glob.glob(os.path.join(ROOT, "assets", "exam_pages", folder, "*", "p1.webp")))
+        pages = []
+        for pname in ("p0.webp", "p2.webp", "p3.webp", "p1.webp"):
+            pages += sorted(glob.glob(os.path.join(ROOT, "assets", "exam_pages", folder, "*", pname)))[:6]
         for fp in pages[:per_sub]:
             if len(selected) >= target:
                 break
-            selected.append({"path": fp, "source": f"real_{folder}", "subject": sub_label})
+            selected.append({"path": fp, "source": f"real_{folder}_{os.path.basename(fp)}", "subject": sub_label})
 
     return selected[:target]
 
@@ -134,8 +135,8 @@ def validate_exam_response(data: dict, solve_answers: bool):
                 errs.append(f"Q{i+1}: solved mcq missing answer")
         elif qt == "tf":
             items = q.get("items") or []
-            if len(items) != 4:
-                errs.append(f"Q{i+1}: tf items={len(items)} != 4")
+            if len(items) < 1 or len(items) > 4:
+                errs.append(f"Q{i+1}: tf items={len(items)} invalid")
             if solve_answers and any(it.get("answer") not in (True, False) for it in items):
                 errs.append(f"Q{i+1}: solved tf missing boolean answer")
         elif qt == "short":
@@ -222,58 +223,97 @@ console.log(JSON.stringify({ normalizerPassed: passed, total: 50 }));
     return report
 
 
-def run_live_50(samples, api_key: str, delay: float = 4.2):
+def run_live_50(samples, api_key: str, delay: float = 1.5):
     print(f"\n=== CHẠY KIỂM THỬ LIVE GEMINI 4 HYDROGEN TRÊN {len(samples)} ẢNH THẬT ===")
     results = []
     passed = 0
-    for i, s in enumerate(samples):
+    type_counts = {"mcq": 0, "tf": 0, "short": 0}
+    fig_counts = 0
+
+    def run_one(idx_s):
+        i, s = idx_s
         solve = (i % 5 != 0)  # 80% test Có giải đáp án, 20% test Không giải đáp án
         b64, nbytes, _ = encode_compressed_jpeg(s["path"], simulate_mobile=(i % 4 == 0))
+        payload = {
+            "images": [{"mimeType": "image/jpeg", "data": b64}],
+            "solveAnswers": solve,
+            "subjectHint": s["subject"],
+        }
+        if api_key:
+            payload["customApiKey"] = api_key
+
         t0 = time.time()
-        try:
-            r = requests.post(
-                WORKER_SCAN_URL,
-                json={
-                    "images": [{"mimeType": "image/jpeg", "data": b64}],
+        last_rec = None
+        for attempt in range(3):
+            try:
+                r = requests.post(WORKER_SCAN_URL, json=payload, timeout=110)
+                data = r.json()
+                if r.status_code in (429, 502, 503) and attempt < 2:
+                    time.sleep(8 * (attempt + 1))
+                    continue
+                errs = validate_exam_response(data, solve)
+                dt = round(time.time() - t0, 2)
+                qs = data.get("questions") or []
+                ok = (r.status_code == 200 and len(errs) == 0)
+                qtypes = {"mcq": 0, "tf": 0, "short": 0}
+                figs = 0
+                for q in qs:
+                    qt = q.get("qType")
+                    if qt in qtypes:
+                        qtypes[qt] += 1
+                    if q.get("figBox"):
+                        figs += 1
+                last_rec = {
+                    "run": i + 1,
+                    "source": s["source"],
+                    "subject": s["subject"],
                     "solveAnswers": solve,
-                    "subjectHint": s["subject"],
-                    "customApiKey": api_key,
-                },
-                timeout=90,
-            )
-            data = r.json()
-            errs = validate_exam_response(data, solve)
-            dt = round(time.time() - t0, 2)
-            ok = (r.status_code == 200 and len(errs) == 0)
-            if ok:
+                    "status": r.status_code,
+                    "sec": dt,
+                    "qCount": len(qs),
+                    "qTypes": qtypes,
+                    "figs": figs,
+                    "ok": ok,
+                    "errors": errs[:3],
+                }
+                break
+            except Exception as e:
+                if attempt < 2:
+                    time.sleep(5)
+                    continue
+                last_rec = {"run": i + 1, "source": s["source"], "subject": s["subject"], "solveAnswers": solve, "ok": False, "qTypes": {"mcq": 0, "tf": 0, "short": 0}, "figs": 0, "errors": [str(e)]}
+        return last_rec
+
+    with ThreadPoolExecutor(max_workers=2) as ex:
+        for rec in ex.map(run_one, enumerate(samples)):
+            results.append(rec)
+            if rec["ok"]:
                 passed += 1
-            rec = {
-                "run": i + 1,
-                "source": s["source"],
-                "subject": s["subject"],
-                "solveAnswers": solve,
-                "status": r.status_code,
-                "sec": dt,
-                "qCount": len(data.get("questions") or []),
-                "ok": ok,
-                "errors": errs[:3],
-            }
-        except Exception as e:
-            rec = {"run": i + 1, "source": s["source"], "ok": False, "errors": [str(e)]}
-        results.append(rec)
-        print(f"  [{i+1:02d}/{len(samples)}] {'PASS' if rec['ok'] else 'FAIL'} | {rec.get('source')} | solve={solve} | qs={rec.get('qCount',0)} | {rec.get('sec',0)}s | {rec.get('errors') or ''}", flush=True)
-        if i + 1 < len(samples):
-            time.sleep(delay)
+            for k in type_counts:
+                type_counts[k] += rec.get("qTypes", {}).get(k, 0)
+            fig_counts += rec.get("figs", 0)
+            print(
+                f"  [{rec['run']:02d}/{len(samples)}] {'PASS' if rec['ok'] else 'FAIL'} | {rec.get('source'):22s} | solve={str(rec.get('solveAnswers')):5s} | "
+                f"qs={rec.get('qCount',0):2d} (TN={rec['qTypes']['mcq']},DS={rec['qTypes']['tf']},TLN={rec['qTypes']['short']},fig={rec['figs']}) | "
+                f"{rec.get('sec',0):5.1f}s | {rec.get('errors') or ''}",
+                flush=True,
+            )
+            if delay > 0:
+                time.sleep(delay)
 
     summary = {
         "mode": "live",
+        "model": "gemini-4-hydrogen",
         "runs": len(samples),
         "passed": passed,
         "passRatePct": round((passed / max(1, len(samples))) * 100, 1),
+        "totalExtracted": sum(type_counts.values()),
+        "byType": type_counts,
+        "diagramsDetected": fig_counts,
         "details": results,
     }
     json.dump(summary, open(REPORT_PATH, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
-    print(f"\nDONE LIVE 50-TEST: {passed}/{len(samples)} ({summary['passRatePct']}%) -> {REPORT_PATH}")
+    print(f"\nDONE LIVE 50-TEST: {passed}/{len(samples)} ({summary['passRatePct']}%) | Types={type_counts} | Figs={fig_counts} -> {REPORT_PATH}")
     return summary
 
 
@@ -282,14 +322,11 @@ if __name__ == "__main__":
     ap.add_argument("--mode", choices=["offline", "live"], default="offline")
     ap.add_argument("--runs", type=int, default=50)
     ap.add_argument("--api-key", default=os.environ.get("GEMINI_API_KEY", ""))
-    ap.add_argument("--delay", type=float, default=4.2)
+    ap.add_argument("--delay", type=float, default=1.0)
     args = ap.parse_args()
 
     samples = collect_50_real_exam_images(args.runs)
     if args.mode == "live":
-        if not args.api_key:
-            print("ERROR: Thiếu --api-key hoặc biến môi trường GEMINI_API_KEY để chạy live test!")
-            sys.exit(2)
         run_live_50(samples, args.api_key, args.delay)
     else:
         run_offline_50(samples)

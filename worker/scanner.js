@@ -48,9 +48,9 @@ function buildPrompt({ solveAnswers, subjectHint, prevLastQuestion }) {
   const solveRule = solveAnswers
     ? `CHẾ ĐỘ CÓ GIẢI ĐÁP ÁN (BẮT BUỘC):
 - Nếu trong ảnh có sẵn bảng đáp án hoặc khoanh tròn đáp án đúng rõ ràng, ưu tiên đọc chính xác đáp án đó và kiểm tra lại.
-- Nếu đề KHÔNG có sẵn đáp án, hãy TỰ GIẢI CHÍNH XÁC từng câu:
-  * Với qType="mcq": điền answerIndex (0=A, 1=B, 2=C, 3=D) và explain (lời giải ngắn gọn, rõ ràng).
-  * Với qType="tf": giải đúng từng ý a,b,c,d -> điền answer=true hoặc false cho ĐỦ 4 ý trong items, kèm explain giải thích từng ý.
+- Nếu đề KHÔNG có sẵn đáp án, hãy TỰ GIẢI CHÍNH XÁC từng câu và TUYỆT ĐỐI KHÔNG ĐỂ TRỐNG ĐÁP ÁN (không trả về null):
+  * Với qType="mcq": BẮT BUỘC điền answerIndex (0=A, 1=B, 2=C, 3=D) và explain (lời giải ngắn gọn, rõ ràng). Nếu thiếu ngữ cảnh trang trước, hãy chọn phương án hợp lý nhất theo kiến thức/ngữ pháp và ghi chú trong explain.
+  * Với qType="tf": giải đúng từng ý hiển thị -> BẮT BUỘC điền answer=true hoặc false (không null) cho mọi ý trong items, kèm explain giải thích từng ý.
   * Với qType="short": giải ra kết quả số cuối cùng gọn gàng (VD: "12,5" hoặc "-4" hoặc "0,25") vào shortAnswer, kèm explain.`
     : `CHẾ ĐỘ KHÔNG CẦN GIẢI ĐÁP ÁN:
 - Chỉ trích xuất thật chính xác đề bài, công thức và các lựa chọn.
@@ -138,11 +138,13 @@ export function normalizeScannedPayload(raw, solveAnswers) {
       outQs.push({ ...base, options: opts, answer: ans });
     } else if (qType === 'tf') {
       const rawItems = Array.isArray(q.items) ? q.items.slice(0, 4) : [];
-      const items = rawItems.map(it => ({
-        text: stripOptPrefix(it?.text || ''),
-        answer: typeof it?.answer === 'boolean' ? it.answer : null
-      }));
-      while (items.length < 4) items.push({ text: '(Thiếu mệnh đề)', answer: null });
+      const items = rawItems
+        .map(it => ({
+          text: stripOptPrefix(it?.text || ''),
+          answer: typeof it?.answer === 'boolean' ? it.answer : null
+        }))
+        .filter(it => it.text && it.text !== '(Thiếu mệnh đề)');
+      if (!items.length) continue;
       outQs.push({ ...base, items });
     } else {
       const ansStr = String(q.shortAnswer || '').trim();
@@ -216,25 +218,36 @@ export async function handleScanExam(request, env, jsonResp) {
   }
   inputParts.push({ type: 'text', text: buildPrompt({ solveAnswers, subjectHint, prevLastQuestion }) });
 
-  const reqPayload = {
-    model: MODEL_ID,
-    store: false,
-    input: inputParts,
-    generation_config: {
-      thinking_level: solveAnswers ? 'medium' : 'minimal',
-      temperature: 0.1
-    },
-    response_format: {
-      type: 'text',
-      mime_type: 'application/json',
-      schema: SCAN_SCHEMA
-    }
-  };
+  const FALLBACK_1 = 'gemini-3.5-flash-lite';
+  const FALLBACK_2 = 'gemini-3.1-flash-lite';
+  const plan = [
+    { model: MODEL_ID, waitMs: 1800 },
+    { model: MODEL_ID, waitMs: 2500 },
+    { model: FALLBACK_1, waitMs: 1800 },
+    { model: FALLBACK_2, waitMs: 0 }
+  ];
 
   let lastStatus = 500;
   let lastErrText = '';
+  let usedModel = MODEL_ID;
 
-  for (let attempt = 0; attempt < 2; attempt++) {
+  for (let i = 0; i < plan.length; i++) {
+    usedModel = plan[i].model;
+    const reqPayload = {
+      model: usedModel,
+      store: false,
+      input: inputParts,
+      generation_config: {
+        thinking_level: solveAnswers ? 'medium' : 'low',
+        temperature: 0.1
+      },
+      response_format: {
+        type: 'text',
+        mime_type: 'application/json',
+        schema: SCAN_SCHEMA
+      }
+    };
+
     const resp = await fetch(GEMINI_INTERACTIONS_URL, {
       method: 'POST',
       headers: {
@@ -249,7 +262,7 @@ export async function handleScanExam(request, env, jsonResp) {
       const data = await resp.json();
       const rawText = extractInteractionText(data);
       if (!rawText) {
-        return jsonResp(request, { ok: false, error: 'Gemini 4 Hydrogen không trả về dữ liệu câu hỏi.' }, 502);
+        return jsonResp(request, { ok: false, error: 'AI không trả về dữ liệu câu hỏi.' }, 502);
       }
       let parsed;
       try {
@@ -261,15 +274,15 @@ export async function handleScanExam(request, env, jsonResp) {
       const normalized = normalizeScannedPayload(parsed, solveAnswers);
       return jsonResp(request, {
         ok: true,
-        model: MODEL_ID,
+        model: usedModel,
         solveAnswers,
         ...normalized
       });
     }
 
     lastErrText = await resp.text().catch(() => '');
-    if ((resp.status === 429 || resp.status === 503) && attempt === 0) {
-      await new Promise(r => setTimeout(r, 1500));
+    if ((resp.status === 429 || resp.status === 503 || resp.status === 500) && i + 1 < plan.length) {
+      if (plan[i].waitMs > 0) await new Promise(r => setTimeout(r, plan[i].waitMs));
       continue;
     }
     break;

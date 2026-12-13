@@ -1,6 +1,13 @@
 // ==================== D4C CLOUDFLARE WORKER API (D1 SQLite + WEB PUSH CRON + AI EXAM SCANNER) ====================
+import { DurableObject } from 'cloudflare:workers';
 import { sendWebPush } from './webpush.js';
 import { handleScanExam } from './scanner.js';
+
+export class ScanProxyDO extends DurableObject {
+  async fetch(request) {
+    return await handleScanExam(request, this.env, jsonResp);
+  }
+}
 const SESSION_TTL_MS = 90 * 24 * 60 * 60 * 1000; // 90 ngày tự động đăng nhập
 
 const PUSH_SLOTS = {
@@ -154,6 +161,11 @@ export default {
       }
 
       if (path === '/api/scan-exam' && request.method === 'POST') {
+        if (env.SCAN_PROXY) {
+          const id = env.SCAN_PROXY.idFromName('us-west-scanner-v1');
+          const stub = env.SCAN_PROXY.get(id, { locationHint: 'wnam' });
+          return await stub.fetch(request);
+        }
         return await handleScanExam(request, env, jsonResp);
       }
 
