@@ -482,7 +482,11 @@ window.DuoScanner = (function () {
   }
 
   function getSyncShareUrl(code) {
-    const base = location.origin === 'null' || location.protocol === 'file:'
+    const isLocal = location.origin === 'null'
+      || location.protocol === 'file:'
+      || location.hostname === 'localhost'
+      || location.hostname === '127.0.0.1';
+    const base = isLocal
       ? 'https://dothich.github.io/nexa/'
       : `${location.origin}${location.pathname}`;
     const u = new URL(base);
