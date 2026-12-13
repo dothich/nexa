@@ -249,21 +249,191 @@ window.DuoScanner = (function () {
     historySearch = String(val || '');
     const body = document.getElementById('scannerModalBody');
     if (body && modalView === 'history') renderHistory(body);
+    if (document.getElementById('createdExamsWrap') && window.activeTab === 'created') renderCreatedTabView();
+  }
+
+  function getCurrentAuthorName() {
+    if (window.DuoCloud && window.DuoCloud.isLoggedIn && window.DuoCloud.isLoggedIn()) {
+      const u = window.DuoCloud.getUser();
+      if (u && (u.displayName || u.username)) return u.displayName || u.username;
+    }
+    if (window.DuoState) {
+      const s = window.DuoState.get();
+      if (s && s.displayName) return s.displayName;
+    }
+    return 'Thành viên NEXA';
+  }
+
+  async function publishToCommunityBank(exam) {
+    if (!exam || !exam.id || !Array.isArray(exam.questions) || !exam.questions.length) return false;
+    try {
+      const payload = {
+        id: exam.id,
+        title: exam.title || 'Đề thi cộng đồng NEXA',
+        subject: exam.subject || 'Tổng hợp',
+        type: exam.type || 'physics-moet',
+        timeLimit: exam.timeLimit || 50,
+        solveAnswers: !!exam.solveAnswers,
+        author: exam.author || getCurrentAuthorName(),
+        questions: exam.questions
+      };
+      const resp = await fetch(`${API_BASE}/api/user-exams`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await resp.json().catch(() => null);
+      return !!(resp.ok && data && data.ok);
+    } catch {
+      return false;
+    }
+  }
+
+  async function fetchCommunityExams() {
+    const localList = getSavedExams().map(ex => ({
+      id: ex.id,
+      title: ex.title,
+      subject: ex.subject || 'Tổng hợp',
+      type: ex.type || 'physics-moet',
+      timeLimit: ex.timeLimit || 50,
+      solveAnswers: !!ex.solveAnswers,
+      author: ex.author || getCurrentAuthorName(),
+      questionCount: (ex.questions || []).length,
+      createdAt: ex.createdAt || Date.now(),
+      isLocal: true
+    }));
+
+    let remoteList = [];
+    try {
+      const resp = await fetch(`${API_BASE}/api/user-exams`);
+      if (resp.ok) {
+        const data = await resp.json();
+        if (data && data.ok && Array.isArray(data.exams)) {
+          remoteList = data.exams;
+        }
+      }
+    } catch {}
+
+    const merged = new Map();
+    for (const ex of remoteList) merged.set(ex.id, ex);
+    for (const ex of localList) {
+      if (!merged.has(ex.id)) merged.set(ex.id, ex);
+      else merged.set(ex.id, { ...merged.get(ex.id), isLocal: true });
+    }
+    return Array.from(merged.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  }
+
+  async function launchCommunityExam(examId) {
+    const localHit = getSavedExams().find(x => x.id === examId);
+    if (localHit && Array.isArray(localHit.questions) && localHit.questions.length) {
+      if (window.launchInteractiveQuiz) {
+        window.launchInteractiveQuiz({
+          ...localHit,
+          questions: localHit.questions.map(q => ({ ...q }))
+        });
+      }
+      return;
+    }
+    try {
+      if (window.showToast) window.showToast('⏳ Đang tải đề cộng đồng...');
+      const resp = await fetch(`${API_BASE}/api/user-exams/${encodeURIComponent(examId)}`);
+      const data = await resp.json();
+      if (!resp.ok || !data.ok || !data.exam) throw new Error(data.error || 'Không tìm thấy đề thi.');
+      if (window.launchInteractiveQuiz) {
+        window.launchInteractiveQuiz({
+          ...data.exam,
+          questions: (data.exam.questions || []).map(q => ({ ...q }))
+        });
+      }
+    } catch (err) {
+      if (window.showToast) window.showToast(`⚠️ ${err.message || 'Không tải được đề cộng đồng!'}`);
+    }
+  }
+
+  function renderCreatedTabView() {
+    const wrap = document.getElementById('createdExamsWrap');
+    if (!wrap) return;
+    const all = getSavedExams();
+    const q = historySearch.trim().toLowerCase();
+    const list = q ? all.filter(ex => (ex.title || '').toLowerCase().includes(q) || (ex.subject || '').toLowerCase().includes(q)) : all;
+    const mascotHtml = window.DuoMascot ? window.DuoMascot.render('idle', 88, window.DuoState ? window.DuoState.get().equippedAcc : []) : '🐃';
+
+    wrap.innerHTML = `
+      <div class="hub-banner" style="background:linear-gradient(135deg,#4F46E5,#6366F1);margin-bottom:18px;">
+        <div>
+          <div class="hub-kicker">Kho đề cá nhân &amp; Đồng bộ cộng đồng NEXA</div>
+          <h1 class="hub-title">📂 Đề Đã Tạo (${all.length} đề)</h1>
+          <p class="hub-desc">Mọi đề bạn Scan từ ảnh, PDF, Word (.docx) đều được lưu lại tại đây để ôn lại bất cứ lúc nào — đồng thời chia sẻ vào mục <strong>👤 Đề của người dùng</strong> trong Kho Đề!</p>
+        </div>
+        <div class="hub-banner-right">
+          <button class="duo-btn duo-btn-white duo-btn-sm" onclick="DuoScanner.open('scan')">📸 Scan Đề Mới</button>
+          <button class="duo-btn duo-btn-gold duo-btn-sm" onclick="openBankFor('user')">👤 Kho Đề Cộng Đồng</button>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+        <div style="font-size:13.5px;font-weight:800;color:var(--text-muted);">Hiển thị ${list.length} / ${all.length} đề bạn đã tạo trên thiết bị này</div>
+        <input type="text" class="filter-input-bare" style="max-width:300px;width:100%;padding:9px 14px;border:1.5px solid var(--border);border-radius:12px;background:var(--surface);" placeholder="🔍 Tìm tên đề hoặc môn học..." value="${historySearch.replace(/"/g, '&quot;')}" oninput="DuoScanner.setHistorySearch(this.value)" />
+      </div>
+
+      ${!list.length ? `
+        <div class="duo-card" style="text-align:center;padding:34px 18px;">
+          <div style="display:flex;justify-content:center;margin-bottom:10px;">${mascotHtml}</div>
+          <h3 style="font-family:var(--font-head);font-size:19px;font-weight:900;color:var(--text-strong);margin-bottom:6px;">
+            ${all.length ? 'Không tìm thấy đề nào khớp từ khóa!' : 'Bạn chưa tạo đề Scan nào!'}
+          </h3>
+          <p style="font-size:13.5px;color:var(--text-muted);font-weight:600;max-width:460px;margin:0 auto 16px;">
+            ${all.length ? 'Thử gõ từ khóa ngắn hơn hoặc xóa ô tìm kiếm nhé.' : 'Chụp ảnh đề giấy hoặc tải file PDF / Word (.docx) — AI sẽ dựng đề hoàn chỉnh và tự động thêm vào đây & mục Đề của người dùng!'}
+          </p>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+            <button class="duo-btn duo-btn-blue" onclick="DuoScanner.open('scan')">📸 Scan Đề Ngay</button>
+            <button class="duo-btn duo-btn-ghost" onclick="openBankFor('user')">👤 Xem Đề của người dùng</button>
+          </div>
+        </div>` : `
+        <div class="exam-grid-3">
+          ${list.map(ex => {
+            const qs = ex.questions || [];
+            const mcqC = qs.filter(x => x.qType === 'mcq').length;
+            const tfC = qs.filter(x => x.qType === 'tf').length;
+            const shC = qs.filter(x => x.qType === 'short').length;
+            const dt = ex.createdAt ? new Date(ex.createdAt).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+            const best = window.Store ? window.Store.getBest(ex.id) : null;
+            return `
+              <div class="exam-card">
+                <div class="exam-card-head">
+                  <div class="exam-card-tags">
+                    <span class="tag tag-blue">${ex.subject || 'Tổng hợp'}</span>
+                    <span class="tag ${ex.solveAnswers ? 'tag-green' : 'tag-slate'}">${ex.solveAnswers ? '✅ Có đáp án' : '📝 Tự làm'}</span>
+                    ${best ? `<span class="tag tag-gold">★ ${best}đ</span>` : ''}
+                  </div>
+                </div>
+                <div class="exam-card-title">${ex.title}</div>
+                <div class="exam-card-meta">${qs.length} câu (${mcqC} TN • ${tfC} Đ/S • ${shC} TLN) • ⏱ ${ex.timeLimit || 50}p${dt ? ` • ${dt}` : ''}</div>
+                <div class="exam-card-actions" style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button class="duo-btn duo-btn-green duo-btn-sm" style="flex:1;" onclick="DuoScanner.launchSaved('${ex.id}')">🚀 Vào phòng thi</button>
+                  <button class="duo-btn duo-btn-ghost duo-btn-sm" onclick="DuoScanner.renameSaved('${ex.id}')" title="Đổi tên đề">✏️</button>
+                  <button class="duo-btn duo-btn-ghost duo-btn-sm" style="color:var(--duo-red);" onclick="DuoScanner.deleteSaved('${ex.id}')" title="Xóa đề">🗑️</button>
+                </div>
+              </div>`;
+          }).join('')}
+        </div>`}`;
   }
 
   function renameSaved(examId) {
     const saved = getSavedExams();
     const hit = saved.find(x => x.id === examId);
     if (!hit) return;
-    const nextTitle = window.prompt('Đặt tên mới cho đề thi này (để dễ tìm làm lại trong Lịch sử đề tạo):', hit.title || '');
+    const nextTitle = window.prompt('Đặt tên mới cho đề thi này (để dễ tìm làm lại trong Đề đã tạo):', hit.title || '');
     if (nextTitle === null) return;
     const clean = nextTitle.trim();
     if (!clean) return;
     hit.title = clean;
     saveExamsList(saved);
+    publishToCommunityBank(hit);
     if (window.DuoSound) window.DuoSound.pop();
     if (window.showToast) window.showToast(`✅ Đã đổi tên thành "${clean}"!`);
     renderStudio();
+    if (window.activeTab === 'created') renderCreatedTabView();
     if (window.renderBankView && window.activeTab === 'bank') window.renderBankView();
     if (window.renderLearnPath) window.renderLearnPath();
   }
@@ -883,10 +1053,13 @@ window.DuoScanner = (function () {
         questions: allQuestions
       };
 
-      // Persist immediately in local scanned bank
+      // Persist immediately in local scanned bank & publish to Community "Đề của người dùng"
+      draftExam.author = getCurrentAuthorName();
       const saved = getSavedExams();
       saved.unshift(draftExam);
       saveExamsList(saved);
+      publishToCommunityBank(draftExam);
+      if (window.activeTab === 'created') renderCreatedTabView();
       if (window.renderBankView && window.activeTab === 'bank') window.renderBankView();
       if (window.renderLearnPath) window.renderLearnPath();
       if (window.DuoSound) window.DuoSound.fanfare();
@@ -1018,11 +1191,13 @@ window.DuoScanner = (function () {
       renderStudio();
       return;
     }
-    // Cập nhật tên mới nhất vào Lịch sử đề tạo
+    // Cập nhật tên mới nhất vào Lịch sử đề tạo & Kho đề người dùng
     draftExam.title = typed;
+    draftExam.author = draftExam.author || getCurrentAuthorName();
     const saved = getSavedExams();
     const hit = saved.find(x => x.id === draftExam.id);
     if (hit) { hit.title = draftExam.title; saveExamsList(saved); }
+    publishToCommunityBank(draftExam);
 
     // Nhắc nhẹ 1 lần nếu người dùng chưa đặt tên riêng
     if (!forceProceed && !draftNameEdited) {
@@ -1032,6 +1207,7 @@ window.DuoScanner = (function () {
       return;
     }
 
+    if (window.activeTab === 'created') renderCreatedTabView();
     if (window.renderBankView && window.activeTab === 'bank') window.renderBankView();
     if (window.renderLearnPath) window.renderLearnPath();
     const ex = draftExam;
@@ -1048,9 +1224,10 @@ window.DuoScanner = (function () {
     const next = getSavedExams().filter(x => x.id !== examId);
     saveExamsList(next);
     if (modalView === 'history') renderStudio();
+    if (window.activeTab === 'created') renderCreatedTabView();
     if (window.renderBankView && window.activeTab === 'bank') window.renderBankView();
     if (window.renderLearnPath) window.renderLearnPath();
-    if (window.showToast) window.showToast('🗑️ Đã xóa đề khỏi Lịch sử đề tạo.');
+    if (window.showToast) window.showToast('🗑️ Đã xóa đề khỏi Đề đã tạo.');
   }
 
   function renderSavedBannerHtml() {
@@ -1113,6 +1290,11 @@ window.DuoScanner = (function () {
     launchDraft,
     launchSaved,
     deleteSaved,
-    renderSavedBannerHtml
+    renderSavedBannerHtml,
+    publishToCommunityBank,
+    fetchCommunityExams,
+    launchCommunityExam,
+    renderCreatedTabView,
+    getSavedCount: () => getSavedExams().length
   };
 })();

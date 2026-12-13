@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <link rel="stylesheet" href="styles.css?v=35">
+  <link rel="stylesheet" href="styles.css?v=38">
 </head>
 <body>
   <canvas id="confettiCanvas"></canvas>
@@ -50,6 +50,7 @@
           <button class="duo-nav-item" data-tab="special" onclick="switchTab('special')"><span>Lý thuyết</span></button>
           <button class="duo-nav-item" data-tab="dgnl" onclick="switchTab('dgnl')"><span>ĐGNL</span></button>
           <button class="duo-nav-item nx-nav-scan" data-tab="scanner" onclick="DuoScanner.open()"><span>📸 Scan AI</span></button>
+          <button class="duo-nav-item" data-tab="created" onclick="switchTab('created')"><span>📂 Đề đã tạo</span></button>
           <button class="duo-nav-item" data-tab="games" onclick="switchTab('games')"><span>Game</span></button>
           <button class="duo-nav-item" data-tab="league" onclick="switchTab('league')"><span>Giải đấu</span></button>
           <button class="duo-nav-item" data-tab="profile" onclick="switchTab('profile')"><span>Hồ sơ</span></button>
@@ -197,6 +198,11 @@
         <div class="duo-bank-wrap" id="gamesHubWrap"></div>
       </section>
 
+      <!-- TAB 3D: DEDICATED CREATED EXAMS HISTORY (LỊCH SỬ ĐỀ TẠO) -->
+      <section id="viewCreated" class="duo-tab-view hidden">
+        <div class="duo-bank-wrap" id="createdExamsWrap"></div>
+      </section>
+
       <!-- TAB 4: DAILY QUESTS & STREAK -->
       <section id="viewQuests" class="duo-tab-view hidden">
         <div class="duo-panel-wrap" id="questsWrap"></div>
@@ -221,10 +227,11 @@
     <!-- Mobile Floating Glass Pill Bottom Dock -->
     <nav class="duo-bottom-nav" id="duoBottomNav">
       <button class="bnav-btn active" data-tab="learn" onclick="switchTab('learn')"><span>🏠</span><small>Học</small></button>
-      <button class="bnav-btn" data-tab="bank" onclick="switchTab('bank')"><span>📚</span><small>699 Đề</small></button>
-      <button class="bnav-btn" data-tab="games" onclick="switchTab('games')"><span>🎮</span><small>Game</small></button>
-      <button class="bnav-btn bnav-scan" data-tab="scanner" onclick="DuoScanner.open()"><span>📸</span><small>Scan</small></button>
+      <button class="bnav-btn" data-tab="bank" onclick="switchTab('bank')"><span>📚</span><small>Đề</small></button>
       <button class="bnav-btn" data-tab="dgnl" onclick="switchTab('dgnl')"><span>🧠</span><small>ĐGNL</small></button>
+      <button class="bnav-btn bnav-scan" data-tab="scanner" onclick="DuoScanner.open()"><span>📸</span><small>Scan</small></button>
+      <button class="bnav-btn" data-tab="created" onclick="switchTab('created')"><span>📂</span><small>Đề tạo</small></button>
+      <button class="bnav-btn" data-tab="games" onclick="switchTab('games')"><span>🎮</span><small>Game</small></button>
       <button class="bnav-btn" data-tab="profile" onclick="switchTab('profile')"><span>👤</span><small>Hồ sơ</small></button>
     </nav>
   </div>
@@ -320,10 +327,10 @@
         </div>
         <div class="exam-room-controls">
           <div class="segmented" id="modeSwitch">
-            <button data-mode="practice" class="active">Luyện tập</button>
-            <button data-mode="exam">Phòng thi</button>
+            <button data-mode="exam" class="active">Phòng thi 50p</button>
+            <button data-mode="practice">Luyện tập</button>
           </div>
-          <div class="timer-chip" id="timerBadge">⏱ <span id="timerText">00:00</span></div>
+          <div class="timer-chip timer-chip-lg" id="timerBadge">⏱ <span id="timerText">50:00</span></div>
           <button class="duo-btn duo-btn-sm duo-btn-ghost" onclick="DuoCoach.toggleScratchpad()" title="Mở Bảng Nháp vẽ tay">✏️ Nháp</button>
           <button class="duo-btn duo-btn-sm duo-btn-green" id="btnNavSubmit">Nộp bài</button>
         </div>
@@ -480,7 +487,9 @@
   <script src="js/duo-blitz.js?v=36"></script>
   <script src="js/duo-streak.js?v=35"></script>
   <script src="js/games/arcade-core.js?v=35"></script>
-  <script src="js/duo-scanner.js?v=35"></script>
-  <script src="app.js?v=36"></script>
+  <script src="js/duo-scanner.js?v=38"></script>
+  <script src="js/nexa-tutorial.js?v=38"></script>
+  <script src="js/nexa-bugreport.js?v=38"></script>
+  <script src="app.js?v=38"></script>
 </body>
 </html>

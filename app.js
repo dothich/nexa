@@ -373,9 +373,10 @@ function setScreen(scr) {
 
 function switchTab(tab) {
   activeTab = tab;
+  window.activeTab = tab;
   if (activeScreen !== 'shell') setScreen('shell');
   const map = {
-    learn: 'viewLearn', bank: 'viewBank', special: 'viewSpecial', dgnl: 'viewDgnl', games: 'viewGames',
+    learn: 'viewLearn', bank: 'viewBank', created: 'viewCreated', special: 'viewSpecial', dgnl: 'viewDgnl', games: 'viewGames',
     quests: 'viewQuests', league: 'viewLeague', shop: 'viewShop', profile: 'viewProfile'
   };
   Object.entries(map).forEach(([k, id]) => {
@@ -387,6 +388,7 @@ function switchTab(tab) {
 
   if (tab === 'learn') renderLearnPath();
   else if (tab === 'bank') renderBankView();
+  else if (tab === 'created' && window.DuoScanner) DuoScanner.renderCreatedTabView();
   else if (tab === 'special') renderSpecialHub();
   else if (tab === 'dgnl') renderDgnlHub();
   else if (tab === 'games' && window.D4CGame) D4CGame.renderHub();
@@ -1239,27 +1241,138 @@ function showStreakCelebration() {
   openModal('streakModal');
 }
 
-// ==================== TAB 2: FULL 699-EXAM BANK ====================
+// ==================== TAB 2: FULL 699-EXAM BANK & COMMUNITY USER EXAMS ====================
+let userBankSubFilter = 'all';
+let userBankSearch = '';
+
 function openBankFor(subKey) {
-  hubSubject = BANK_SUBJECT_KEYS.includes(subKey) ? subKey : 'toan';
+  hubSubject = (subKey === 'user' || BANK_SUBJECT_KEYS.includes(subKey)) ? subKey : 'toan';
   hubState.page = 1;
   switchTab('bank');
 }
 window.openBankFor = openBankFor;
 
-function renderBankView() {
-  if (!BANK_SUBJECT_KEYS.includes(hubSubject)) hubSubject = 'toan';
-  const cfg = getHubConfig(hubSubject);
+function setUserBankFilter(sub) {
+  userBankSubFilter = sub;
+  DuoSound.pop();
+  renderUserCommunityBank();
+}
+window.setUserBankFilter = setUserBankFilter;
+
+function setUserBankSearch(val) {
+  userBankSearch = String(val || '');
+  renderUserCommunityBank();
+}
+window.setUserBankSearch = setUserBankSearch;
+
+async function renderUserCommunityBank() {
+  const grid = document.getElementById('mathCatalogGrid');
+  const pag = document.getElementById('mathPagination');
+  if (!grid) return;
+  if (pag) pag.innerHTML = '';
+
   const doneMap = Store.getDoneMap();
+  document.getElementById('hubBanner').style.background = 'linear-gradient(135deg,#4F46E5,#7C3AED)';
+  document.getElementById('hubKicker').textContent = 'Kho đề mở rộng từ cộng đồng học sinh NEXA';
+  document.getElementById('hubTitle').textContent = '👤 Đề Của Người Dùng';
+  document.getElementById('hubDesc').textContent = 'Mỗi khi bạn hoặc bạn bè Scan đề mới (Ảnh / PDF / Word), đề sẽ tự động xuất hiện tại đây để cả cộng đồng cùng luyện tập phong phú hơn!';
+
+  grid.className = 'exam-grid-3';
+  grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:30px;background:var(--surface);border:1.5px solid var(--border);border-radius:16px;font-weight:800;color:var(--text-muted);">⏳ Đang tải danh sách Đề của người dùng...</div>`;
+
+  const exams = window.DuoScanner ? await DuoScanner.fetchCommunityExams() : [];
+  if (hubSubject !== 'user') return;
+
+  const doneCnt = exams.filter(x => doneMap[x.id]).length;
+  const pct = exams.length ? Math.round((doneCnt / exams.length) * 100) : 0;
+  document.getElementById('hubTitle').textContent = `👤 Đề Của Người Dùng (${exams.length} đề)`;
+  document.getElementById('hubProgressText').textContent = `${doneCnt} / ${exams.length}`;
+  document.getElementById('hubProgressFill').style.width = `${pct}%`;
+
+  const subjects = ['all', ...new Set(exams.map(e => e.subject || 'Tổng hợp'))];
+  const q = userBankSearch.trim().toLowerCase();
+  const filtered = exams.filter(e => {
+    if (userBankSubFilter !== 'all' && (e.subject || 'Tổng hợp') !== userBankSubFilter) return false;
+    if (q && !((e.title || '').toLowerCase().includes(q) || (e.author || '').toLowerCase().includes(q) || (e.subject || '').toLowerCase().includes(q))) return false;
+    return true;
+  });
+
+  const subRow = document.getElementById('bankSubTabs');
+  if (subRow) {
+    subRow.style.display = 'flex';
+    subRow.innerHTML = subjects.map(s =>
+      `<button class="subtab-btn ${userBankSubFilter === s ? 'active' : ''}" onclick="setUserBankFilter('${s.replace(/'/g, "\\'")}')">${s === 'all' ? `Tất cả (${exams.length})` : s}</button>`
+    ).join('') + `
+      <input type="text" class="filter-input-bare" style="margin-left:auto;max-width:240px;padding:6px 12px;border:1.5px solid var(--border);border-radius:10px;background:var(--surface);" placeholder="🔍 Tìm đề / tác giả..." value="${userBankSearch.replace(/"/g, '&quot;')}" oninput="setUserBankSearch(this.value)" />`;
+  }
+
+  if (!filtered.length) {
+    grid.innerHTML = `
+      <div style="grid-column:1/-1;text-align:center;padding:34px 18px;background:var(--surface);border:1.5px solid var(--border);border-radius:18px;">
+        <div style="font-size:38px;margin-bottom:8px;">📸</div>
+        <div style="font-family:var(--font-head);font-size:18px;font-weight:800;color:var(--text-strong);margin-bottom:6px;">
+          ${exams.length ? 'Không tìm thấy đề cộng đồng phù hợp!' : 'Chưa có đề nào trong Kho Đề Của Người Dùng!'}
+        </div>
+        <p style="font-size:13.5px;color:var(--text-muted);font-weight:600;margin-bottom:14px;">Hãy là người đầu tiên dùng AI Scan đề (Ảnh / PDF / Word) để đóng góp đề mới cho cả nhóm cùng luyện nhé!</p>
+        <button class="duo-btn duo-btn-blue" onclick="DuoScanner.open('scan')">📸 Scan &amp; Đóng Góp Đề Ngay</button>
+      </div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(ex => {
+    const isDone = !!doneMap[ex.id];
+    const best = Store.getBest(ex.id);
+    const dt = ex.createdAt ? new Date(ex.createdAt).toLocaleDateString('vi-VN') : '';
+    return `
+      <div class="exam-card ${isDone ? 'is-done' : ''}" style="border-left:4px solid var(--nx-primary);">
+        <div class="exam-card-head">
+          <div class="exam-card-tags">
+            <span class="tag tag-purple">${ex.subject || 'Tổng hợp'}</span>
+            <span class="tag ${ex.solveAnswers ? 'tag-green' : 'tag-slate'}">${ex.solveAnswers ? '✅ Có ĐA' : '📝 Tự làm'}</span>
+            ${best ? `<span class="tag tag-gold">★ ${best}đ</span>` : ''}
+          </div>
+        </div>
+        <div class="exam-card-title">${ex.title}</div>
+        <div class="exam-card-meta">👤 ${ex.author || 'Thành viên NEXA'} • ${ex.questionCount || 0} câu • ⏱ ${ex.timeLimit || 50}p${dt ? ` • ${dt}` : ''}</div>
+        <div class="exam-card-actions">
+          <button class="duo-btn duo-btn-green duo-btn-sm" style="flex:1;" onclick="DuoScanner.launchCommunityExam('${ex.id}')">${isDone ? 'Làm lại đề' : '🚀 Vào phòng thi'}</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function renderBankView() {
+  if (hubSubject !== 'user' && !BANK_SUBJECT_KEYS.includes(hubSubject)) hubSubject = 'toan';
   const scanAnchor = document.getElementById('bankScannerAnchor');
   if (scanAnchor && window.DuoScanner) scanAnchor.innerHTML = DuoScanner.renderSavedBannerHtml();
 
-  // Subject switcher pills
+  // Subject switcher pills (4 Bộ GD subjects + Community "Đề của người dùng")
   document.getElementById('bankSubjectPills').innerHTML = BANK_SUBJECT_KEYS.map(k => {
     const m = SUBJECT_META[k];
     const cnt = getCatalog(k).length;
     return `<button class="bank-sub-pill ${k === hubSubject ? 'active' : ''}" onclick="openBankFor('${k}')">${m.icon} ${m.name} (${cnt})</button>`;
-  }).join('');
+  }).join('') + `<button class="bank-sub-pill ${hubSubject === 'user' ? 'active' : ''}" onclick="openBankFor('user')">👤 Đề của người dùng</button>`;
+
+  const mainTabsEl = document.getElementById('bankMainTabs');
+  const filterBarEl = document.querySelector('#viewBank .filter-bar-clean');
+  const advRowEl = document.getElementById('advFilterRow');
+  const randomBtnEl = document.getElementById('btnRandomExam');
+
+  if (hubSubject === 'user') {
+    if (mainTabsEl) mainTabsEl.style.display = 'none';
+    if (filterBarEl) filterBarEl.style.display = 'none';
+    if (advRowEl) advRowEl.classList.add('hidden');
+    if (randomBtnEl) randomBtnEl.style.display = 'none';
+    renderUserCommunityBank();
+    return;
+  }
+
+  if (mainTabsEl) mainTabsEl.style.display = '';
+  if (filterBarEl) filterBarEl.style.display = '';
+  if (randomBtnEl) randomBtnEl.style.display = '';
+
+  const cfg = getHubConfig(hubSubject);
+  const doneMap = Store.getDoneMap();
 
   // Banner
   const total = cfg.catalog.length;
@@ -2167,8 +2280,14 @@ function renderProfileView() {
           <button class="duo-btn duo-btn-ghost duo-btn-sm" onclick="toggleSoundUI()">
             ${DuoSound.isMuted() ? '🔇 Âm thanh: Đang tắt (Bấm để bật)' : '🔊 Âm thanh: Đang bật (Bấm để tắt)'}
           </button>
+          <button class="duo-btn duo-btn-gold duo-btn-sm" onclick="if(window.NexaTutorial) NexaTutorial.open(0)">
+            🎬 Xem Video Hướng Dẫn
+          </button>
+          <button class="duo-btn duo-btn-ghost duo-btn-sm" onclick="if(window.NexaBugReport) NexaBugReport.openAdmin()">
+            🛡️ Lỗi cần vá (Admin)
+          </button>
           <button class="duo-btn duo-btn-blue duo-btn-sm" onclick="forceUpdateApp()">
-            🔄 Cập nhật bản mới (v36)
+            🔄 Cập nhật bản mới (v38)
           </button>
         </div>
         ${window.DuoWidget ? DuoWidget.renderNotifSettingsHtml() : ''}
@@ -2302,12 +2421,14 @@ function launchInteractiveQuiz(cfg) {
   quizState.answers = {};
   quizState.flags = {};
   quizState.submitted = false;
+  quizState.mode = 'exam'; // Mặc định vào bài thi luôn là Phòng thi 50p (hoặc timeLimit của đề)
   quizState.seconds = 0;
   quizState.limitSeconds = (cfg.timeLimit || 50) * 60;
   passageCollapsed = false;
 
   const examBtn = document.querySelector('#modeSwitch button[data-mode="exam"]');
-  if (examBtn) examBtn.textContent = `Phòng thi ${cfg.timeLimit || 50}p`;
+  if (examBtn) examBtn.textContent = `⏱️ Phòng thi ${cfg.timeLimit || 50}p`;
+  document.querySelectorAll('#modeSwitch button').forEach(b => b.classList.toggle('active', b.dataset.mode === 'exam'));
 
   const isRandom = cfg.id.includes('quick') || cfg.id === 'pt-all-moet';
   try {
@@ -2321,7 +2442,10 @@ function launchInteractiveQuiz(cfg) {
 
   document.getElementById('activeExamTitle').textContent = cfg.title;
   document.getElementById('resultBanner').classList.remove('show');
-  document.getElementById('timerBadge').classList.remove('timer-warn');
+  const tBadge = document.getElementById('timerBadge');
+  const tText = document.getElementById('timerText');
+  if (tBadge) tBadge.classList.remove('timer-warn');
+  if (tText) tText.textContent = formatTime(quizState.limitSeconds - quizState.seconds);
   setScreen('quiz');
   renderQuiz();
 }
@@ -2830,6 +2954,9 @@ function renderAuthModalBody(errMsg = '') {
       updateAllHUD();
       if (activeTab === 'league') renderLeagueView();
       else if (activeTab === 'profile') renderProfileView();
+      if (isReg && window.NexaTutorial) {
+        setTimeout(() => NexaTutorial.open(0), 380);
+      }
     } catch {
       renderAuthModalBody('Không kết nối được máy chủ. Vui lòng kiểm tra mạng!');
     }
@@ -2989,6 +3116,18 @@ document.querySelectorAll('#modeSwitch button').forEach(b => b.addEventListener(
   if (quizState.submitted) return;
   quizState.mode = b.dataset.mode;
   document.querySelectorAll('#modeSwitch button').forEach(x => x.classList.toggle('active', x === b));
+  const tBadge = document.getElementById('timerBadge');
+  const tText = document.getElementById('timerText');
+  if (tText) {
+    if (quizState.mode === 'exam') {
+      const rem = quizState.limitSeconds - quizState.seconds;
+      tText.textContent = formatTime(rem);
+      if (tBadge) tBadge.classList.toggle('timer-warn', rem <= 10 * 60 && rem > 0);
+    } else {
+      tText.textContent = formatTime(quizState.seconds);
+      if (tBadge) tBadge.classList.remove('timer-warn');
+    }
+  }
   renderQuiz();
 }));
 document.getElementById('btnShuffle').addEventListener('click', () => {

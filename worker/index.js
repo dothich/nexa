@@ -57,8 +57,8 @@ function corsHeaders(request) {
   const origin = request.headers.get('Origin') || '*';
   return {
     'Access-Control-Allow-Origin': origin,
-    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+    'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Admin-Key',
     'Access-Control-Max-Age': '86400',
     'Vary': 'Origin'
   };
@@ -382,6 +382,210 @@ export default {
           return jsonResp(request, { ok: false, error: 'Đăng ký Push cũ đã hết hạn, vui lòng bật lại!' }, 410);
         }
         return jsonResp(request, { ok: res.ok, status: res.status, error: res.ok ? undefined : res.text });
+      }
+
+      // ==================== COMMUNITY USER-CREATED EXAMS BANK (D1) ====================
+      if (path === '/api/user-exams' && request.method === 'GET') {
+        await env.DB.prepare(`CREATE TABLE IF NOT EXISTS user_exams (
+          id TEXT PRIMARY KEY,
+          title TEXT NOT NULL,
+          subject TEXT NOT NULL,
+          author_name TEXT NOT NULL,
+          time_limit INTEGER NOT NULL DEFAULT 50,
+          solve_answers INTEGER NOT NULL DEFAULT 1,
+          q_count INTEGER NOT NULL DEFAULT 0,
+          mcq_count INTEGER NOT NULL DEFAULT 0,
+          tf_count INTEGER NOT NULL DEFAULT 0,
+          short_count INTEGER NOT NULL DEFAULT 0,
+          questions_json TEXT NOT NULL,
+          created_at INTEGER NOT NULL
+        )`).run();
+        const rows = await env.DB.prepare(
+          `SELECT id, title, subject, author_name, time_limit, solve_answers, q_count, mcq_count, tf_count, short_count, created_at
+           FROM user_exams ORDER BY created_at DESC LIMIT 100`
+        ).all();
+        const exams = (rows.results || []).map(r => ({
+          id: r.id,
+          title: r.title,
+          subject: r.subject,
+          authorName: r.author_name,
+          timeLimit: r.time_limit || 50,
+          solveAnswers: !!r.solve_answers,
+          qCount: r.q_count || 0,
+          mcqCount: r.mcq_count || 0,
+          tfCount: r.tf_count || 0,
+          shortCount: r.short_count || 0,
+          createdAt: r.created_at
+        }));
+        return jsonResp(request, { ok: true, exams });
+      }
+
+      if (path.startsWith('/api/user-exams/') && request.method === 'GET') {
+        const examId = decodeURIComponent(path.slice('/api/user-exams/'.length)).trim();
+        if (!examId) return jsonResp(request, { ok: false, error: 'Thiếu mã đề.' }, 400);
+        const row = await env.DB.prepare(`SELECT * FROM user_exams WHERE id = ?`).bind(examId).first();
+        if (!row) return jsonResp(request, { ok: false, error: 'Không tìm thấy đề này.' }, 404);
+        let questions = [];
+        try { questions = JSON.parse(row.questions_json || '[]'); } catch {}
+        return jsonResp(request, {
+          ok: true,
+          exam: {
+            id: row.id,
+            title: row.title,
+            subject: row.subject,
+            authorName: row.author_name,
+            timeLimit: row.time_limit || 50,
+            solveAnswers: !!row.solve_answers,
+            createdAt: row.created_at,
+            questions
+          }
+        });
+      }
+
+      if (path === '/api/user-exams' && request.method === 'POST') {
+        await env.DB.prepare(`CREATE TABLE IF NOT EXISTS user_exams (
+          id TEXT PRIMARY KEY,
+          title TEXT NOT NULL,
+          subject TEXT NOT NULL,
+          author_name TEXT NOT NULL,
+          time_limit INTEGER NOT NULL DEFAULT 50,
+          solve_answers INTEGER NOT NULL DEFAULT 1,
+          q_count INTEGER NOT NULL DEFAULT 0,
+          mcq_count INTEGER NOT NULL DEFAULT 0,
+          tf_count INTEGER NOT NULL DEFAULT 0,
+          short_count INTEGER NOT NULL DEFAULT 0,
+          questions_json TEXT NOT NULL,
+          created_at INTEGER NOT NULL
+        )`).run();
+        const body = await request.json().catch(() => ({}));
+        const id = String(body.id || `uex_${Date.now()}`).slice(0, 64);
+        const title = String(body.title || 'Đề tự tạo NEXA').trim().slice(0, 140);
+        const subject = String(body.subject || 'Tổng hợp').trim().slice(0, 48);
+        const authed = await getAuthedUser(request, env);
+        const authorName = String(authed?.user?.display_name || body.authorName || 'Thành viên NEXA').trim().slice(0, 40);
+        const timeLimit = Math.max(10, Math.min(180, Number(body.timeLimit) || 50));
+        const solveAnswers = body.solveAnswers !== false ? 1 : 0;
+        const rawQs = Array.isArray(body.questions) ? body.questions.slice(0, 120) : [];
+        if (!rawQs.length) return jsonResp(request, { ok: false, error: 'Đề không có câu hỏi.' }, 400);
+
+        // Keep payload lean for D1 (< 650 KB)
+        let qsJson = JSON.stringify(rawQs);
+        if (qsJson.length > 650000) {
+          const leanQs = rawQs.map(q => { const c = { ...q }; delete c.image; return c; });
+          qsJson = JSON.stringify(leanQs);
+        }
+        const mcqC = rawQs.filter(q => q.qType === 'mcq').length;
+        const tfC = rawQs.filter(q => q.qType === 'tf').length;
+        const shC = rawQs.filter(q => q.qType === 'short').length;
+        const createdAt = Number(body.createdAt) || Date.now();
+
+        await env.DB.prepare(
+          `INSERT INTO user_exams (id, title, subject, author_name, time_limit, solve_answers, q_count, mcq_count, tf_count, short_count, questions_json, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+           ON CONFLICT(id) DO UPDATE SET title=excluded.title, subject=excluded.subject, time_limit=excluded.time_limit, questions_json=excluded.questions_json`
+        ).bind(id, title, subject, authorName, timeLimit, solveAnswers, rawQs.length, mcqC, tfC, shC, qsJson, createdAt).run();
+
+        return jsonResp(request, { ok: true, id, title, qCount: rawQs.length });
+      }
+
+      // ==================== USER BUG REPORTS & ADMIN PATCH QUEUE ====================
+      const ensureBugTable = async () => {
+        await env.DB.prepare(`CREATE TABLE IF NOT EXISTS bug_reports (
+          id TEXT PRIMARY KEY,
+          category TEXT NOT NULL,
+          message TEXT NOT NULL,
+          page_context TEXT DEFAULT '',
+          reporter TEXT DEFAULT 'Khách',
+          device_info TEXT DEFAULT '',
+          status TEXT DEFAULT 'open',
+          admin_note TEXT DEFAULT '',
+          created_at INTEGER NOT NULL,
+          updated_at INTEGER NOT NULL
+        )`).run();
+      };
+
+      const isAdminAuthorized = () => {
+        const expected = (env.ADMIN_KEY || 'nexa-admin-2027').trim();
+        const provided = (request.headers.get('X-Admin-Key') || '').trim();
+        return !!provided && provided === expected;
+      };
+
+      if (path === '/api/bug-reports' && request.method === 'POST') {
+        await ensureBugTable();
+        const body = await request.json().catch(() => ({}));
+        const category = String(body.category || 'Lỗi chung').trim().slice(0, 60);
+        const message = String(body.message || '').trim().slice(0, 2000);
+        if (message.length < 4) {
+          return jsonResp(request, { ok: false, error: 'Vui lòng mô tả lỗi tối thiểu 4 ký tự nhé!' }, 400);
+        }
+        const pageContext = String(body.pageContext || '').trim().slice(0, 240);
+        const authed = await getAuthedUser(request, env);
+        const reporter = String(authed?.user?.display_name || body.reporter || 'Khách').trim().slice(0, 60);
+        const deviceInfo = String(body.deviceInfo || '').trim().slice(0, 180);
+        const id = `bug_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        const now = Date.now();
+
+        await env.DB.prepare(
+          `INSERT INTO bug_reports (id, category, message, page_context, reporter, device_info, status, admin_note, created_at, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, 'open', '', ?, ?)`
+        ).bind(id, category, message, pageContext, reporter, deviceInfo, now, now).run();
+
+        return jsonResp(request, { ok: true, id, createdAt: now });
+      }
+
+      if (path === '/api/admin/bug-reports' && request.method === 'GET') {
+        if (!isAdminAuthorized()) {
+          return jsonResp(request, { ok: false, error: 'Sai mã quản trị Admin!' }, 403);
+        }
+        await ensureBugTable();
+        const { results } = await env.DB.prepare(
+          'SELECT id, category, message, page_context, reporter, device_info, status, admin_note, created_at, updated_at FROM bug_reports ORDER BY created_at DESC LIMIT 200'
+        ).all();
+        const list = (results || []).map(r => ({
+          id: r.id,
+          category: r.category,
+          message: r.message,
+          pageContext: r.page_context || '',
+          reporter: r.reporter || 'Khách',
+          deviceInfo: r.device_info || '',
+          status: r.status || 'open',
+          adminNote: r.admin_note || '',
+          createdAt: r.created_at,
+          updatedAt: r.updated_at
+        }));
+        const counts = {
+          total: list.length,
+          open: list.filter(x => x.status === 'open').length,
+          in_progress: list.filter(x => x.status === 'in_progress').length,
+          fixed: list.filter(x => x.status === 'fixed').length
+        };
+        return jsonResp(request, { ok: true, counts, reports: list });
+      }
+
+      if (path.startsWith('/api/admin/bug-reports/') && request.method === 'PATCH') {
+        if (!isAdminAuthorized()) {
+          return jsonResp(request, { ok: false, error: 'Sai mã quản trị Admin!' }, 403);
+        }
+        await ensureBugTable();
+        const id = decodeURIComponent(path.slice('/api/admin/bug-reports/'.length));
+        const body = await request.json().catch(() => ({}));
+        const allowed = ['open', 'in_progress', 'fixed'];
+        const status = allowed.includes(body.status) ? body.status : 'open';
+        const adminNote = String(body.adminNote ?? '').trim().slice(0, 500);
+        await env.DB.prepare(
+          'UPDATE bug_reports SET status = ?, admin_note = ?, updated_at = ? WHERE id = ?'
+        ).bind(status, adminNote, Date.now(), id).run();
+        return jsonResp(request, { ok: true, id, status });
+      }
+
+      if (path.startsWith('/api/admin/bug-reports/') && request.method === 'DELETE') {
+        if (!isAdminAuthorized()) {
+          return jsonResp(request, { ok: false, error: 'Sai mã quản trị Admin!' }, 403);
+        }
+        await ensureBugTable();
+        const id = decodeURIComponent(path.slice('/api/admin/bug-reports/'.length));
+        await env.DB.prepare('DELETE FROM bug_reports WHERE id = ?').bind(id).run();
+        return jsonResp(request, { ok: true, id });
       }
 
       return jsonResp(request, { ok: false, error: 'Not Found' }, 404);
