@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <link rel="stylesheet" href="styles.css?v=41">
+  <link rel="stylesheet" href="styles.css?v=42">
 </head>
 <body>
   <canvas id="confettiCanvas"></canvas>
@@ -49,8 +49,8 @@
           <button class="duo-nav-item" data-tab="bank" onclick="switchTab('bank')"><span>699 Đề</span></button>
           <button class="duo-nav-item" data-tab="special" onclick="switchTab('special')"><span>Lý thuyết</span></button>
           <button class="duo-nav-item" data-tab="dgnl" onclick="switchTab('dgnl')"><span>ĐGNL</span></button>
-          <button class="duo-nav-item nx-nav-scan" data-tab="scanner" onclick="DuoScanner.open()"><span>📸 Scan AI</span></button>
-          <button class="duo-nav-item" data-tab="created" onclick="switchTab('created')"><span>📂 Đề đã tạo</span></button>
+          <button class="duo-nav-item nx-nav-scan" data-tab="scanner" onclick="DuoScanner.open()"><i data-nx-icon="camera" data-nx-size="14"></i><span>Scan AI</span></button>
+          <button class="duo-nav-item" data-tab="created" onclick="switchTab('created')"><i data-nx-icon="folder" data-nx-size="14"></i><span>Đề đã tạo</span></button>
           <button class="duo-nav-item" data-tab="games" onclick="switchTab('games')"><span>Game</span></button>
           <button class="duo-nav-item" data-tab="league" onclick="switchTab('league')"><span>Giải đấu</span></button>
           <button class="duo-nav-item" data-tab="profile" onclick="switchTab('profile')"><span>Hồ sơ</span></button>
@@ -61,15 +61,15 @@
             <button class="duo-course-pill" id="btnDeskCourse" onclick="toggleCourseMenu(event)"></button>
           </div>
           <button class="hud-stat streak" onclick="DuoStreak.openModal()" title="Hội Chuỗi VIP &amp; Lịch chuỗi">
-            <svg class="hud-svg" viewBox="0 0 24 24"><path fill="#F59E0B" d="M12.5 2C12.5 2 18 6.8 18 13a6 6 0 1 1-12 0c0-2.5 1.2-5 2.8-6.8 0 0 .2 2.2 1.7 2.8C10.5 6.4 12.5 2 12.5 2z"/><path fill="#FDE68A" d="M12 11c1.8 1.6 2.5 3.2 2.5 4.5a2.5 2.5 0 0 1-5 0c0-1.3.7-2.9 2.5-4.5z"/></svg>
+            <i data-nx-icon="flame" data-nx-size="16" data-nx-class="nx-ic-amber"></i>
             <span class="js-streak">1</span>
           </button>
           <button class="hud-stat gems" onclick="switchTab('shop')" title="Xu Tri Thức &amp; Cửa hàng NEXA">
-            <svg class="hud-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="#F59E0B"/><circle cx="12" cy="12" r="6.8" fill="#FBBF24" stroke="#FEF3C7" stroke-width="1.2"/><text x="12" y="15.6" text-anchor="middle" font-size="9.5" font-weight="900" fill="#78350F">X</text></svg>
+            <i data-nx-icon="coins" data-nx-size="16" data-nx-class="nx-ic-amber"></i>
             <span class="js-gems">500</span>
           </button>
-          <button class="nx-ico-btn" data-tab="quests" onclick="switchTab('quests')" title="Nhiệm vụ hằng ngày">🎯</button>
-          <button class="nx-ico-btn" id="btnPwaInstall" onclick="openInstallModal()" title="Cài App NEXA (Học Offline)">📲</button>
+          <button class="nx-ico-btn" data-tab="quests" onclick="switchTab('quests')" title="Nhiệm vụ hằng ngày"><i data-nx-icon="target" data-nx-size="16"></i></button>
+          <button class="nx-ico-btn" id="btnPwaInstall" onclick="openInstallModal()" title="Cài App NEXA (Học Offline)"><i data-nx-icon="download" data-nx-size="16"></i></button>
         </div>
       </div>
     </header>
@@ -81,13 +81,13 @@
         <button class="duo-course-pill" id="btnMobCourse" onclick="toggleCourseMenu(event)"></button>
       </div>
       <div class="duo-hud-stats">
-        <button class="mob-install-btn" id="btnMobInstall" onclick="openInstallModal()" title="Cài App NEXA lên điện thoại">📲 Cài</button>
+        <button class="mob-install-btn" id="btnMobInstall" onclick="openInstallModal()" title="Cài App NEXA lên điện thoại"><i data-nx-icon="download" data-nx-size="13"></i> Cài</button>
         <button class="hud-stat streak" onclick="DuoStreak.openModal()" title="Hội Chuỗi VIP">
-          <svg class="hud-svg" viewBox="0 0 24 24"><path fill="#F59E0B" d="M12.5 2C12.5 2 18 6.8 18 13a6 6 0 1 1-12 0c0-2.5 1.2-5 2.8-6.8 0 0 .2 2.2 1.7 2.8C10.5 6.4 12.5 2 12.5 2z"/></svg>
+          <i data-nx-icon="flame" data-nx-size="15"></i>
           <span class="js-streak">1</span>
         </button>
         <button class="hud-stat gems" onclick="switchTab('shop')" title="Xu Tri Thức">
-          <svg class="hud-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="#F59E0B"/><circle cx="12" cy="12" r="6.5" fill="#FBBF24"/></svg>
+          <i data-nx-icon="coins" data-nx-size="15"></i>
           <span class="js-gems">500</span>
         </button>
       </div>
@@ -122,7 +122,7 @@
                 <div class="hub-progress-row"><span>Đã hoàn thành</span><strong id="hubProgressText">0 / 0</strong></div>
                 <div class="hub-progress-track"><div class="hub-progress-fill" id="hubProgressFill"></div></div>
               </div>
-              <button class="duo-btn duo-btn-white" id="btnRandomExam">🎲 Bốc đề ngẫu nhiên</button>
+              <button class="duo-btn duo-btn-white" id="btnRandomExam"><i data-nx-icon="shuffle" data-nx-size="15"></i> Bốc đề ngẫu nhiên</button>
             </div>
           </div>
 
@@ -132,7 +132,7 @@
           <div class="filter-bar-clean">
             <div class="filter-top-row">
               <div class="filter-search-wrap">
-                <span>🔍</span>
+                <i data-nx-icon="search" data-nx-size="15"></i>
                 <input type="text" id="mSearch" class="filter-input-bare" placeholder="Tìm tên trường, Sở GD, tỉnh thành (VD: Hà Nội, Nghệ An, Ninh Bình)..." />
               </div>
               <div class="filter-actions-right">
@@ -224,15 +224,15 @@
       </section>
     </main>
 
-    <!-- Mobile Floating Glass Pill Bottom Dock -->
+    <!-- Mobile Floating Bottom Dock -->
     <nav class="duo-bottom-nav" id="duoBottomNav">
-      <button class="bnav-btn active" data-tab="learn" onclick="switchTab('learn')"><span>🏠</span><small>Học</small></button>
-      <button class="bnav-btn" data-tab="bank" onclick="switchTab('bank')"><span>📚</span><small>Đề</small></button>
-      <button class="bnav-btn" data-tab="dgnl" onclick="switchTab('dgnl')"><span>🧠</span><small>ĐGNL</small></button>
-      <button class="bnav-btn bnav-scan" data-tab="scanner" onclick="DuoScanner.open()"><span>📸</span><small>Scan</small></button>
-      <button class="bnav-btn" data-tab="created" onclick="switchTab('created')"><span>📂</span><small>Đề tạo</small></button>
-      <button class="bnav-btn" data-tab="games" onclick="switchTab('games')"><span>🎮</span><small>Game</small></button>
-      <button class="bnav-btn" data-tab="profile" onclick="switchTab('profile')"><span>👤</span><small>Hồ sơ</small></button>
+      <button class="bnav-btn active" data-tab="learn" onclick="switchTab('learn')"><span><i data-nx-icon="home" data-nx-size="17"></i></span><small>Học</small></button>
+      <button class="bnav-btn" data-tab="bank" onclick="switchTab('bank')"><span><i data-nx-icon="library" data-nx-size="17"></i></span><small>Đề</small></button>
+      <button class="bnav-btn" data-tab="dgnl" onclick="switchTab('dgnl')"><span><i data-nx-icon="brain" data-nx-size="17"></i></span><small>ĐGNL</small></button>
+      <button class="bnav-btn bnav-scan" data-tab="scanner" onclick="DuoScanner.open()"><span><i data-nx-icon="camera" data-nx-size="17"></i></span><small>Scan</small></button>
+      <button class="bnav-btn" data-tab="created" onclick="switchTab('created')"><span><i data-nx-icon="folder" data-nx-size="17"></i></span><small>Đề tạo</small></button>
+      <button class="bnav-btn" data-tab="games" onclick="switchTab('games')"><span><i data-nx-icon="gamepad-2" data-nx-size="17"></i></span><small>Game</small></button>
+      <button class="bnav-btn" data-tab="profile" onclick="switchTab('profile')"><span><i data-nx-icon="user" data-nx-size="17"></i></span><small>Hồ sơ</small></button>
     </nav>
   </div>
 
@@ -487,6 +487,7 @@
   <script src="data/dgnl-logic.js?v=10"></script>
   <script src="data/dgnl-subjects.js?v=8"></script>
   <script src="data/mined-theory.js?v=13"></script>
+  <script src="js/nx-icons.js?v=42"></script>
   <script src="js/duo-sound.js"></script>
   <script src="js/duo-mascot.js?v=35"></script>
   <script src="js/duo-state.js?v=35"></script>
@@ -498,9 +499,9 @@
   <script src="js/duo-blitz.js?v=36"></script>
   <script src="js/duo-streak.js?v=35"></script>
   <script src="js/games/arcade-core.js?v=35"></script>
-  <script src="js/duo-scanner.js?v=41"></script>
-  <script src="js/nexa-tutorial.js?v=41"></script>
-  <script src="js/nexa-bugreport.js?v=41"></script>
-  <script src="app.js?v=41"></script>
+  <script src="js/duo-scanner.js?v=42"></script>
+  <script src="js/nexa-tutorial.js?v=42"></script>
+  <script src="js/nexa-bugreport.js?v=42"></script>
+  <script src="app.js?v=42"></script>
 </body>
 </html>

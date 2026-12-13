@@ -445,7 +445,7 @@ function renderResumeSessionBannerHtml() {
   const minsAgo = Math.max(1, Math.round((Date.now() - ptr.savedAt) / 60000));
   const timeStr = minsAgo < 60 ? `${minsAgo} phút trước` : `${Math.round(minsAgo / 60)} giờ trước`;
   return `
-    <div id="resumeSessionBanner" style="padding:14px 18px;border-radius:18px;background:linear-gradient(135deg,color-mix(in srgb,var(--nx-primary) 12%,var(--surface)),color-mix(in srgb,var(--duo-gold) 12%,var(--surface)));border:2px solid var(--nx-primary);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;box-shadow:0 8px 22px rgba(79,70,229,0.14);">
+    <div id="resumeSessionBanner" class="nx-resume-banner">
       <div style="min-width:0;flex:1;">
         <div style="font-size:11px;font-weight:900;color:var(--nx-primary);letter-spacing:.05em;">🔄 KHÔI PHỤC BÀI LÀM DỞ (${timeStr})</div>
         <div style="font-family:var(--font-head);font-size:16px;font-weight:900;color:var(--text-strong);margin-top:2px;">${ptr.title || 'Đề thi NEXA'}</div>
@@ -1458,7 +1458,7 @@ async function renderUserCommunityBank() {
     subRow.innerHTML = subjects.map(s =>
       `<button class="subtab-btn ${userBankSubFilter === s ? 'active' : ''}" onclick="setUserBankFilter('${s.replace(/'/g, "\\'")}')">${s === 'all' ? `Tất cả (${exams.length})` : s}</button>`
     ).join('') + `
-      <input type="text" class="filter-input-bare" style="margin-left:auto;max-width:240px;padding:6px 12px;border:1.5px solid var(--border);border-radius:10px;background:var(--surface);" placeholder="🔍 Tìm đề / tác giả..." value="${userBankSearch.replace(/"/g, '&quot;')}" oninput="setUserBankSearch(this.value)" />`;
+      <input type="text" class="filter-input-bare" style="margin-left:auto;max-width:240px;padding:6px 12px;border:1.5px solid var(--border);border-radius:10px;background:var(--surface);" placeholder="Tìm đề / tác giả..." value="${userBankSearch.replace(/"/g, '&quot;')}" oninput="setUserBankSearch(this.value)" />`;
   }
 
   if (!filtered.length) {
@@ -1479,7 +1479,7 @@ async function renderUserCommunityBank() {
     const best = Store.getBest(ex.id);
     const dt = ex.createdAt ? new Date(ex.createdAt).toLocaleDateString('vi-VN') : '';
     return `
-      <div class="exam-card ${isDone ? 'is-done' : ''}" style="border-left:4px solid var(--nx-primary);">
+      <div class="exam-card ${isDone ? 'is-done' : ''}">
         <div class="exam-card-head">
           <div class="exam-card-tags">
             <span class="tag tag-purple">${ex.subject || 'Tổng hợp'}</span>
@@ -2003,7 +2003,7 @@ function renderDgnlHub() {
         <h3 style="font-size:17px;font-weight:900;color:var(--text-strong);margin-bottom:10px;">${g}</h3>
         <div class="exam-grid-3">
           ${pools.filter(p => p.group === g).map(p => `
-            <div class="exam-card" style="border-left:5px solid ${p.color};">
+            <div class="exam-card">
               <div class="exam-card-head">
                 <div class="exam-card-tags">
                   <span class="tag tag-purple">${p.icon} ${p.name}</span>
@@ -2443,7 +2443,7 @@ function renderProfileView() {
             🛡️ Lỗi cần vá (Admin)
           </button>
           <button class="duo-btn duo-btn-blue duo-btn-sm" onclick="forceUpdateApp()">
-            🔄 Cập nhật bản mới (v41)
+            🔄 Cập nhật bản mới (v42)
           </button>
         </div>
         ${window.DuoWidget ? DuoWidget.renderNotifSettingsHtml() : ''}

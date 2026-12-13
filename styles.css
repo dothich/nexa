@@ -5,12 +5,12 @@
 
   --bg: #f8fafc;
   --surface: #ffffff;
-  --surface-soft: #f1f5f9;
+  --surface-soft: #f4f6f9;
   --text: #1e293b;
   --text-strong: #0f172a;
   --text-muted: #64748b;
-  --border: #e2e8f0;
-  --border-strong: #cbd5e1;
+  --border: rgba(15, 23, 42, 0.09);
+  --border-strong: rgba(15, 23, 42, 0.17);
 
   /* NEXA Semantic Palette (Electric Indigo + Amber Gold + Emerald + Rose) */
   --nx-primary: #4f46e5;
@@ -41,20 +41,20 @@
   --accent: #f59e0b;
   --danger: #f43f5e;
   --warn: #f59e0b;
-  --radius: 16px;
-  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.05), 0 8px 24px rgba(15, 23, 42, 0.04);
-  --shadow-lift: 0 10px 28px rgba(79, 70, 229, 0.14);
+  --radius: 10px;
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-lift: 0 4px 12px rgba(15, 23, 42, 0.07);
 }
 
 [data-theme="dark"] {
-  --bg: #0b0f1a;
-  --surface: #111827;
-  --surface-soft: #172033;
+  --bg: #0c1018;
+  --surface: #131824;
+  --surface-soft: #1a2130;
   --text: #e2e8f0;
   --text-strong: #f8fafc;
   --text-muted: #94a3b8;
-  --border: rgba(148, 163, 184, 0.16);
-  --border-strong: rgba(129, 140, 248, 0.34);
+  --border: rgba(148, 163, 184, 0.13);
+  --border-strong: rgba(148, 163, 184, 0.24);
 
   --nx-primary: #6366f1;
   --nx-primary-dark: #4f46e5;
@@ -93,60 +93,55 @@ button { cursor: pointer; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  padding: 10px 18px;
-  border-radius: 12px;
-  border: 1.5px solid var(--border);
+  gap: 6px;
+  padding: 8px 15px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text-strong);
   font-size: 13.5px;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
-  transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
   user-select: none;
 }
-.duo-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(15, 23, 42, 0.1); }
-.duo-btn:active:not(:disabled) { transform: translateY(0); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08); }
+.duo-btn:hover:not(:disabled) { transform: translateY(-0.5px); box-shadow: 0 3px 8px rgba(15, 23, 42, 0.07); }
+.duo-btn:active:not(:disabled) { transform: translateY(0); box-shadow: none; }
 .duo-btn:focus-visible { outline: 2px solid var(--nx-primary); outline-offset: 2px; }
 .duo-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-.duo-btn-sm { padding: 7px 13px; font-size: 12.5px; border-radius: 10px; }
-.duo-btn-lg { padding: 12px 24px; font-size: 14.5px; border-radius: 13px; min-width: 144px; font-weight: 800; }
+.duo-btn-sm { padding: 6px 11px; font-size: 12.5px; border-radius: 6px; }
+.duo-btn-lg { padding: 10px 20px; font-size: 14px; border-radius: 8px; min-width: 136px; font-weight: 700; }
 
-.duo-btn-green { background: linear-gradient(135deg, #4f46e5, #6366f1); border-color: #4f46e5; color: #fff; box-shadow: 0 4px 14px rgba(79, 70, 229, 0.28); }
-.duo-btn-green:hover:not(:disabled) { box-shadow: 0 8px 22px rgba(79, 70, 229, 0.36); }
-.duo-btn-blue { background: #0f172a; border-color: #1e293b; color: #fff; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2); }
-[data-theme="dark"] .duo-btn-blue { background: #312e81; border-color: #4f46e5; color: #e0e7ff; }
-.duo-btn-gold { background: linear-gradient(135deg, #f59e0b, #fbbf24); border-color: #d97706; color: #1c1917; font-weight: 800; box-shadow: 0 4px 14px rgba(245, 158, 11, 0.26); }
-.duo-btn-red { background: #f43f5e; border-color: #e11d48; color: #fff; box-shadow: 0 4px 12px rgba(244, 63, 94, 0.25); }
-.duo-btn-white { background: #fff; border-color: rgba(255, 255, 255, 0.85); color: #0f172a; }
-.duo-btn-ghost { background: var(--surface); color: var(--text-muted); border-color: var(--border); }
-.duo-btn-ghost:hover:not(:disabled) { background: var(--surface-soft); color: var(--text-strong); border-color: var(--border-strong); }
+.duo-btn-green { background: #4f46e5; border-color: #4f46e5; color: #fff; box-shadow: 0 1px 2px rgba(79, 70, 229, 0.22); }
+.duo-btn-green:hover:not(:disabled) { background: #4338ca; border-color: #4338ca; box-shadow: 0 3px 10px rgba(79, 70, 229, 0.26); }
+.duo-btn-blue { background: #0f172a; border-color: #0f172a; color: #fff; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.16); }
+.duo-btn-blue:hover:not(:disabled) { background: #1e293b; border-color: #1e293b; }
+[data-theme="dark"] .duo-btn-blue { background: #272f45; border-color: rgba(148, 163, 184, 0.25); color: #f1f5f9; }
+.duo-btn-gold { background: #f59e0b; border-color: #d97706; color: #1c1917; font-weight: 700; box-shadow: 0 1px 2px rgba(245, 158, 11, 0.18); }
+.duo-btn-red { background: #e11d48; border-color: #e11d48; color: #fff; box-shadow: 0 1px 2px rgba(225, 29, 72, 0.18); }
+.duo-btn-white { background: #fff; border-color: rgba(15, 23, 42, 0.12); color: #0f172a; }
+.duo-btn-ghost { background: var(--surface); color: var(--text-muted); border-color: var(--border); box-shadow: none; }
+.duo-btn-ghost:hover:not(:disabled) { background: var(--surface-soft); color: var(--text-strong); border-color: var(--border-strong); box-shadow: none; }
 
-/* ==================== NEXA COMMAND CENTER SHELL (GLASS TOPBAR + CENTERED CANVAS) ==================== */
+/* ==================== NEXA COMMAND CENTER SHELL (CLEAN STUDIO TOPBAR) ==================== */
 .nx-shell {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background:
-    radial-gradient(circle at 12% 0%, rgba(79, 70, 229, 0.06), transparent 36%),
-    radial-gradient(circle at 88% 4%, rgba(245, 158, 11, 0.05), transparent 32%),
-    var(--bg);
+  background: var(--bg);
 }
 [data-theme="dark"] .nx-shell {
-  background:
-    radial-gradient(circle at 15% 0%, rgba(99, 102, 241, 0.16), transparent 38%),
-    radial-gradient(circle at 85% 4%, rgba(245, 158, 11, 0.08), transparent 30%),
-    var(--bg);
+  background: var(--bg);
 }
 .nx-topbar {
   position: sticky;
   top: 0;
   z-index: 45;
-  background: color-mix(in srgb, var(--surface) 84%, transparent);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1.5px solid var(--border);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
 }
 .nx-topbar-inner {
   max-width: 1280px;
@@ -1353,13 +1348,13 @@ button { cursor: pointer; }
 .short-input.ok { border-color: var(--duo-green); background: var(--duo-green-soft); }
 .short-input.err { border-color: var(--duo-red); background: var(--duo-red-soft); }
 
-.explain-box { margin-top: 14px; padding: 13px 16px; border-radius: 14px; background: var(--duo-blue-soft); border-left: 4px solid var(--duo-blue); font-size: 13.5px; font-family: 'Be Vietnam Pro', sans-serif; }
+.explain-box { margin-top: 12px; padding: 12px 14px; border-radius: 8px; background: var(--duo-blue-soft); border: 1px solid color-mix(in srgb, var(--duo-blue) 22%, var(--border)); font-size: 13.5px; font-family: 'Be Vietnam Pro', sans-serif; }
 .q-crop-frame { background: #fff; border: 2px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 14px; display: grid; gap: 6px; }
 .q-crop-canvas { width: 100%; height: auto; display: block; border-radius: 6px; }
 .q-crop-loading { padding: 24px; text-align: center; color: #64748b; font-size: 13px; font-weight: 700; }
 
 /* English Reading Passage */
-.passage-box { background: var(--surface-soft); border: 2px solid var(--border); border-left: 4px solid var(--duo-purple); border-radius: 14px; margin-bottom: 14px; overflow: hidden; }
+.passage-box { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 12px; overflow: hidden; }
 .passage-head { padding: 10px 14px; background: var(--duo-purple-soft); border-bottom: 1.5px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .passage-part { font-size: 11px; font-weight: 900; text-transform: uppercase; color: var(--duo-purple-dark); }
 .passage-title { font-size: 14.5px; font-weight: 900; color: var(--text-strong); }
@@ -3219,13 +3214,12 @@ html, body { overflow-x: clip; }
 }
 .nx-admin-bug-card {
   padding: 14px 16px;
-  border-radius: 14px;
+  border-radius: 8px;
   background: var(--surface);
-  border: 1.5px solid var(--border);
-  border-left: 5px solid #EF4444;
+  border: 1px solid var(--border);
 }
-.nx-admin-bug-card.status-in_progress { border-left-color: #F59E0B; }
-.nx-admin-bug-card.status-fixed { border-left-color: #10B981; opacity: .88; }
+.nx-admin-bug-card.status-in_progress { border-color: rgba(245, 158, 11, 0.45); }
+.nx-admin-bug-card.status-fixed { border-color: rgba(16, 185, 129, 0.4); opacity: .88; }
 
 @media (max-width: 768px) {
   .nx-fab-stack {
@@ -3343,4 +3337,200 @@ html, body { overflow-x: clip; }
     bottom: 72px;
     right: 10px;
   }
+}
+
+/* ==================== NEXA STUDIO PRECISION REFINEMENT (v42) ==================== */
+/* Lucide SVG icons aligned cleanly with typography */
+.nx-ic {
+  display: inline-block;
+  vertical-align: -0.17em;
+  flex-shrink: 0;
+  stroke-width: 1.85;
+}
+.duo-btn .nx-ic,
+.duo-nav-item .nx-ic,
+.bnav-btn .nx-ic,
+.tag .nx-ic,
+.nx-ico-btn .nx-ic,
+.nx-fab-btn .nx-ic {
+  vertical-align: middle;
+}
+.bnav-btn span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+}
+.bnav-btn span .nx-ic { width: 17px; height: 17px; }
+
+/* Resume Session Banner (clean 1px border, crisp 10px radius) */
+.nx-resume-banner {
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--nx-primary) 35%, var(--border));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-card);
+}
+
+/* Crisp Studio Border-Radius & Subtle 1px Borders across all containers */
+.duo-card,
+.modal-box,
+.hub-banner,
+.result-banner,
+.owl-widget-card,
+.nx-cmd-card,
+.smart-coach-card,
+.blitz-launcher-card,
+.scan-entry-card,
+.scan-dropzone,
+.scan-opt-card,
+.nx-sync-panel,
+.sidebar,
+.complete-card,
+.duo-feedback-sheet,
+.nx-metro-unit,
+.filter-bar-clean,
+.quiz-sticky-nav {
+  border-radius: 10px !important;
+  border-width: 1px !important;
+  box-shadow: var(--shadow-card);
+}
+
+.exam-card,
+.exam-row,
+.formula-card,
+.opt,
+.tf-row,
+.scan-solve-btn,
+.scan-thumb,
+.scan-key-box,
+.nx-metro-node,
+.game-card,
+.cd-tile,
+.stat-box,
+.cstat-box,
+.course-popover,
+.node-popover,
+.duo-short-inp,
+.auth-inp,
+.filter-select,
+.filter-search-wrap,
+.segmented,
+.view-toggle,
+.nx-sync-qr-wrap,
+.nx-short-unit-pill {
+  border-radius: 8px !important;
+  border-width: 1px !important;
+}
+
+.duo-nav-item,
+.duo-course-pill,
+.hud-stat,
+.nx-ico-btn,
+.mob-install-btn,
+.bank-sub-pill,
+.learn-course-chip,
+.hub-main-tab,
+.subtab-btn,
+.f-chip,
+.tag,
+.badge-num,
+.badge-lvl,
+.result-pill,
+.timer-chip,
+.p-item,
+.tf-btn,
+.nx-bug-cat-chip,
+.ow-mini-btn,
+.nx-unlimited-pill,
+.nx-mob-logo {
+  border-radius: 6px !important;
+  border-width: 1px !important;
+}
+
+.opt-letter {
+  border-radius: 6px !important;
+  border-width: 1px !important;
+}
+
+.duo-bottom-nav {
+  border-radius: 10px !important;
+  border-width: 1px !important;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.1) !important;
+}
+.bnav-btn {
+  border-radius: 7px !important;
+}
+
+/* Floating Action Buttons: crisp rounded square (10px) instead of bubbly circles */
+.nx-fab-btn,
+.nx-fab-admin {
+  border-radius: 10px !important;
+  border-width: 1px !important;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.12) !important;
+}
+.nx-fab-badge {
+  border-radius: 6px !important;
+}
+
+/* Strip leftover decorative thick left borders anywhere */
+.exam-card,
+.formula-card,
+.duo-card,
+.nx-admin-bug-card,
+.explain-box,
+.passage-box {
+  border-left-width: 1px !important;
+}
+
+/* Subtle, lighter divider lines */
+.exam-room-nav,
+.modal-head,
+.duo-mobile-top,
+.mobile-bar {
+  border-width: 1px !important;
+}
+.exam-foot,
+.formula-row,
+.q-footer {
+  border-top-width: 1px !important;
+}
+.smart-coach-card {
+  background: var(--surface) !important;
+  border-color: var(--border) !important;
+}
+.nx-sync-panel {
+  background: var(--surface-soft) !important;
+  border-color: color-mix(in srgb, var(--nx-primary) 30%, var(--border)) !important;
+}
+.nx-verify-mode-btn {
+  border-color: color-mix(in srgb, var(--nx-primary) 40%, var(--border)) !important;
+}
+.nx-verify-mode-btn.active {
+  border-color: var(--nx-primary) !important;
+  background: var(--nx-primary-soft) !important;
+  box-shadow: none !important;
+}
+.scan-solve-btn.active {
+  border-color: var(--nx-primary) !important;
+  background: var(--nx-primary-soft) !important;
+}
+.opt.selected {
+  border-color: var(--nx-primary) !important;
+  background: var(--nx-primary-soft) !important;
+}
+.opt.correct {
+  border-color: #10b981 !important;
+}
+.opt.wrong {
+  border-color: #f43f5e !important;
+}
+.p-item.current {
+  border-color: var(--nx-primary) !important;
 }

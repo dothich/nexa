@@ -66,12 +66,12 @@ window.NexaBugReport = (() => {
     stack.className = 'nx-fab-stack';
     stack.innerHTML = `
       <button type="button" id="nxFabAdminBtn" class="nx-fab-btn nx-fab-admin" onclick="NexaBugReport.openAdmin()" title="Khu vực Admin: Lỗi cần vá">
-        <span class="nx-fab-ico">🛡️</span>
+        <span class="nx-fab-ico">${window.nxIcon ? window.nxIcon('shield', 18) : 'Admin'}</span>
         <span class="nx-fab-lbl">Admin</span>
         <span id="nxFabAdminBadge" class="nx-fab-badge hidden">0</span>
       </button>
       <button type="button" id="nxFabBugBtn" class="nx-fab-btn nx-fab-bug" onclick="NexaBugReport.openReportModal()" title="Báo lỗi cho Admin sửa ngay">
-        <span class="nx-fab-ico">🐞</span>
+        <span class="nx-fab-ico">${window.nxIcon ? window.nxIcon('bug', 18) : 'Lỗi'}</span>
         <span class="nx-fab-lbl">Báo lỗi</span>
       </button>`;
     document.body.appendChild(stack);

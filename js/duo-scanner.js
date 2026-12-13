@@ -215,7 +215,7 @@ window.DuoScanner = (function () {
             <div style="font-family:var(--font-head);font-size:17px;font-weight:900;color:var(--text-strong);">📂 Lịch Sử Đề Đã Tạo (${all.length} đề)</div>
             <div style="font-size:12.5px;color:var(--text-muted);font-weight:600;">Mọi đề bạn đã scan đều lưu sẵn trên máy để mở ra làm lại bất cứ lúc nào!</div>
           </div>
-          ${all.length >= 3 ? `<input type="text" class="filter-input-bare" style="max-width:240px;padding:7px 12px;border:2px solid var(--border);border-radius:12px;background:var(--bg);" placeholder="🔍 Tìm tên đề đã tạo..." value="${historySearch.replace(/"/g, '&quot;')}" oninput="DuoScanner.setHistorySearch(this.value)" />` : ''}
+          ${all.length >= 3 ? `<input type="text" class="filter-input-bare" style="max-width:240px;padding:7px 12px;border:2px solid var(--border);border-radius:12px;background:var(--bg);" placeholder="Tìm tên đề đã tạo..." value="${historySearch.replace(/"/g, '&quot;')}" oninput="DuoScanner.setHistorySearch(this.value)" />` : ''}
         </div>
 
         ${!list.length ? `
@@ -393,7 +393,7 @@ window.DuoScanner = (function () {
 
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
         <div style="font-size:13.5px;font-weight:800;color:var(--text-muted);">Hiển thị ${list.length} / ${all.length} đề bạn đã tạo trên thiết bị này</div>
-        <input type="text" class="filter-input-bare" style="max-width:300px;width:100%;padding:9px 14px;border:1.5px solid var(--border);border-radius:12px;background:var(--surface);" placeholder="🔍 Tìm tên đề hoặc môn học..." value="${historySearch.replace(/"/g, '&quot;')}" oninput="DuoScanner.setHistorySearch(this.value)" />
+        <input type="text" class="filter-input-bare" style="max-width:300px;width:100%;padding:9px 14px;border:1.5px solid var(--border);border-radius:12px;background:var(--surface);" placeholder="Tìm tên đề hoặc môn học..." value="${historySearch.replace(/"/g, '&quot;')}" oninput="DuoScanner.setHistorySearch(this.value)" />
       </div>
 
       ${!list.length ? `
