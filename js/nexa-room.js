@@ -389,6 +389,17 @@ window.NexaRoom = (function () {
         questions: incoming.exam?.questions || prevQs || []
       }
     };
+    if (launchedExam && roomState.status === 'lobby') {
+      // Chủ phòng vừa bấm "Tạo vòng mới" -> tự đưa tất cả thí sinh quay về Sảnh chờ!
+      launchedExam = false;
+      drawerOpen = false;
+      document.getElementById('nexaLiveRoomHud')?.classList.add('hidden');
+      const m = ensureModal();
+      m.classList.remove('hidden');
+      renderModal();
+      if (window.showToast) window.showToast(`Chủ phòng đã mở vòng thi mới cho phòng ${roomCode}!`);
+      return;
+    }
     if ((forceStart || roomState.status === 'running') && !launchedExam && roomState.exam.questions.length) {
       enterExamRoomFromState();
     } else {
@@ -401,16 +412,25 @@ window.NexaRoom = (function () {
     if (!roomState || !roomState.exam || !roomState.exam.questions.length) return;
     launchedExam = true;
     closeModal();
+    const elapsedSec = (roomState.startedAt && roomState.serverNow)
+      ? Math.max(0, Math.floor((roomState.serverNow - roomState.startedAt) / 1000))
+      : 0;
     if (window.launchInteractiveQuiz) {
       window.launchInteractiveQuiz({
         ...roomState.exam,
         id: `room_${roomCode}_${roomState.startedAt || 'live'}`,
         isLiveRoom: true,
-        roomCode
+        roomCode,
+        initialElapsedSec: elapsedSec
       });
     }
     renderLiveHud();
     if (window.showToast) window.showToast(`Phòng thi ${roomCode} đã bắt đầu! Chúc bạn đạt Top 1!`);
+  }
+
+  function onExamExit() {
+    if (!roomCode) return;
+    leaveRoom();
   }
 
   async function reportProgress(stats) {
@@ -694,6 +714,7 @@ window.NexaRoom = (function () {
     startMatch,
     resetMatch,
     leaveRoom,
+    onExamExit,
     reportProgress,
     toggleDrawer,
     openLeaderboardModal,

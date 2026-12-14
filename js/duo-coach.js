@@ -48,7 +48,8 @@ window.DuoCoach = (function () {
 
   function renderSmartCoachHtml() {
     const stats = computeSubjectScores();
-    const mistakes = window.DuoState ? window.DuoState.getMistakes() : [];
+    const srs = (window.DuoState && DuoState.getSrsStats) ? DuoState.getSrsStats() : { dueNow: 0, total: 0 };
+    const dueCount = Number(srs.dueNow ?? srs.due ?? 0);
     const s = window.DuoState ? window.DuoState.get() : { daily: { xp: 0 }, dailyGoal: 50 };
     const goalRem = Math.max(0, (s.dailyGoal || 50) - (s.daily?.xp || 0));
 
@@ -58,12 +59,12 @@ window.DuoCoach = (function () {
     let ctaText = '';
     let ctaAction = '';
 
-    if (mistakes.length >= 5) {
-      badge = '🛡️ ƯU TIÊN SỐ 1 • DIỆT CÂU SAI';
-      title = `Bạn đang có ${mistakes.length} câu từng làm nhầm!`;
-      desc = 'Ôn sạch Kho Câu Sai trước khi học bài mới giúp tăng tốc độ nhớ công thức gấp 2 lần.';
-      ctaText = '🔥 Diệt câu sai ngay (+35 XP)';
-      ctaAction = 'startMistakesDrill()';
+    if (dueCount >= 3) {
+      badge = '🛡️ ƯU TIÊN SỐ 1 • HỘP NHỚ SRS';
+      title = `Có ${dueCount} câu sai đã đến hạn ôn lại hôm nay!`;
+      desc = 'Ôn đúng nhịp ngắt quãng SRS (Hộp 0 → 1 → 2) giúp đẩy kiến thức sang trí nhớ dài hạn nhanh gấp đôi.';
+      ctaText = '🔥 Mở Hộp Nhớ SRS (+35 XP)';
+      ctaAction = 'openSrsModal()';
     } else {
       // Pick the subject with the lowest mastery score (preferring ones that have an incomplete next node)
       const sorted = [...stats].sort((a, b) => a.mastery - b.mastery);

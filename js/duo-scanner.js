@@ -5,7 +5,7 @@ window.DuoScanner = (function () {
   const API_KEY_STORE = 'd4c_gemini_user_key';
   const MAX_PHOTOS = 20;
   const TEXT_CHUNK_CHARS = 12000;
-  const PARALLEL_CONCURRENCY = 3; // Chạy song song 3 luồng chia đều ra 3 khóa API dự phòng!
+  const PARALLEL_CONCURRENCY = 2; // Chạy song song 2 luồng tối ưu cho Khóa Scan riêng #1 (tránh 429)
   const LETTERS = ['A', 'B', 'C', 'D'];
 
   let photos = [];   // { id, dataUrl, rot: 0|90|180|270, name, sourceTag?: 'PDF'|'PHONE' }
@@ -1999,7 +1999,7 @@ window.DuoScanner = (function () {
       <div class="scan-entry-card">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
           <div>
-            <div style="font-size:11px;font-weight:900;color:var(--duo-blue);letter-spacing:.05em;">📸 AI EXAM SCANNER • GEMINI 4 HYDROGEN (3 KHÓA DỰ PHÒNG)</div>
+            <div style="font-size:11px;font-weight:900;color:var(--duo-blue);letter-spacing:.05em;">📸 AI EXAM SCANNER • KÊNH SCAN RIÊNG (KHÓA #1)</div>
             <div style="font-family:var(--font-head);font-size:17px;font-weight:900;color:var(--text-strong);margin-top:2px;">Chụp ảnh hoặc tải File đề (PDF / Word / TXT) → Tạo đề thi tương tác ngay!</div>
             <div style="font-size:12.5px;font-weight:600;color:var(--text-muted);margin-top:2px;">Tự tách chuẩn Trắc nghiệm / Đúng-Sai / Trả lời ngắn, đặt tên &amp; lưu vào <b>Lịch sử đề tạo</b> để làm lại bất cứ lúc nào.</div>
           </div>

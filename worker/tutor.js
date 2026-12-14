@@ -1,6 +1,6 @@
 // ==================== NEXA AI TUTOR ENGINE (DEDICATED 2-KEY POOL: GEMINI_API_KEY_2 & GEMINI_API_KEY_3) ====================
 const GEMINI_INTERACTIONS_URL = 'https://generativelanguage.googleapis.com/v1/interactions';
-const TUTOR_MODELS = ['gemini-4-hydrogen', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
+const TUTOR_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-4-hydrogen'];
 
 const EXPLAIN_SCHEMA = {
   type: 'object',

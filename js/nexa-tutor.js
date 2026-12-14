@@ -16,6 +16,8 @@ window.NexaTutor = (function () {
 
   const ic = (name, sz = 15) => (window.nxIcon ? window.nxIcon(name, sz) : '');
   const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  // Bảo vệ thẻ HTML nhưng vẫn giữ nguyên toàn bộ công thức $...$ cho KaTeX auto-render
+  const safeMath = s => esc(s).replace(/\n/g, '<br>');
 
   function makeCacheKey(p) {
     const q = String(p.question || '').replace(/\s+/g, ' ').trim().slice(0, 140);
@@ -84,7 +86,7 @@ window.NexaTutor = (function () {
       explainHtml = `
         <div class="nx-guide-summary">
           <div style="font-size:11px;font-weight:900;text-transform:uppercase;color:var(--nx-primary);margin-bottom:4px;">Bản chất &amp; Kết luận nhanh</div>
-          <div>${r.summary}</div>
+          <div>${safeMath(r.summary)}</div>
         </div>
 
         ${(r.steps && r.steps.length) ? `
@@ -94,7 +96,7 @@ window.NexaTutor = (function () {
               ${r.steps.map((st, idx) => `
                 <div class="nx-tutor-step">
                   <span class="nx-tutor-step-num">${idx + 1}</span>
-                  <div style="min-width:0;flex:1;">${st}</div>
+                  <div style="min-width:0;flex:1;">${safeMath(st)}</div>
                 </div>`).join('')}
             </div>
           </div>` : ''}
@@ -102,19 +104,19 @@ window.NexaTutor = (function () {
         ${r.whyWrong ? `
           <div class="nx-tutor-box">
             <div style="font-size:11.5px;font-weight:800;color:var(--text-muted);margin-bottom:3px;">Phân tích lỗi hay nhầm</div>
-            <div style="font-size:13px;line-height:1.55;color:var(--text-strong);">${r.whyWrong}</div>
+            <div style="font-size:13px;line-height:1.55;color:var(--text-strong);">${safeMath(r.whyWrong)}</div>
           </div>` : ''}
 
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;">
           ${r.formulaTip ? `
             <div class="nx-guide-fitem">
               <div style="font-size:11px;font-weight:900;text-transform:uppercase;color:var(--nx-primary);margin-bottom:3px;">Công thức / Mẹo nhớ</div>
-              <div>${r.formulaTip}</div>
+              <div>${safeMath(r.formulaTip)}</div>
             </div>` : ''}
           ${r.trapNote ? `
             <div class="nx-guide-trap">
               <div style="font-size:11px;font-weight:900;text-transform:uppercase;color:#b45309;margin-bottom:3px;">Bẫy đề thi</div>
-              <div>${r.trapNote}</div>
+              <div>${safeMath(r.trapNote)}</div>
             </div>` : ''}
         </div>
 
@@ -147,7 +149,7 @@ window.NexaTutor = (function () {
             <span style="font-size:11.5px;font-weight:900;text-transform:uppercase;color:var(--nx-primary);letter-spacing:.04em;">Bài kiểm tra lại hiểu bài (Câu tương tự)</span>
             ${revealed ? `<span class="nx-m-pill ${chosen === sq.answer ? 'mastered' : 'weak'}">${chosen === sq.answer ? 'Chuẩn xác!' : `Đáp án đúng: ${LETTERS[sq.answer]}`}</span>` : ''}
           </div>
-          <div style="font-size:14px;font-weight:700;color:var(--text-strong);line-height:1.55;margin-bottom:10px;">${sq.question}</div>
+          <div style="font-size:14px;font-weight:700;color:var(--text-strong);line-height:1.55;margin-bottom:10px;">${safeMath(sq.question)}</div>
           <div style="display:grid;gap:7px;">
             ${(sq.options || []).map((opt, idx) => {
               let cls = 'opt';
@@ -158,13 +160,13 @@ window.NexaTutor = (function () {
               return `
                 <button type="button" class="${cls}" style="padding:9px 12px;font-size:13.5px;" ${revealed ? 'disabled' : ''} onclick="NexaTutor.answerSimilar(${idx})">
                   <span class="opt-letter">${LETTERS[idx]}</span>
-                  <span>${opt}</span>
+                  <span>${safeMath(opt)}</span>
                 </button>`;
             }).join('')}
           </div>
           ${revealed ? `
             <div class="explain-box" style="margin-top:10px;">
-              <strong>Lời giải câu tương tự:</strong> ${sq.explain || ''}
+              <strong>Lời giải câu tương tự:</strong> ${safeMath(sq.explain || '')}
             </div>` : ''}
         </div>`;
     }
@@ -175,7 +177,7 @@ window.NexaTutor = (function () {
           <div style="font-size:11px;font-weight:800;color:var(--text-muted);margin-bottom:3px;">
             ${esc(activePayload.subject || 'THPT 12')}${activePayload.correctAnswer ? ` • Đáp án đúng: ${esc(activePayload.correctAnswer)}` : ''}${activePayload.userAnswer ? ` • Bạn chọn: ${esc(activePayload.userAnswer)}` : ''}
           </div>
-          <div style="font-size:13px;font-weight:600;color:var(--text-strong);line-height:1.5;">${qSnippet}</div>
+          <div style="font-size:13px;font-weight:600;color:var(--text-strong);line-height:1.5;">${safeMath(qSnippet)}</div>
         </div>
         ${explainHtml}
         ${similarHtml}

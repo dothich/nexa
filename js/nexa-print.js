@@ -49,8 +49,9 @@ window.NexaPrint = (function () {
       return;
     }
     currentExam = { ...exam, questions: textQs };
-    const body = document.getElementById('nexaPrintBody');
     ensureModal().classList.remove('hidden');
+    const body = document.getElementById('nexaPrintBody');
+    if (!body) return;
 
     const mcqC = textQs.filter(q => q.qType === 'mcq').length;
     const tfC = textQs.filter(q => q.qType === 'tf').length;

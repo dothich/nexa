@@ -2765,7 +2765,7 @@ function renderProfileView() {
             🛡️ Lỗi cần vá (Admin)
           </button>
           <button class="duo-btn duo-btn-blue duo-btn-sm" onclick="forceUpdateApp()">
-            🔄 Cập nhật bản mới (v44)
+            🔄 Cập nhật bản mới (v45)
           </button>
         </div>
         ${window.DuoWidget ? DuoWidget.renderNotifSettingsHtml() : ''}
@@ -2900,9 +2900,12 @@ function launchInteractiveQuiz(cfg) {
   quizState.flags = {};
   quizState.submitted = false;
   quizState.mode = 'exam'; // Mặc định vào bài thi luôn là Phòng thi 50p (hoặc timeLimit của đề)
-  quizState.seconds = 0;
   quizState.limitSeconds = (cfg.timeLimit || 50) * 60;
+  quizState.seconds = Math.min(Math.max(0, Number(cfg.initialElapsedSec) || 0), Math.max(0, quizState.limitSeconds - 5));
   passageCollapsed = false;
+  if (!cfg.isLiveRoom) {
+    document.getElementById('nexaLiveRoomHud')?.classList.add('hidden');
+  }
 
   const examBtn = document.querySelector('#modeSwitch button[data-mode="exam"]');
   if (examBtn) examBtn.textContent = `⏱️ Phòng thi ${cfg.timeLimit || 50}p`;
@@ -3256,7 +3259,7 @@ function submitQuiz() {
       if (typeof q.answer !== 'number') return; // Unkeyed scanned question
       const w = isMoet ? 0.25 : 0.5;
       maxPts += w;
-      if (quizState.answers[q.uid] === q.answer) { pts += w; correct++; } else { wrong++; DuoState.recordMistake(q, quizState.exam.subject); }
+      if (quizState.answers[q.uid] === q.answer) { pts += w; correct++; } else { wrong++; DuoState.recordMistake(q, quizState.exam.subject, quizState.exam.title); }
     } else if (q.qType === 'tf') {
       const keyedItems = (q.items || []).filter(it => typeof it.answer === 'boolean');
       if (!keyedItems.length) return; // Unkeyed scanned TF
@@ -3266,12 +3269,12 @@ function submitQuiz() {
       let r = 0;
       (q.items || []).forEach((it, i) => { if (typeof it.answer === 'boolean' && obj[i] === it.answer) r++; });
       pts += tfTable[Math.min(4, r)] * w;
-      if (r === keyedItems.length) correct++; else { wrong++; DuoState.recordMistake(q, quizState.exam.subject); }
+      if (r === keyedItems.length) correct++; else { wrong++; DuoState.recordMistake(q, quizState.exam.subject, quizState.exam.title); }
     } else {
       if (!String(q.answer || '').trim()) return; // Unkeyed scanned short answer
       const w = isSci ? 0.25 : 0.5;
       maxPts += w;
-      if (checkShortAnswer(q, quizState.answers[q.uid])) { pts += w; correct++; } else { wrong++; DuoState.recordMistake(q, quizState.exam.subject); }
+      if (checkShortAnswer(q, quizState.answers[q.uid])) { pts += w; correct++; } else { wrong++; DuoState.recordMistake(q, quizState.exam.subject, quizState.exam.title); }
     }
   });
 
@@ -3498,6 +3501,9 @@ window.addEventListener('popstate', () => {
   } else if (activeScreen === 'lesson') {
     duoLesson.active = false;
   }
+  if (quizState.exam?.isLiveRoom && window.NexaRoom?.onExamExit) {
+    NexaRoom.onExamExit();
+  }
   setScreen('shell');
   updateAllHUD();
   if (activeTab === 'learn') renderLearnPath();
@@ -3714,7 +3720,10 @@ setInterval(() => {
 document.getElementById('btnLessonClose').addEventListener('click', () => {
   if (confirm('Thoát bài học hiện tại? Tiến độ bài này sẽ chưa được lưu.')) {
     duoLesson.active = false;
-    setScreen('shell');
+    if (quizState.exam?.isLiveRoom && window.NexaRoom?.onExamExit) {
+    NexaRoom.onExamExit();
+  }
+  setScreen('shell');
     updateAllHUD();
   }
 });
@@ -3722,6 +3731,9 @@ document.getElementById('btnLessonCheck').addEventListener('click', () => checkD
 document.getElementById('btnLessonSkip').addEventListener('click', () => checkDuoAnswer(true));
 document.getElementById('btnLessonNext').addEventListener('click', nextDuoLessonStep);
 document.getElementById('btnCompleteDone').addEventListener('click', () => {
+  if (quizState.exam?.isLiveRoom && window.NexaRoom?.onExamExit) {
+    NexaRoom.onExamExit();
+  }
   setScreen('shell');
   renderLearnPath();
   updateAllHUD();
@@ -3743,6 +3755,9 @@ document.getElementById('btnExamExit').addEventListener('click', () => {
     }
     saveQuizDraft();
     clearActiveQuizPointer();
+  }
+  if (quizState.exam?.isLiveRoom && window.NexaRoom?.onExamExit) {
+    NexaRoom.onExamExit();
   }
   setScreen('shell');
   updateAllHUD();
