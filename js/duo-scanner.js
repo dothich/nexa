@@ -256,6 +256,7 @@ window.DuoScanner = (function () {
                   <div style="display:flex;gap:8px;flex-wrap:wrap;">
                     <button class="duo-btn duo-btn-green duo-btn-sm" style="flex:1;" onclick="DuoScanner.launchSaved('${ex.id}')">🚀 Vào làm lại ngay</button>
                     <button class="duo-btn duo-btn-blue duo-btn-sm" onclick="DuoScanner.openVerifyForExam('${ex.id}')" title="Dò mạng & kiểm chứng lại đề + đáp án">🎯 Chuẩn xác</button>
+                    <button class="duo-btn duo-btn-ghost duo-btn-sm" onclick="NexaPrint && NexaPrint.openForCommunityId('${ex.id}')" title="In / Xuất PDF sạch">📄 In PDF</button>
                     <button class="duo-btn duo-btn-ghost duo-btn-sm" onclick="DuoScanner.renameSaved('${ex.id}')">✏️ Đổi tên</button>
                     <button class="duo-btn duo-btn-ghost duo-btn-sm" style="color:var(--duo-red);" onclick="DuoScanner.deleteSaved('${ex.id}')">🗑️ Xóa</button>
                   </div>
@@ -319,6 +320,7 @@ window.DuoScanner = (function () {
       solveAnswers: !!ex.solveAnswers,
       author: ex.author || getCurrentAuthorName(),
       questionCount: (ex.questions || []).length,
+      verified: !!ex.verified || (ex.questions || []).some(q => q && q.verified),
       createdAt: ex.createdAt || Date.now(),
       isLocal: true
     }));
@@ -432,6 +434,7 @@ window.DuoScanner = (function () {
                 <div class="exam-card-actions" style="display:flex;gap:6px;flex-wrap:wrap;">
                   <button class="duo-btn duo-btn-green duo-btn-sm" style="flex:1;" onclick="DuoScanner.launchSaved('${ex.id}')">🚀 Vào phòng thi</button>
                   <button class="duo-btn duo-btn-blue duo-btn-sm" onclick="DuoScanner.openVerifyForExam('${ex.id}')" title="Chạy Chuẩn xác đề (tra mạng & vá lỗi)">🎯 Chuẩn xác</button>
+                  <button class="duo-btn duo-btn-ghost duo-btn-sm" onclick="NexaPrint && NexaPrint.openForCommunityId('${ex.id}')" title="In / Xuất PDF sạch">📄</button>
                   <button class="duo-btn duo-btn-ghost duo-btn-sm" onclick="DuoScanner.renameSaved('${ex.id}')" title="Đổi tên đề">✏️</button>
                   <button class="duo-btn duo-btn-ghost duo-btn-sm" style="color:var(--duo-red);" onclick="DuoScanner.deleteSaved('${ex.id}')" title="Xóa đề">🗑️</button>
                 </div>
@@ -1799,6 +1802,9 @@ window.DuoScanner = (function () {
             <button type="button" class="duo-btn duo-btn-blue duo-btn-sm" onclick="DuoScanner.verifyDraftExam()" ${verifying ? 'disabled' : ''}>
               ${verifying ? '⏳ Đang chuẩn xác đề...' : (draftExam.verified ? '🔁 Chạy Chuẩn xác lại lần nữa' : '🎯 Chuẩn xác đề ngay (Tra mạng & Vá lỗi 2 lớp)')}
             </button>
+            <button type="button" class="duo-btn duo-btn-ghost duo-btn-sm" onclick="DuoScanner.printDraft()" ${verifying ? 'disabled' : ''}>
+              📄 In / Xuất PDF
+            </button>
             ${suspectC ? `<span style="font-size:12px;font-weight:800;color:var(--duo-orange-dark);">👆 Nên bấm nút này để AI tự tìm đề gốc &amp; sửa sạch ${suspectC} câu nghi ngờ!</span>` : ''}
           </div>
         </div>
@@ -2044,6 +2050,7 @@ window.DuoScanner = (function () {
     startScan,
     verifyDraftExam,
     openVerifyForExam,
+    printDraft: () => { if (draftExam && window.NexaPrint) NexaPrint.openPrintModal(draftExam); },
     startEditQuestion,
     cancelEditQuestion,
     saveEditQuestion,

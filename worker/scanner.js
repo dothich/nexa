@@ -585,19 +585,16 @@ function parseJsonRobust(rawText) {
 }
 
 function collectRotatedKeys(body, env) {
+  // Tách riêng hoàn toàn: Scanner CHỈ dùng Khóa API #1 (GEMINI_API_KEY) + customApiKey nếu người dùng tự nhập.
+  // Khóa #2 và #3 được dành riêng 100% cho AI Tutor để không bao giờ tranh quota với Scan đề!
   const keyCandidates = [
     String(body.customApiKey || '').trim(),
-    String(env.GEMINI_API_KEY || '').trim(),
-    String(env.GEMINI_API_KEY_2 || '').trim(),
-    String(env.GEMINI_API_KEY_3 || '').trim()
+    String(env.GEMINI_API_KEY || '').trim()
   ].filter(Boolean);
   const apiKeys = [...new Set(keyCandidates)];
-  const prefSlot = Number.isInteger(body.preferredKeySlot) && apiKeys.length
-    ? Math.abs(body.preferredKeySlot) % apiKeys.length
-    : 0;
-  const rotatedKeys = apiKeys.map((_, idx) => ({
-    key: apiKeys[(idx + prefSlot) % apiKeys.length],
-    keySlot: ((idx + prefSlot) % apiKeys.length) + 1
+  const rotatedKeys = apiKeys.map((key, idx) => ({
+    key,
+    keySlot: idx + 1
   }));
   return { apiKeys, rotatedKeys };
 }

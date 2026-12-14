@@ -79,9 +79,10 @@
       streakFreeze: 1,
       boostUntil: 0,
       completedNodes: {},   // nodeId -> { count, bestXp, at }
+      nodeMastery: {},      // nodeId -> { attempts, totalQ, rightQ, bestAcc, lastAcc, score, updatedAt }
       legendaryNodes: {},   // nodeId -> { at }
       claimedChests: {},    // chestId -> true
-      mistakes: [],         // [{ uid, qType, question, options, answer, items, accept, explain, subject, addedAt }]
+      mistakes: [],         // [{ uid, qType, question, options, answer, items, accept, explain, subject, lessonTitle, box, failCount, nextReviewAt, addedAt }]
       mistakesFixed: 0,
       dailyGoal: 50,        // 50 | 100 | 200
       lastStreakCeleb: '',  // 'YYYY-MM-DD'
@@ -219,38 +220,139 @@
       return { finalXp, mult, gems, shouldCelebrateStreak, state: s };
     },
 
-    recordMistake(q, subject = 'Lớp 12') {
+    recordNodeMastery(nodeId, rightCount, totalCount) {
+      if (!nodeId || !totalCount) return null;
+      const s = load();
+      if (!s.nodeMastery || typeof s.nodeMastery !== 'object') s.nodeMastery = {};
+      const acc = Math.max(0, Math.min(100, Math.round((rightCount / totalCount) * 100)));
+      const prev = s.nodeMastery[nodeId] || { attempts: 0, totalQ: 0, rightQ: 0, bestAcc: 0, lastAcc: 0, score: 0 };
+      const bestAcc = Math.max(prev.bestAcc || 0, acc);
+      const score = prev.attempts === 0 ? acc : (acc === 100 ? 100 : Math.round(acc * 0.65 + bestAcc * 0.35));
+      s.nodeMastery[nodeId] = {
+        attempts: (prev.attempts || 0) + 1,
+        totalQ: (prev.totalQ || 0) + totalCount,
+        rightQ: (prev.rightQ || 0) + rightCount,
+        bestAcc,
+        lastAcc: acc,
+        score,
+        updatedAt: Date.now()
+      };
+      save(s);
+      return s.nodeMastery[nodeId];
+    },
+
+    getNodeMastery(nodeId) {
+      const s = load();
+      const m = s.nodeMastery && s.nodeMastery[nodeId];
+      if (!m) {
+        if (s.completedNodes && s.completedNodes[nodeId]) {
+          return { score: 80, attempts: s.completedNodes[nodeId].count || 1, lastAcc: 80, bestAcc: 80, status: 'mid' };
+        }
+        return { score: 0, attempts: 0, lastAcc: 0, bestAcc: 0, status: 'new' };
+      }
+      const status = m.score >= 85 ? 'mastered' : m.score >= 60 ? 'mid' : 'weak';
+      return { ...m, status };
+    },
+
+    recordMistake(q, subject = 'Lớp 12', lessonTitle = '') {
       if (!q || !q.question || (q.crops && q.crops.length)) return; // Chỉ lưu câu text/KaTeX để ôn độc lập được mọi lúc
       const s = load();
       if (!Array.isArray(s.mistakes)) s.mistakes = [];
       const uid = q.uid || ('m_' + q.question.slice(0, 32));
       const existsIdx = s.mistakes.findIndex(x => x.uid === uid);
+      const prevFail = existsIdx >= 0 ? (s.mistakes[existsIdx].failCount || 1) : 0;
       const item = {
-        uid, qType: q.qType || 'mcq', question: q.question,
-        options: q.options || null, answer: q.answer,
-        items: q.items || null, accept: q.accept || null,
-        explain: q.explain || '', subject, addedAt: Date.now()
+        uid,
+        qType: q.qType || 'mcq',
+        question: q.question,
+        options: q.options || null,
+        answer: q.answer,
+        items: q.items || null,
+        accept: q.accept || null,
+        unit: q.unit || '',
+        explain: q.explain || '',
+        subject: subject || q.subject || 'Lớp 12',
+        lessonTitle: q.lessonTitle || lessonTitle || '',
+        box: 0,
+        failCount: prevFail + 1,
+        nextReviewAt: Date.now(),
+        addedAt: Date.now()
       };
       if (existsIdx >= 0) s.mistakes[existsIdx] = item;
       else s.mistakes.unshift(item);
-      s.mistakes = s.mistakes.slice(0, 80);
+      s.mistakes = s.mistakes.slice(0, 120);
       save(s);
     },
 
-    resolveMistake(uid) {
+    reviewMistakeResult(uid, isCorrect) {
       const s = load();
-      if (!Array.isArray(s.mistakes)) return;
-      const before = s.mistakes.length;
-      s.mistakes = s.mistakes.filter(x => x.uid !== uid);
-      if (s.mistakes.length < before) {
-        s.mistakesFixed = (s.mistakesFixed || 0) + 1;
+      if (!Array.isArray(s.mistakes)) return { graduated: false, nextBox: 0 };
+      const idx = s.mistakes.findIndex(x => x.uid === uid);
+      if (idx < 0) return { graduated: false, nextBox: 0 };
+      const item = s.mistakes[idx];
+      const DAY_MS = 24 * 60 * 60 * 1000;
+      if (isCorrect) {
+        const nextBox = (item.box || 0) + 1;
+        // Chu kỳ nhớ: Box 0 (ngay) -> Box 1 (+1 ngày) -> Box 2 (+3 ngày) -> Box 3 (+7 ngày) -> Tốt nghiệp!
+        if (nextBox >= 3) {
+          s.mistakes.splice(idx, 1);
+          s.mistakesFixed = (s.mistakesFixed || 0) + 1;
+          save(s);
+          return { graduated: true, nextBox };
+        }
+        const intervals = { 1: 1 * DAY_MS, 2: 3 * DAY_MS };
+        item.box = nextBox;
+        item.nextReviewAt = Date.now() + (intervals[nextBox] || 1 * DAY_MS);
+        item.lastReviewedAt = Date.now();
         save(s);
+        const days = nextBox === 1 ? 1 : 3;
+        return { graduated: false, nextBox, box: nextBox, intervalDays: days, nextDays: days };
+      } else {
+        item.box = 0;
+        item.failCount = (item.failCount || 1) + 1;
+        item.nextReviewAt = Date.now();
+        item.lastReviewedAt = Date.now();
+        save(s);
+        return { graduated: false, nextBox: 0, box: 0, intervalDays: 0, nextDays: 0 };
       }
+    },
+
+    resolveMistake(uid) {
+      return this.reviewMistakeResult(uid, true);
     },
 
     getMistakes() {
       const s = load();
       return Array.isArray(s.mistakes) ? s.mistakes : [];
+    },
+
+    getDueMistakes(subjectFilter = 'all', includeUpcoming = false) {
+      const now = Date.now();
+      const all = this.getMistakes();
+      const bySub = subjectFilter && subjectFilter !== 'all'
+        ? all.filter(m => (m.subject || '').toLowerCase().includes(subjectFilter.toLowerCase()))
+        : all;
+      const filtered = includeUpcoming ? bySub : bySub.filter(m => (m.nextReviewAt || 0) <= now);
+      return filtered.sort((a, b) => (a.box || 0) - (b.box || 0) || (a.nextReviewAt || 0) - (b.nextReviewAt || 0));
+    },
+
+    getSrsStats() {
+      const now = Date.now();
+      const all = this.getMistakes();
+      const stats = { total: all.length, dueNow: 0, box0: 0, box1: 0, box2: 0, upcoming: 0, bySubject: {} };
+      for (const m of all) {
+        const b = m.box || 0;
+        const isDue = (m.nextReviewAt || 0) <= now;
+        if (isDue) stats.dueNow++;
+        else stats.upcoming++;
+        if (b === 0) stats.box0++;
+        else if (b === 1) stats.box1++;
+        else stats.box2++;
+        const sub = m.subject || 'Khác';
+        stats.bySubject[sub] = (stats.bySubject[sub] || 0) + 1;
+      }
+      stats.due = stats.dueNow;
+      return stats;
     },
 
     setDailyGoal(xpTarget) {

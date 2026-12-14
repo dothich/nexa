@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <link rel="stylesheet" href="styles.css?v=42">
+  <link rel="stylesheet" href="styles.css?v=44">
 </head>
 <body>
   <canvas id="confettiCanvas"></canvas>
@@ -122,7 +122,11 @@
                 <div class="hub-progress-row"><span>Đã hoàn thành</span><strong id="hubProgressText">0 / 0</strong></div>
                 <div class="hub-progress-track"><div class="hub-progress-fill" id="hubProgressFill"></div></div>
               </div>
-              <button class="duo-btn duo-btn-white" id="btnRandomExam"><i data-nx-icon="shuffle" data-nx-size="15"></i> Bốc đề ngẫu nhiên</button>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+                <button class="duo-btn duo-btn-blue" id="btnOpenLiveRoom" onclick="if(window.NexaRoom) NexaRoom.open('create')"><i data-nx-icon="swords" data-nx-size="15"></i> Phòng thi nhóm</button>
+                <button class="duo-btn duo-btn-blue" id="btnOpenBuilder" onclick="if(window.NexaBuilder) NexaBuilder.open(hubSubject==='user'?'toan':hubSubject)"><i data-nx-icon="sliders" data-nx-size="15"></i> Tạo đề theo bài</button>
+                <button class="duo-btn duo-btn-white" id="btnRandomExam"><i data-nx-icon="shuffle" data-nx-size="15"></i> Bốc đề ngẫu nhiên</button>
+              </div>
             </div>
           </div>
 
@@ -261,7 +265,10 @@
     <main class="lesson-stage">
       <div class="lesson-meta-row">
         <span class="lesson-kicker" id="lessonKicker">TRẠM LUYỆN NEXA</span>
-        <span class="lesson-counter" id="lessonCounter">Câu 1 / 10</span>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button class="duo-btn duo-btn-sm duo-btn-ghost" id="btnLessonReportQ" onclick="reportCurrentLessonQuestion()" title="Báo lỗi câu hỏi này cho Admin">Báo sai</button>
+          <span class="lesson-counter" id="lessonCounter">Câu 1 / 10</span>
+        </div>
       </div>
       <div id="lessonBody"></div>
     </main>
@@ -331,8 +338,9 @@
             <button data-mode="practice">Luyện tập</button>
           </div>
           <div class="timer-chip timer-chip-lg" id="timerBadge">⏱ <span id="timerText">50:00</span></div>
-          <button class="duo-btn duo-btn-sm duo-btn-blue hidden" id="btnVerifyActiveExam" title="Tra mạng &amp; kiểm chứng chuẩn xác lại đề này">🎯 Chuẩn xác</button>
-          <button class="duo-btn duo-btn-sm duo-btn-ghost" onclick="DuoCoach.toggleScratchpad()" title="Mở Bảng Nháp vẽ tay">✏️ Nháp</button>
+          <button class="duo-btn duo-btn-sm duo-btn-blue hidden" id="btnVerifyActiveExam" title="Tra mạng &amp; kiểm chứng chuẩn xác lại đề này">Chuẩn xác</button>
+          <button class="duo-btn duo-btn-sm duo-btn-ghost hidden" id="btnPrintActiveExam" title="Xuất đề A4 / In PDF">In PDF</button>
+          <button class="duo-btn duo-btn-sm duo-btn-ghost" onclick="DuoCoach.toggleScratchpad()" title="Mở Bảng Nháp vẽ tay">Nháp</button>
           <button class="duo-btn duo-btn-sm duo-btn-green" id="btnNavSubmit">Nộp bài</button>
         </div>
       </div>
@@ -476,7 +484,7 @@
   <script src="data/exams/english-index.js"></script>
   <script src="data/exams/dgnl-index.js"></script>
   <script src="data/math-formulas.js"></script>
-  <script src="data/math-theory.js"></script>
+  <script src="data/math-theory.js?v=43"></script>
   <script src="data/physics-formulas.js"></script>
   <script src="data/physics-theory.js"></script>
   <script src="data/chem-formulas.js"></script>
@@ -487,21 +495,26 @@
   <script src="data/dgnl-logic.js?v=10"></script>
   <script src="data/dgnl-subjects.js?v=8"></script>
   <script src="data/mined-theory.js?v=13"></script>
-  <script src="js/nx-icons.js?v=42"></script>
+  <script src="data/lesson-guides.js?v=43"></script>
+  <script src="js/nx-icons.js?v=43"></script>
   <script src="js/duo-sound.js"></script>
   <script src="js/duo-mascot.js?v=35"></script>
-  <script src="js/duo-state.js?v=35"></script>
+  <script src="js/duo-state.js?v=43"></script>
   <script src="js/duo-cloud.js?v=7"></script>
   <script src="js/duo-challenge.js?v=35"></script>
-  <script src="js/duo-paths.js?v=35"></script>
+  <script src="js/duo-paths.js?v=43"></script>
   <script src="js/duo-coach.js?v=35"></script>
   <script src="js/duo-widget.js?v=35"></script>
   <script src="js/duo-blitz.js?v=36"></script>
   <script src="js/duo-streak.js?v=35"></script>
   <script src="js/games/arcade-core.js?v=35"></script>
-  <script src="js/duo-scanner.js?v=42"></script>
+  <script src="js/duo-scanner.js?v=43"></script>
+  <script src="js/nexa-builder.js?v=44"></script>
+  <script src="js/nexa-print.js?v=44"></script>
+  <script src="js/nexa-tutor.js?v=44"></script>
+  <script src="js/nexa-room.js?v=44"></script>
   <script src="js/nexa-tutorial.js?v=42"></script>
-  <script src="js/nexa-bugreport.js?v=42"></script>
-  <script src="app.js?v=42"></script>
+  <script src="js/nexa-bugreport.js?v=44"></script>
+  <script src="app.js?v=44"></script>
 </body>
 </html>

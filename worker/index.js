@@ -2,6 +2,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { sendWebPush } from './webpush.js';
 import { handleScanExam, handleVerifyExam } from './scanner.js';
+import { handleAiTutor } from './tutor.js';
 
 export class ScanProxyDO extends DurableObject {
   constructor(ctx, env) {
@@ -9,6 +10,57 @@ export class ScanProxyDO extends DurableObject {
     this.sockets = new Set();
     this.photos = null;
     this.seq = 0;
+    this.room = null;
+    this.roomLoaded = false;
+  }
+
+  async ensureRoomLoaded() {
+    if (this.roomLoaded) return;
+    this.roomLoaded = true;
+    const saved = await this.ctx.storage.get('live_room_v1');
+    if (saved && saved.expiresAt > Date.now()) {
+      this.room = saved;
+    } else {
+      this.room = null;
+    }
+  }
+
+  async persistLiveRoom() {
+    if (!this.room) return;
+    try {
+      this.room.expiresAt = Date.now() + 4 * 60 * 60 * 1000;
+      await this.ctx.storage.put('live_room_v1', this.room);
+    } catch {}
+  }
+
+  serializeRoom(includeQuestions = true) {
+    if (!this.room) return null;
+    const list = Object.values(this.room.participants || {}).sort((a, b) => {
+      if ((b.score || 0) !== (a.score || 0)) return (b.score || 0) - (a.score || 0);
+      if ((b.correctCount || 0) !== (a.correctCount || 0)) return (b.correctCount || 0) - (a.correctCount || 0);
+      if ((b.answeredCount || 0) !== (a.answeredCount || 0)) return (b.answeredCount || 0) - (a.answeredCount || 0);
+      return (a.elapsedSec || 99999) - (b.elapsedSec || 99999);
+    });
+    return {
+      code: this.room.code,
+      hostId: this.room.hostId,
+      hostName: this.room.hostName,
+      status: this.room.status,
+      createdAt: this.room.createdAt,
+      startedAt: this.room.startedAt,
+      serverNow: Date.now(),
+      peers: this.sockets.size,
+      exam: includeQuestions
+        ? this.room.exam
+        : {
+            id: this.room.exam?.id,
+            title: this.room.exam?.title,
+            subject: this.room.exam?.subject,
+            timeLimit: this.room.exam?.timeLimit,
+            qCount: (this.room.exam?.questions || []).length
+          },
+      participants: list
+    };
   }
 
   async ensureLoaded() {
@@ -150,6 +202,204 @@ export class ScanProxyDO extends DurableObject {
       }
 
       return jsonResp(request, { ok: false, error: 'Not Found' }, 404);
+    }
+
+    if (p.startsWith('/_room/')) {
+      await this.ensureRoomLoaded();
+
+      if (p === '/_room/ws') {
+        if ((request.headers.get('Upgrade') || '').toLowerCase() !== 'websocket') {
+          return jsonResp(request, { ok: false, error: 'Expected WebSocket upgrade' }, 426);
+        }
+        const pair = new WebSocketPair();
+        const [client, server] = Object.values(pair);
+        server.accept();
+        this.sockets.add(server);
+        try {
+          server.send(JSON.stringify({ type: 'room_state', room: this.serializeRoom(false) }));
+        } catch {}
+        server.addEventListener('message', evt => {
+          try {
+            const msg = JSON.parse(String(evt.data || '{}'));
+            if (msg.type === 'ping') server.send(JSON.stringify({ type: 'pong', ts: Date.now() }));
+          } catch {}
+        });
+        const cleanup = () => {
+          this.sockets.delete(server);
+          if (this.room) this.broadcast({ type: 'room_state', room: this.serializeRoom(false) });
+        };
+        server.addEventListener('close', cleanup);
+        server.addEventListener('error', cleanup);
+        return new Response(null, { status: 101, webSocket: client });
+      }
+
+      if (p === '/_room/create' && request.method === 'POST') {
+        const body = await request.json().catch(() => ({}));
+        const code = String(body.code || '').toUpperCase().slice(0, 8);
+        const hostName = String(body.hostName || 'Chủ phòng').trim().slice(0, 36);
+        const exam = body.exam || {};
+        const rawQs = Array.isArray(exam.questions) ? exam.questions.slice(0, 60) : [];
+        if (!code || !rawQs.length) {
+          return jsonResp(request, { ok: false, error: 'Thiếu dữ liệu đề thi để tạo phòng.' }, 400);
+        }
+        const leanQs = rawQs.map((q, i) => ({
+          uid: String(q.uid || `rq_${i + 1}`),
+          num: Number(q.num) || (i + 1),
+          partLabel: String(q.partLabel || ''),
+          qType: q.qType || 'mcq',
+          question: String(q.question || ''),
+          options: q.qType === 'mcq' ? (q.options || []) : undefined,
+          items: q.qType === 'tf' ? (q.items || []) : undefined,
+          answer: q.answer,
+          accept: q.accept,
+          unit: q.unit || '',
+          explain: String(q.explain || '')
+        }));
+        const hostId = `p_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+        const now = Date.now();
+        this.room = {
+          code,
+          hostId,
+          hostName,
+          status: 'lobby',
+          createdAt: now,
+          startedAt: null,
+          expiresAt: now + 4 * 60 * 60 * 1000,
+          exam: {
+            id: String(exam.id || `room_${code}`),
+            title: String(exam.title || `Phòng thi ${code}`).slice(0, 120),
+            subject: String(exam.subject || 'Tổng hợp').slice(0, 48),
+            timeLimit: Math.max(5, Math.min(180, Number(exam.timeLimit) || 15)),
+            solveAnswers: true,
+            questions: leanQs
+          },
+          participants: {
+            [hostId]: {
+              id: hostId,
+              name: hostName,
+              isHost: true,
+              joinedAt: now,
+              answeredCount: 0,
+              correctCount: 0,
+              score: 0,
+              currentIdx: 0,
+              finished: false,
+              elapsedSec: 0,
+              updatedAt: now
+            }
+          }
+        };
+        await this.persistLiveRoom();
+        return jsonResp(request, { ok: true, code, participantId: hostId, room: this.serializeRoom(true) });
+      }
+
+      if (!this.room) {
+        return jsonResp(request, { ok: false, error: 'Phòng thi không tồn tại hoặc đã hết hạn (sau 4 giờ).' }, 404);
+      }
+
+      if (p === '/_room/state' && request.method === 'GET') {
+        const includeQs = url.searchParams.get('full') === '1';
+        return jsonResp(request, { ok: true, room: this.serializeRoom(includeQs) });
+      }
+
+      if (p === '/_room/join' && request.method === 'POST') {
+        const body = await request.json().catch(() => ({}));
+        const name = String(body.name || 'Học sinh NEXA').trim().slice(0, 36);
+        const existingId = String(body.participantId || '').trim();
+        let pid = existingId && this.room.participants[existingId] ? existingId : '';
+        const now = Date.now();
+        if (!pid) {
+          if (Object.keys(this.room.participants).length >= 50) {
+            return jsonResp(request, { ok: false, error: 'Phòng đã đầy (tối đa 50 thí sinh).' }, 400);
+          }
+          pid = `p_${now.toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+          this.room.participants[pid] = {
+            id: pid,
+            name,
+            isHost: false,
+            joinedAt: now,
+            answeredCount: 0,
+            correctCount: 0,
+            score: 0,
+            currentIdx: 0,
+            finished: false,
+            elapsedSec: 0,
+            updatedAt: now
+          };
+        } else {
+          this.room.participants[pid].name = name;
+          this.room.participants[pid].updatedAt = now;
+        }
+        this.broadcast({ type: 'room_state', room: this.serializeRoom(false) });
+        this.ctx.waitUntil(this.persistLiveRoom());
+        return jsonResp(request, { ok: true, participantId: pid, room: this.serializeRoom(true) });
+      }
+
+      if (p === '/_room/start' && request.method === 'POST') {
+        const body = await request.json().catch(() => ({}));
+        if (String(body.participantId || '') !== this.room.hostId) {
+          return jsonResp(request, { ok: false, error: 'Chỉ chủ phòng mới có quyền bắt đầu thi.' }, 403);
+        }
+        this.room.status = 'running';
+        this.room.startedAt = Date.now();
+        const fullState = this.serializeRoom(false);
+        this.broadcast({ type: 'room_started', room: fullState });
+        this.ctx.waitUntil(this.persistLiveRoom());
+        return jsonResp(request, { ok: true, room: fullState });
+      }
+
+      if (p === '/_room/progress' && request.method === 'POST') {
+        const body = await request.json().catch(() => ({}));
+        const pid = String(body.participantId || '');
+        const part = this.room.participants[pid];
+        if (!part) return jsonResp(request, { ok: false, error: 'Không tìm thấy thí sinh trong phòng.' }, 404);
+
+        const totalQ = (this.room.exam?.questions || []).length || 1;
+        part.answeredCount = Math.max(0, Math.min(totalQ, Number(body.answeredCount) || 0));
+        part.correctCount = Math.max(0, Math.min(totalQ, Number(body.correctCount) || 0));
+        part.score = Math.max(0, Math.min(10, Number(Number(body.score || 0).toFixed(2))));
+        part.currentIdx = Math.max(0, Math.min(totalQ - 1, Number(body.currentIdx) || 0));
+        part.finished = !!body.finished;
+        part.elapsedSec = Math.max(0, Number(body.elapsedSec) || 0);
+        part.updatedAt = Date.now();
+
+        const allParts = Object.values(this.room.participants);
+        if (allParts.length > 0 && allParts.every(x => x.finished)) {
+          this.room.status = 'finished';
+        }
+        const lite = this.serializeRoom(false);
+        this.broadcast({ type: 'room_state', room: lite });
+        this.ctx.waitUntil(this.persistLiveRoom());
+        return jsonResp(request, { ok: true, room: lite });
+      }
+
+      if (p === '/_room/reset' && request.method === 'POST') {
+        const body = await request.json().catch(() => ({}));
+        if (String(body.participantId || '') !== this.room.hostId) {
+          return jsonResp(request, { ok: false, error: 'Chỉ chủ phòng mới có quyền tạo lại vòng thi.' }, 403);
+        }
+        this.room.status = 'lobby';
+        this.room.startedAt = null;
+        for (const pt of Object.values(this.room.participants)) {
+          pt.answeredCount = 0;
+          pt.correctCount = 0;
+          pt.score = 0;
+          pt.currentIdx = 0;
+          pt.finished = false;
+          pt.elapsedSec = 0;
+          pt.updatedAt = Date.now();
+        }
+        const lite = this.serializeRoom(false);
+        this.broadcast({ type: 'room_state', room: lite });
+        this.ctx.waitUntil(this.persistLiveRoom());
+        return jsonResp(request, { ok: true, room: lite });
+      }
+
+      return jsonResp(request, { ok: false, error: 'Not Found' }, 404);
+    }
+
+    if (p === '/api/ai-tutor') {
+      return await handleAiTutor(request, this.env, jsonResp);
     }
 
     if (p === '/api/verify-exam') {
@@ -303,27 +553,68 @@ export default {
 
     try {
       if (path === '/api/health' && request.method === 'GET') {
-        const scannerKeys = [env.GEMINI_API_KEY, env.GEMINI_API_KEY_2, env.GEMINI_API_KEY_3].filter(Boolean).length;
+        const scannerKeys = env.GEMINI_API_KEY ? 1 : 0;
+        const tutorKeys = [env.GEMINI_API_KEY_2, env.GEMINI_API_KEY_3].filter(Boolean).length;
         return jsonResp(request, {
           ok: true,
           service: 'onthi12-api',
           weekKey: currentWeekKey(),
           scannerReady: scannerKeys > 0,
-          scannerKeys
+          scannerKeys,
+          tutorReady: tutorKeys > 0,
+          tutorKeys
         });
       }
 
       if ((path === '/api/scan-exam' || path === '/api/verify-exam') && request.method === 'POST') {
         if (env.SCAN_PROXY) {
-          const slotRaw = Number(request.headers.get('X-Key-Slot') || 0);
-          const slot = Number.isFinite(slotRaw) ? Math.abs(Math.floor(slotRaw)) % 3 : 0;
-          const id = env.SCAN_PROXY.idFromName(`us-west-scanner-slot-${slot}`);
+          const id = env.SCAN_PROXY.idFromName('us-west-scanner-slot-0');
           const stub = env.SCAN_PROXY.get(id, { locationHint: 'wnam' });
           return await stub.fetch(request);
         }
         return path === '/api/verify-exam'
           ? await handleVerifyExam(request, env, jsonResp)
           : await handleScanExam(request, env, jsonResp);
+      }
+
+      // ==================== AI TUTOR (DEDICATED 2-KEY POOL: KEYS #2 & #3, US-WEST DO PROXY) ====================
+      if (path === '/api/ai-tutor' && request.method === 'POST') {
+        if (env.SCAN_PROXY) {
+          const slot = Math.floor(Date.now() / 60000) % 2;
+          const id = env.SCAN_PROXY.idFromName(`us-west-tutor-slot-${slot}`);
+          const stub = env.SCAN_PROXY.get(id, { locationHint: 'wnam' });
+          return await stub.fetch(request);
+        }
+        return await handleAiTutor(request, env, jsonResp);
+      }
+
+      // ==================== REALTIME GROUP QUIZ ROOM (4-CHAR CODE • WEBSOCKET + POLLING) ====================
+      if (path === '/api/rooms' && request.method === 'POST') {
+        if (!env.SCAN_PROXY) return jsonResp(request, { ok: false, error: 'Durable Object chưa sẵn sàng.' }, 503);
+        const body = await request.json().catch(() => ({}));
+        const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let code = '';
+        for (let i = 0; i < 4; i++) code += alphabet[Math.floor(Math.random() * alphabet.length)];
+        const doId = env.SCAN_PROXY.idFromName(`live-room-${code}`);
+        const stub = env.SCAN_PROXY.get(doId);
+        const fwd = new Request('https://do.internal/_room/create', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Origin': request.headers.get('Origin') || '' },
+          body: JSON.stringify({ ...body, code })
+        });
+        return await stub.fetch(fwd);
+      }
+
+      const roomMatch = path.match(/^\/api\/rooms\/([A-Za-z0-9]{4,8})(\/(?:ws|join|start|progress|reset))?$/);
+      if (roomMatch && env.SCAN_PROXY) {
+        const roomCode = roomMatch[1].toUpperCase();
+        const sub = roomMatch[2] || '/state';
+        const doId = env.SCAN_PROXY.idFromName(`live-room-${roomCode}`);
+        const stub = env.SCAN_PROXY.get(doId);
+        const fwdUrl = new URL(request.url);
+        fwdUrl.pathname = `/_room${sub}`;
+        const fwdReq = new Request(fwdUrl.toString(), request);
+        return await stub.fetch(fwdReq);
       }
 
       // ==================== REALTIME PHONE -> LAPTOP PHOTO SYNC (< 3s VIA DURABLE OBJECT + WS) ====================
@@ -594,22 +885,32 @@ export default {
           created_at INTEGER NOT NULL
         )`).run();
         const rows = await env.DB.prepare(
-          `SELECT id, title, subject, author_name, time_limit, solve_answers, q_count, mcq_count, tf_count, short_count, created_at
+          `SELECT id, title, subject, author_name, time_limit, solve_answers, q_count, mcq_count, tf_count, short_count, questions_json, created_at
            FROM user_exams ORDER BY created_at DESC LIMIT 100`
         ).all();
-        const exams = (rows.results || []).map(r => ({
-          id: r.id,
-          title: r.title,
-          subject: r.subject,
-          authorName: r.author_name,
-          timeLimit: r.time_limit || 50,
-          solveAnswers: !!r.solve_answers,
-          qCount: r.q_count || 0,
-          mcqCount: r.mcq_count || 0,
-          tfCount: r.tf_count || 0,
-          shortCount: r.short_count || 0,
-          createdAt: r.created_at
-        }));
+        const exams = (rows.results || []).map(r => {
+          let verifiedCount = 0;
+          try {
+            const qs = JSON.parse(r.questions_json || '[]');
+            if (Array.isArray(qs)) verifiedCount = qs.filter(q => q && q.verified).length;
+          } catch {}
+          const qCount = r.q_count || 0;
+          return {
+            id: r.id,
+            title: r.title,
+            subject: r.subject,
+            authorName: r.author_name,
+            timeLimit: r.time_limit || 50,
+            solveAnswers: !!r.solve_answers,
+            qCount,
+            mcqCount: r.mcq_count || 0,
+            tfCount: r.tf_count || 0,
+            shortCount: r.short_count || 0,
+            verifiedCount,
+            verified: qCount > 0 && verifiedCount >= Math.ceil(qCount * 0.5),
+            createdAt: r.created_at
+          };
+        });
         return jsonResp(request, { ok: true, exams });
       }
 

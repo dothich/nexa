@@ -813,6 +813,14 @@ function renderCommandStatusBento(state, cm) {
   const logged = window.DuoCloud && DuoCloud.isLoggedIn();
   const u = logged ? DuoCloud.getUser() : null;
 
+  const srs = (window.DuoState && DuoState.getSrsStats) ? DuoState.getSrsStats() : { total: mistakes.length, dueNow: mistakes.length, due: mistakes.length, box0: mistakes.length, box1: 0, box2: 0 };
+  const srsDue = Number(srs.dueNow ?? srs.due ?? 0);
+  const srsBtn = srs.total > 0
+    ? (srsDue > 0
+      ? `<button class="duo-btn duo-btn-red duo-btn-sm" style="flex:1;" onclick="openSrsModal()">Hộp Nhớ: ${srsDue} đến hạn / ${srs.total}</button>`
+      : `<button class="duo-btn duo-btn-blue duo-btn-sm" style="flex:1;" onclick="openSrsModal()">Hộp Nhớ: ${srs.total} câu (Chờ lịch)</button>`)
+    : `<button class="duo-btn duo-btn-ghost duo-btn-sm" style="flex:1;" onclick="openFormulasModal('${activeCourse}')">📖 Sổ tay ${cm.short}</button>`;
+
   return `
     <div class="nx-cmd-panel">
       <div class="nx-cmd-head">
@@ -849,9 +857,8 @@ function renderCommandStatusBento(state, cm) {
       </div>
 
       <div class="nx-cmd-actions">
-        ${mistakes.length > 0
-          ? `<button class="duo-btn duo-btn-red duo-btn-sm" style="flex:1;" onclick="startMistakesDrill()">🛡️ Diệt ${mistakes.length} câu sai</button>`
-          : `<button class="duo-btn duo-btn-ghost duo-btn-sm" style="flex:1;" onclick="openFormulasModal('${activeCourse}')">📖 Sổ tay ${cm.short}</button>`}
+        ${srsBtn}
+        <button class="duo-btn duo-btn-blue duo-btn-sm" onclick="if(window.NexaRoom) NexaRoom.open('join')" title="Tạo hoặc vào Phòng thi nhóm 4 ký tự cùng bạn bè">${window.nxIcon ? nxIcon('swords', 14) : ''} Phòng thi nhóm</button>
         <button class="duo-btn duo-btn-gold duo-btn-sm" onclick="switchTab('shop')">🪙 ${state.gems} Xu</button>
       </div>
     </div>`;
@@ -865,15 +872,30 @@ function renderLearnPath() {
   const cm = SUBJECT_META[activeCourse];
 
   let firstCurrentId = null;
+  let totalLessonNodes = 0;
+  let practicedNodes = 0;
+  let masteredNodes = 0;
+  let masteryScoreSum = 0;
+  const weakNodes = [];
+
   for (const u of units) {
     for (const n of u.nodes) {
-      if (n.kind !== 'chest' && !state.completedNodes[n.id]) {
-        firstCurrentId = n.id;
-        break;
+      if (n.kind === 'chest') continue;
+      totalLessonNodes++;
+      if (!firstCurrentId && !state.completedNodes[n.id]) firstCurrentId = n.id;
+      const mInfo = DuoState.getNodeMastery ? DuoState.getNodeMastery(n.id) : null;
+      if (mInfo && mInfo.attempts > 0) {
+        practicedNodes++;
+        masteryScoreSum += mInfo.score;
+        if (mInfo.status === 'mastered') masteredNodes++;
+        else if (mInfo.status === 'weak') weakNodes.push({ unit: u, node: n, score: mInfo.score });
       }
     }
-    if (firstCurrentId) break;
   }
+  weakNodes.sort((a, b) => a.score - b.score);
+  const avgMastery = practicedNodes > 0 ? Math.round(masteryScoreSum / practicedNodes) : 0;
+  const weakest = weakNodes[0] || null;
+  const ic = (name, sz = 14) => (window.nxIcon ? window.nxIcon(name, sz) : '');
 
   let html = `
     ${renderResumeSessionBannerHtml()}
@@ -897,16 +919,32 @@ function renderLearnPath() {
 
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
       <div>
-        <div style="font-size:11.5px;font-weight:800;text-transform:uppercase;color:var(--nx-primary);letter-spacing:.06em;">Bản đồ Chặng Metro NEXA • ${DuoPaths.getTheoryCount ? DuoPaths.getTheoryCount(activeCourse) : ''} câu Lý thuyết &amp; Công thức</div>
+        <div style="font-size:11.5px;font-weight:800;text-transform:uppercase;color:var(--nx-primary);letter-spacing:.06em;">Lộ trình Từng Bài SGK GDPT 2018 • ${DuoPaths.getTheoryCount ? DuoPaths.getTheoryCount(activeCourse) : ''} câu Lý thuyết &amp; Công thức</div>
         <h2 style="font-size:24px;font-weight:700;margin-top:2px;color:var(--text-strong);">${cm.icon} ${cm.name}</h2>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button class="duo-btn duo-btn-ghost duo-btn-sm" onclick="openFormulasModal('${activeCourse}')">${NODE_ICONS.guide} ${cm.formulaLabel}</button>
+        ${activeCourse !== 'dgnl'
+          ? `<button class="duo-btn duo-btn-green duo-btn-sm" onclick="if(window.NexaBuilder) NexaBuilder.open('${activeCourse}')">${ic('sliders', 14)} Tạo đề theo bài</button>`
+          : ''}
         ${activeCourse === 'dgnl'
           ? `<button class="duo-btn duo-btn-blue duo-btn-sm" onclick="startDgnlMockExam()">⏱️ Thi thử ĐGNL (20 câu)</button>`
           : `<button class="duo-btn duo-btn-blue duo-btn-sm" onclick="openBankFor('${activeCourse}')">📚 ${getCatalog(activeCourse).length} Đề Bộ GD</button>`}
       </div>
     </div>
+
+    <div class="nx-mastery-bar">
+      <div class="nx-mastery-metrics">
+        <span>Độ thành thạo TB: <strong>${practicedNodes > 0 ? `${avgMastery}%` : 'Chưa luyện'}</strong></span>
+        <span>Vững (≥85%): <strong>${masteredNodes}/${totalLessonNodes} bài</strong></span>
+        ${weakNodes.length > 0 ? `<span class="nx-m-pill weak">${weakNodes.length} bài cần ôn lại</span>` : ''}
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        ${weakest ? `<button class="duo-btn duo-btn-red duo-btn-sm" onclick="launchPathNode('${activeCourse}','${weakest.unit.id}','${weakest.node.id}',false)">Ôn bài yếu nhất (${weakest.score}%)</button>` : ''}
+        <button class="duo-btn duo-btn-ghost duo-btn-sm" onclick="openSrsModal()">${ic('repeat', 14)} Hộp Nhớ SRS</button>
+      </div>
+    </div>
+
     <div class="nx-metro-list">`;
 
   units.forEach((u) => {
@@ -918,7 +956,7 @@ function renderLearnPath() {
       <section class="nx-metro-card" style="--line-col:${u.color};">
         <div class="nx-metro-head">
           <div>
-            <div class="nx-metro-badge">TUYẾN ${String(u.unitNum).padStart(2, '0')} • ${unitDone}/${unitTotal} TRẠM</div>
+            <div class="nx-metro-badge">CHƯƠNG ${String(u.unitNum).padStart(2, '0')} • ${unitDone}/${unitTotal} BÀI</div>
             <div class="nx-metro-title">${u.title}</div>
             <div class="nx-metro-desc">${u.desc}</div>
           </div>
@@ -932,6 +970,8 @@ function renderLearnPath() {
       const isDone = isChest ? !!state.claimedChests[n.id] : !!state.completedNodes[n.id];
       const isLegendary = !isChest && !!(state.legendaryNodes && state.legendaryNodes[n.id]);
       const isCurrent = n.id === firstCurrentId;
+      const mInfo = (!isChest && DuoState.getNodeMastery) ? DuoState.getNodeMastery(n.id) : null;
+      const hasGuide = !isChest && n.guideId && window.NEXA_LESSON_GUIDES && window.NEXA_LESSON_GUIDES[n.guideId];
 
       let stCls = 'nx-station';
       if (isChest) stCls += isDone ? ' is-chest claimed' : ' is-chest';
@@ -940,19 +980,35 @@ function renderLearnPath() {
       else if (isCurrent) stCls += ' is-current';
 
       const numBadge = isChest ? (isDone ? '✓' : '🎁') : (isLegendary ? '👑' : (isDone ? '✓' : String(stationSeq).padStart(2, '0')));
-      const stateTag = isChest
-        ? (isDone ? 'Đã nhận' : `+${n.gems || 40} 🪙`)
-        : (isLegendary ? 'Đỉnh cao' : (isDone ? 'Hoàn thành' : (isCurrent ? 'Đang học →' : `+${n.xp || 30} XP`)));
+      let stateBadgeHtml = '';
+      if (isChest) {
+        stateBadgeHtml = `<span class="nx-st-state">${isDone ? 'Đã nhận' : `+${n.gems || 40} 🪙`}</span>`;
+      } else if (mInfo && mInfo.attempts > 0) {
+        const mLabel = mInfo.status === 'mastered' ? 'Vững' : (mInfo.status === 'mid' ? 'Khá' : 'Cần ôn');
+        stateBadgeHtml = `<span class="nx-m-pill ${mInfo.status}">${mInfo.score}% · ${mLabel}</span>`;
+      } else {
+        const stateTag = isLegendary ? 'Đỉnh cao' : (isDone ? 'Hoàn thành' : (isCurrent ? 'Đang học →' : `+${n.xp || 30} XP`));
+        stateBadgeHtml = `<span class="nx-st-state">${stateTag}</span>`;
+      }
+
+      const metaText = isChest
+        ? 'Rương Xu Tri Thức'
+        : (isDone
+          ? `${n.qCount ? `${n.qCount} câu • ` : ''}Đã luyện ${state.completedNodes[n.id].count} lần`
+          : (n.qCount ? `${n.qCount} câu • Tự do` : 'Luyện tự do • Không mất tim'));
 
       html += `
-        <button class="${stCls}" onclick="onPathNodeClick(event,'${activeCourse}','${u.id}','${n.id}')" title="${n.label}">
+        <div class="${stCls}" role="button" tabindex="0" onclick="onPathNodeClick(event,'${activeCourse}','${u.id}','${n.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();onPathNodeClick(event,'${activeCourse}','${u.id}','${n.id}');}" title="${n.label}">
           <div class="nx-st-top">
             <span class="nx-st-num">${numBadge}</span>
-            <span class="nx-st-state">${stateTag}</span>
+            ${stateBadgeHtml}
           </div>
           <div class="nx-st-title">${n.label}</div>
-          <div class="nx-st-meta">${isChest ? 'Rương Xu Tri Thức' : (isDone ? `Đã luyện ${state.completedNodes[n.id].count} lần` : 'Luyện tự do • Không mất tim')}</div>
-        </button>`;
+          <div class="nx-st-footer-row">
+            <span class="nx-st-meta" style="margin:0;">${metaText}</span>
+            ${hasGuide ? `<button type="button" class="nx-guide-btn" onclick="event.stopPropagation();openLessonGuideModal('${n.guideId}','${activeCourse}','${u.id}','${n.id}')">${ic('book-open', 12)} 60s</button>` : ''}
+          </div>
+        </div>`;
     });
 
     html += `</div></section>`;
@@ -989,17 +1045,20 @@ function onPathNodeClick(e, subKey, unitId, nodeId) {
   const st = DuoState.get();
   const isDone = !!st.completedNodes[node.id];
   const isLeg = !!(st.legendaryNodes && st.legendaryNodes[node.id]);
+  const hasGuide = !!(node.guideId && window.NEXA_LESSON_GUIDES && window.NEXA_LESSON_GUIDES[node.guideId]);
+  const mInfo = DuoState.getNodeMastery ? DuoState.getNodeMastery(node.id) : null;
   const pop = document.getElementById('nodePopover');
   pop.innerHTML = `
     <div class="node-pop-head">
-      <span class="node-pop-badge ${isLeg ? 'leg' : ''}">${isLeg ? '👑 ĐỈNH CAO NEXA' : (isDone ? '✓ ĐÃ HOÀN THÀNH' : `TUYẾN ${String(unit.unitNum).padStart(2, '0')}`)}</span>
+      <span class="node-pop-badge ${isLeg ? 'leg' : ''}">${isLeg ? '👑 ĐỈNH CAO NEXA' : (isDone ? '✓ ĐÃ HOÀN THÀNH' : `CHƯƠNG ${String(unit.unitNum).padStart(2, '0')}`)}</span>
       <span style="font-size:12px;font-weight:900;color:var(--duo-gold-dark);">+${node.xp || 30} XP</span>
     </div>
     <div class="node-pop-title">${node.label}</div>
-    <div class="node-pop-meta">${isDone ? `Đã luyện ${st.completedNodes[node.id].count} lần • Ôn lại để giữ vững phong độ!` : 'Học tự do không mất tim — hoàn thành để nhận XP, Xu Tri Thức và giữ Streak!'}</div>
+    <div class="node-pop-meta">${mInfo && mInfo.attempts > 0 ? `Độ thành thạo hiện tại: <b>${mInfo.score}%</b> (lần gần nhất ${mInfo.lastAcc ?? mInfo.score}% · ${mInfo.attempts} lần luyện).` : (isDone ? `Đã luyện ${st.completedNodes[node.id].count} lần • Ôn lại để giữ vững phong độ!` : 'Học tự do không mất tim — hoàn thành để cập nhật % thành thạo và giữ Streak!')}</div>
     <button class="duo-btn duo-btn-green" style="width:100%;" onclick="launchPathNode('${subKey}','${unitId}','${nodeId}',false)">
-      ${isDone ? `LUYỆN LẠI (+${node.xp || 30} XP)` : `VÀO TRẠM NGAY (+${node.xp || 30} XP)`}
+      ${isDone ? `LUYỆN LẠI (+${node.xp || 30} XP)` : `VÀO BÀI NGAY (+${node.xp || 30} XP)`}
     </button>
+    ${hasGuide ? `<button class="duo-btn duo-btn-ghost" style="width:100%;" onclick="document.getElementById('nodePopover')?.classList.add('hidden');openLessonGuideModal('${node.guideId}','${subKey}','${unitId}','${nodeId}')">Đọc tóm tắt 60s trước khi luyện</button>` : ''}
     ${isDone && !isLeg ? `<button class="duo-btn duo-btn-gold" style="width:100%;" onclick="launchPathNode('${subKey}','${unitId}','${nodeId}',true)">👑 THỬ THÁCH ĐỈNH CAO (+80 XP)</button>` : ''}
   `;
   const btn = e && e.target ? (e.target.closest('.nx-station') || e.target.closest('.path-node')) : null;
@@ -1054,24 +1113,258 @@ async function launchPathNode(subKey, unitId, nodeId, isLegendary = false) {
 }
 window.launchPathNode = launchPathNode;
 
-function startMistakesDrill() {
-  const list = DuoState.getMistakes();
-  if (!list.length) { showToast('🎉 Tuyệt vời! Bạn không còn câu sai nào!'); return; }
+function ensureDynamicModal(id, title, maxW = '620px') {
+  let m = document.getElementById(id);
+  if (m) {
+    const h = m.querySelector('.modal-head h3');
+    if (h) h.textContent = title;
+    return m;
+  }
+  m = document.createElement('div');
+  m.id = id;
+  m.className = 'modal-backdrop hidden';
+  m.innerHTML = `
+    <div class="modal-box" style="max-width:${maxW};max-height:90vh;display:flex;flex-direction:column;">
+      <div class="modal-head">
+        <h3>${title}</h3>
+        <button type="button" class="modal-close" onclick="closeModal('${id}')">✕</button>
+      </div>
+      <div class="modal-body" id="${id}Body" style="overflow-y:auto;"></div>
+    </div>`;
+  m.addEventListener('click', e => { if (e.target === m) closeModal(id); });
+  document.body.appendChild(m);
+  return m;
+}
+
+function openLessonGuideModal(guideId, subKey, unitId, nodeId) {
+  const g = window.NEXA_LESSON_GUIDES && window.NEXA_LESSON_GUIDES[guideId];
+  if (!g) {
+    showToast('Bài học này đang được cập nhật bản tóm tắt 60 giây.');
+    return;
+  }
+  DuoSound.pop();
+  const m = ensureDynamicModal('nxLessonGuideModal', `Tóm tắt 60s — ${g.title}`, '640px');
+  const body = document.getElementById('nxLessonGuideModalBody');
+  const mInfo = (nodeId && DuoState.getNodeMastery) ? DuoState.getNodeMastery(nodeId) : null;
+
+  body.innerHTML = `
+    <div style="display:grid;gap:14px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <span style="font-size:11.5px;font-weight:800;text-transform:uppercase;color:var(--nx-primary);letter-spacing:.05em;">Tóm tắt nhanh 60 giây • Chuẩn SGK GDPT 2018</span>
+        ${mInfo && mInfo.attempts > 0 ? `<span class="nx-m-pill ${mInfo.status}">Thành thạo: ${mInfo.score}%</span>` : ''}
+      </div>
+
+      <div class="nx-guide-summary">${g.summary || ''}</div>
+
+      ${(g.keyPoints && g.keyPoints.length) ? `
+        <div>
+          <div style="font-size:12.5px;font-weight:800;color:var(--text-strong);margin-bottom:6px;">Ý cốt lõi bắt buộc nhớ</div>
+          <ul class="nx-guide-list">
+            ${g.keyPoints.map(pt => `<li>${pt}</li>`).join('')}
+          </ul>
+        </div>` : ''}
+
+      ${(g.formulas && g.formulas.length) ? `
+        <div>
+          <div style="font-size:12.5px;font-weight:800;color:var(--text-strong);margin-bottom:6px;">Công thức &amp; cấu trúc trọng tâm</div>
+          <div class="nx-guide-formulas">
+            ${g.formulas.map(f => `<div class="nx-guide-fitem">${f}</div>`).join('')}
+          </div>
+        </div>` : ''}
+
+      ${g.trap ? `
+        <div class="nx-guide-trap">
+          <div style="font-size:12px;font-weight:900;color:#b45309;margin-bottom:3px;">BẪY HAY GẶP TRONG ĐỀ THI</div>
+          <div>${g.trap}</div>
+        </div>` : ''}
+
+      <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;padding-top:4px;">
+        <button type="button" class="duo-btn duo-btn-ghost duo-btn-sm" onclick="closeModal('nxLessonGuideModal')">Đóng</button>
+        ${subKey && unitId && nodeId ? `<button type="button" class="duo-btn duo-btn-green duo-btn-sm" onclick="closeModal('nxLessonGuideModal');launchPathNode('${subKey}','${unitId}','${nodeId}',false)">Bắt đầu luyện bài này →</button>` : ''}
+      </div>
+    </div>`;
+
+  renderMathIn(body);
+  m.classList.remove('hidden');
+}
+window.openLessonGuideModal = openLessonGuideModal;
+
+function openSrsModal(subjectFilter = 'all') {
+  DuoSound.pop();
+  const m = ensureDynamicModal('nxSrsModal', 'Hộp Nhớ Ngắt Quãng (SRS — 3 Hộp Anki)', '600px');
+  const body = document.getElementById('nxSrsModalBody');
+  const all = DuoState.getMistakes();
+  const stats = DuoState.getSrsStats ? DuoState.getSrsStats() : { total: all.length, dueNow: all.length, due: all.length, box0: all.length, box1: 0, box2: 0 };
+  const dueCount = Number(stats.dueNow ?? stats.due ?? 0);
+  const subjects = ['all', ...new Set(all.map(x => x.subject || x.subjectName || 'Tổng hợp'))];
+  const dueList = DuoState.getDueMistakes ? DuoState.getDueMistakes(subjectFilter, false) : all;
+  const subList = DuoState.getDueMistakes ? DuoState.getDueMistakes(subjectFilter, true) : all;
+
+  const fmtNext = ts => {
+    if (!ts || ts <= Date.now()) return 'Đến hạn ngay';
+    const hrs = Math.ceil((ts - Date.now()) / 3600000);
+    if (hrs < 24) return `Còn ${hrs} giờ`;
+    return `Sau ${Math.ceil(hrs / 24)} ngày`;
+  };
+
+  body.innerHTML = `
+    <div style="display:grid;gap:14px;">
+      <div style="font-size:13px;color:var(--text-muted);line-height:1.5;">
+        Mỗi câu làm sai đi qua 3 hộp: <b>Hộp 0</b> (ôn ngay) → trả lời đúng lên <b>Hộp 1</b> (+1 ngày) → đúng tiếp lên <b>Hộp 2</b> (+3 ngày) → đúng lần 3 sẽ tốt nghiệp khỏi kho câu sai.
+      </div>
+
+      <div class="nx-srs-grid">
+        <div class="nx-srs-box due"><strong>${dueCount}</strong><span>Đến hạn ôn ngay</span></div>
+        <div class="nx-srs-box b1"><strong>${Number(stats.box1 || 0)}</strong><span>Hộp 1 (Nhắc sau 1 ngày)</span></div>
+        <div class="nx-srs-box b2"><strong>${Number(stats.box2 || 0)}</strong><span>Hộp 2 (Nhắc sau 3 ngày)</span></div>
+      </div>
+
+      ${all.length > 0 ? `
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          ${subjects.map(s => `<button type="button" class="subtab-btn ${subjectFilter === s ? 'active' : ''}" onclick="openSrsModal('${s.replace(/'/g, "\\'")}')">${s === 'all' ? `Tất cả (${all.length})` : s}</button>`).join('')}
+        </div>
+
+        <div style="display:grid;gap:7px;max-height:240px;overflow-y:auto;">
+          ${subList.slice(0, 8).map(q => {
+            const box = Number(q.box || 0);
+            const raw = String(q.question || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+            return `
+              <div class="nx-srs-item">
+                <div style="min-width:0;flex:1;">
+                  <div style="font-size:11px;font-weight:800;color:var(--text-muted);margin-bottom:2px;">${q.subject || q.subjectName || 'Tổng hợp'}${q.lessonTitle ? ` • ${q.lessonTitle}` : ''}</div>
+                  <div style="font-weight:600;color:var(--text-strong);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;">${raw}</div>
+                </div>
+                <span class="nx-m-pill ${box === 0 ? 'weak' : (box === 1 ? 'mid' : 'mastered')}" style="white-space:nowrap;">Hộp ${box} · ${fmtNext(q.nextReviewAt)}</span>
+              </div>`;
+          }).join('')}
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+          ${subList.length > dueList.length ? `<button type="button" class="duo-btn duo-btn-ghost duo-btn-sm" onclick="closeModal('nxSrsModal');startMistakesDrill('${subjectFilter.replace(/'/g, "\\'")}',true)">Ôn sớm toàn bộ (${subList.length} câu)</button>` : ''}
+          <button type="button" class="duo-btn ${dueList.length > 0 ? 'duo-btn-red' : 'duo-btn-blue'} duo-btn-sm" onclick="closeModal('nxSrsModal');startMistakesDrill('${subjectFilter.replace(/'/g, "\\'")}',${dueList.length === 0})">
+            ${dueList.length > 0 ? `Ôn ngay ${Math.min(12, dueList.length)} câu đến hạn` : `Ôn sớm ${Math.min(12, subList.length)} câu ngay`}
+          </button>
+        </div>` : `
+        <div style="padding:22px;text-align:center;border-radius:8px;border:1px solid var(--border);background:var(--surface-soft);font-size:13.5px;font-weight:700;color:var(--text-muted);">
+          Hộp Nhớ đang trống — bạn chưa có câu sai nào cần ôn lại!
+        </div>`}
+    </div>`;
+
+  renderMathIn(body);
+  m.classList.remove('hidden');
+}
+window.openSrsModal = openSrsModal;
+
+function startMistakesDrill(subjectFilter = 'all', includeUpcoming = false) {
+  let list = DuoState.getDueMistakes ? DuoState.getDueMistakes(subjectFilter, includeUpcoming) : DuoState.getMistakes();
+  if (!list.length && !includeUpcoming && DuoState.getDueMistakes) {
+    list = DuoState.getDueMistakes(subjectFilter, true);
+    if (list.length) showToast('Không có câu đến hạn hôm nay — chuyển sang ôn sớm các câu trong Hộp Nhớ!');
+  }
+  if (!list.length) { showToast('Tuyệt vời! Bạn không còn câu sai nào trong Hộp Nhớ!'); return; }
   DuoSound.pop();
   startDuoLesson({
     nodeId: null,
-    title: 'Diệt sạch Kho Câu Sai Cá Nhân',
-    kicker: '🛡️ KHO CÂU SAI NEXA • TỰ DO ÔN LUYỆN',
+    title: subjectFilter === 'all' ? 'Hộp Nhớ Ngắt Quãng (SRS)' : `Hộp Nhớ SRS — ${subjectFilter}`,
+    kicker: 'HỘP NHỚ SRS 3 CẤP • ÔN LẠI CÂU SAI',
     baseXp: 35,
     isHeartPractice: false,
     isMistakeDrill: true,
     isLegendary: false,
-    subjectName: 'Tổng hợp',
+    subjectName: subjectFilter === 'all' ? 'Tổng hợp' : subjectFilter,
     pages: null,
-    questions: list.slice(0, 10)
+    questions: list.slice(0, 12)
   });
 }
 window.startMistakesDrill = startMistakesDrill;
+
+function formatAnswerForReport(q) {
+  if (!q) return '';
+  if (q.qType === 'mcq') return typeof q.answer === 'number' ? LETTERS[q.answer] || String(q.answer) : '(chưa có đáp án)';
+  if (q.qType === 'tf') return (q.items || []).map((it, i) => `${TF_LETTERS[i]}:${it.answer === true ? 'Đ' : it.answer === false ? 'S' : '?'}`).join(' ');
+  return String(q.answer || '(chưa có đáp án)');
+}
+
+function reportCurrentLessonQuestion() {
+  if (!window.NexaBugReport || !NexaBugReport.openQuestionReport) return;
+  const q = duoLesson.queue[duoLesson.idx];
+  if (!q) return;
+  const cleanQ = String(q.question || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  NexaBugReport.openQuestionReport({
+    examTitle: duoLesson.title || 'Trạm luyện NEXA',
+    examId: duoLesson.nodeId || q.id || '',
+    qNum: duoLesson.idx + 1,
+    questionText: cleanQ,
+    currentAnswer: formatAnswerForReport(q)
+  });
+}
+window.reportCurrentLessonQuestion = reportCurrentLessonQuestion;
+
+function askAiTutorForLesson() {
+  if (!window.NexaTutor?.openExplain) return;
+  const q = duoLesson.queue[duoLesson.idx];
+  if (!q) return;
+  let userAns = '';
+  if (q.qType === 'mcq' && typeof duoLesson.currentAnswer === 'number') {
+    userAns = `${LETTERS[duoLesson.currentAnswer]}. ${(q.options || [])[duoLesson.currentAnswer] || ''}`;
+  } else if (q.qType === 'tf' && duoLesson.currentAnswer) {
+    userAns = (q.items || []).map((_, i) => `${TF_LETTERS[i]}:${duoLesson.currentAnswer[i] === true ? 'Đúng' : duoLesson.currentAnswer[i] === false ? 'Sai' : '?'}`).join(', ');
+  } else if (duoLesson.currentAnswer) {
+    userAns = String(duoLesson.currentAnswer);
+  }
+  NexaTutor.openExplain({
+    subject: duoLesson.subjectName || 'THPT 12',
+    qType: q.qType || 'mcq',
+    question: q.question || '',
+    options: q.options || [],
+    items: q.items || [],
+    correctAnswer: formatAnswerForReport(q),
+    userAnswer: userAns,
+    existingExplain: q.explain || ''
+  });
+}
+window.askAiTutorForLesson = askAiTutorForLesson;
+
+function askAiTutorForQuiz() {
+  if (!window.NexaTutor?.openExplain) return;
+  const q = quizState.questions[quizState.currentIdx];
+  if (!q) return;
+  const chosen = quizState.answers[q.uid];
+  let userAns = '';
+  if (q.qType === 'mcq' && typeof chosen === 'number') {
+    userAns = `${LETTERS[chosen]}. ${(q.options || [])[chosen] || ''}`;
+  } else if (q.qType === 'tf' && chosen) {
+    userAns = (q.items || []).map((_, i) => `${TF_LETTERS[i]}:${chosen[i] === true ? 'Đúng' : chosen[i] === false ? 'Sai' : '?'}`).join(', ');
+  } else if (chosen !== undefined && chosen !== null) {
+    userAns = String(chosen);
+  }
+  NexaTutor.openExplain({
+    subject: quizState.exam?.subject || 'THPT 12',
+    qType: q.qType || 'mcq',
+    question: q.question || '',
+    options: q.options || [],
+    items: q.items || [],
+    correctAnswer: formatAnswerForReport(q),
+    userAnswer: userAns,
+    existingExplain: q.explain || ''
+  });
+}
+window.askAiTutorForQuiz = askAiTutorForQuiz;
+
+function reportCurrentQuizQuestion() {
+  if (!window.NexaBugReport || !NexaBugReport.openQuestionReport) return;
+  const q = quizState.questions[quizState.currentIdx];
+  if (!q) return;
+  const cleanQ = String(q.question || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  NexaBugReport.openQuestionReport({
+    examTitle: quizState.exam?.title || 'Phòng thi NEXA',
+    examId: quizState.exam?.id || '',
+    qNum: quizState.currentIdx + 1,
+    questionText: cleanQ,
+    currentAnswer: formatAnswerForReport(q)
+  });
+}
+window.reportCurrentQuizQuestion = reportCurrentQuizQuestion;
 
 // ==================== FULL-SCREEN NEXA PRACTICE ENGINE (NO HEART LOCKOUT) ====================
 function startDuoLesson({ nodeId, title, kicker, baseXp, isHeartPractice, isMistakeDrill = false, isLegendary = false, subjectName = 'Lớp 12', challengeMeta = null, pages, questions }) {
@@ -1280,28 +1573,41 @@ function checkDuoAnswer(skipped = false) {
   const nextBtn = document.getElementById('btnLessonNext');
   const state = DuoState.get();
 
+  const tutorBtnHtml = `<div style="margin-top:8px;"><button type="button" class="duo-btn duo-btn-ghost duo-btn-sm" onclick="askAiTutorForLesson()">${window.nxIcon ? nxIcon('sparkles', 13) : ''} Hỏi Gia sư AI giải thích kỹ + Câu tương tự</button></div>`;
   if (isCorrect) {
     duoLesson.combo++;
     duoLesson.answeredRightTotal++;
     if (!duoLesson.inReviewPhase) duoLesson.answeredRightFirstTry++;
-    if (duoLesson.isMistakeDrill && q.uid) DuoState.resolveMistake(q.uid);
+    let srsNote = '';
+    if (duoLesson.isMistakeDrill && q.uid) {
+      const srsRes = DuoState.reviewMistakeResult ? DuoState.reviewMistakeResult(q.uid, true) : null;
+      if (srsRes?.graduated) srsNote = `<div style="margin-top:5px;font-weight:800;color:#047857;">Đã vượt qua cả 3 Hộp SRS — gỡ khỏi Kho câu sai!</div>`;
+      else if (srsRes) srsNote = `<div style="margin-top:5px;font-weight:800;color:var(--nx-primary);">Đã lên Hộp ${srsRes.nextBox ?? srsRes.box ?? 1} — hẹn ôn lại sau ${srsRes.intervalDays ?? srsRes.nextDays ?? 1} ngày.</div>`;
+      else DuoState.resolveMistake(q.uid);
+    }
     DuoSound.correct(duoLesson.combo);
     if (duoLesson.combo >= 3) spawnFloatText(`🔥 ${duoLesson.combo}x COMBO!`);
     sheet.className = 'duo-feedback-sheet ok';
     document.getElementById('feedbackMascot').innerHTML = DuoMascot.render(duoLesson.combo >= 3 ? 'jump' : 'happy', 64, state.equippedAcc);
     document.getElementById('feedbackTitle').textContent = DuoMascot.randomPhrase('correct') + (duoLesson.combo >= 3 ? ` (🔥 ${duoLesson.combo}x)` : '');
-    document.getElementById('feedbackExp').innerHTML = q.explain ? `${correctLabel}<div style="margin-top:4px;">${q.explain}</div>` : correctLabel;
+    document.getElementById('feedbackExp').innerHTML = `${correctLabel}${q.explain ? `<div style="margin-top:4px;">${q.explain}</div>` : ''}${srsNote}${tutorBtnHtml}`;
     nextBtn.className = 'duo-btn duo-btn-green duo-btn-lg';
     nextBtn.textContent = 'TIẾP TỤC';
   } else {
     duoLesson.combo = 0;
     duoLesson.wrongQueue.push(q);
-    if (!duoLesson.isMistakeDrill) DuoState.recordMistake(q, duoLesson.subjectName);
+    let srsNote = '';
+    if (duoLesson.isMistakeDrill && q.uid && DuoState.reviewMistakeResult) {
+      DuoState.reviewMistakeResult(q.uid, false);
+      srsNote = `<div style="margin-top:5px;font-weight:800;color:#e11d48;">Câu này quay về Hộp 0 để ôn lại sớm.</div>`;
+    } else if (!duoLesson.isMistakeDrill) {
+      DuoState.recordMistake(q, duoLesson.subjectName, duoLesson.title);
+    }
     DuoSound.wrong();
     sheet.className = 'duo-feedback-sheet err';
     document.getElementById('feedbackMascot').innerHTML = DuoMascot.render('encourage', 60, state.equippedAcc);
     document.getElementById('feedbackTitle').textContent = skipped ? 'Đã bỏ qua — sẽ ôn lại cuối bài!' : DuoMascot.randomPhrase('wrong');
-    document.getElementById('feedbackExp').innerHTML = `${correctLabel}${q.explain ? `<div style="margin-top:4px;">${q.explain}</div>` : ''}`;
+    document.getElementById('feedbackExp').innerHTML = `${correctLabel}${q.explain ? `<div style="margin-top:4px;">${q.explain}</div>` : ''}${srsNote}${tutorBtnHtml}`;
     nextBtn.className = 'duo-btn duo-btn-red duo-btn-lg';
     nextBtn.textContent = 'ĐÃ HIỂU →';
   }
@@ -1343,6 +1649,9 @@ function finishDuoLesson() {
     nodeId: duoLesson.nodeId,
     isLegendary: duoLesson.isLegendary
   });
+  if (duoLesson.nodeId && DuoState.recordNodeMastery) {
+    DuoState.recordNodeMastery(duoLesson.nodeId, duoLesson.answeredRightFirstTry, duoLesson.totalInitial);
+  }
   Store.touchStreak();
 
   DuoSound.fanfare();
@@ -1399,6 +1708,7 @@ function showStreakCelebration() {
 // ==================== TAB 2: FULL 699-EXAM BANK & COMMUNITY USER EXAMS ====================
 let userBankSubFilter = 'all';
 let userBankSearch = '';
+let userBankVerifiedOnly = false;
 
 function openBankFor(subKey) {
   hubSubject = (subKey === 'user' || BANK_SUBJECT_KEYS.includes(subKey)) ? subKey : 'toan';
@@ -1413,6 +1723,13 @@ function setUserBankFilter(sub) {
   renderUserCommunityBank();
 }
 window.setUserBankFilter = setUserBankFilter;
+
+function toggleUserBankVerified() {
+  userBankVerifiedOnly = !userBankVerifiedOnly;
+  DuoSound.pop();
+  renderUserCommunityBank();
+}
+window.toggleUserBankVerified = toggleUserBankVerified;
 
 function setUserBankSearch(val) {
   userBankSearch = String(val || '');
@@ -1445,9 +1762,11 @@ async function renderUserCommunityBank() {
   document.getElementById('hubProgressFill').style.width = `${pct}%`;
 
   const subjects = ['all', ...new Set(exams.map(e => e.subject || 'Tổng hợp'))];
+  const verifiedCount = exams.filter(e => e.verified).length;
   const q = userBankSearch.trim().toLowerCase();
   const filtered = exams.filter(e => {
     if (userBankSubFilter !== 'all' && (e.subject || 'Tổng hợp') !== userBankSubFilter) return false;
+    if (userBankVerifiedOnly && !e.verified) return false;
     if (q && !((e.title || '').toLowerCase().includes(q) || (e.author || '').toLowerCase().includes(q) || (e.subject || '').toLowerCase().includes(q))) return false;
     return true;
   });
@@ -1458,7 +1777,8 @@ async function renderUserCommunityBank() {
     subRow.innerHTML = subjects.map(s =>
       `<button class="subtab-btn ${userBankSubFilter === s ? 'active' : ''}" onclick="setUserBankFilter('${s.replace(/'/g, "\\'")}')">${s === 'all' ? `Tất cả (${exams.length})` : s}</button>`
     ).join('') + `
-      <input type="text" class="filter-input-bare" style="margin-left:auto;max-width:240px;padding:6px 12px;border:1.5px solid var(--border);border-radius:10px;background:var(--surface);" placeholder="Tìm đề / tác giả..." value="${userBankSearch.replace(/"/g, '&quot;')}" oninput="setUserBankSearch(this.value)" />`;
+      <button class="subtab-btn ${userBankVerifiedOnly ? 'active' : ''}" onclick="toggleUserBankVerified()" title="Chỉ hiện các đề đã qua kiểm chứng chuẩn xác">${window.nxIcon ? nxIcon('check-circle', 13) : ''} Đã chuẩn xác (${verifiedCount})</button>
+      <input type="text" class="filter-input-bare" style="margin-left:auto;max-width:240px;padding:6px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);" placeholder="Tìm đề / tác giả..." value="${userBankSearch.replace(/"/g, '&quot;')}" oninput="setUserBankSearch(this.value)" />`;
   }
 
   if (!filtered.length) {
@@ -1483,15 +1803,17 @@ async function renderUserCommunityBank() {
         <div class="exam-card-head">
           <div class="exam-card-tags">
             <span class="tag tag-purple">${ex.subject || 'Tổng hợp'}</span>
-            <span class="tag ${ex.solveAnswers ? 'tag-green' : 'tag-slate'}">${ex.solveAnswers ? '✅ Có ĐA' : '📝 Tự làm'}</span>
+            ${ex.verified ? `<span class="tag tag-green">Đã chuẩn xác</span>` : ''}
+            <span class="tag ${ex.solveAnswers ? 'tag-green' : 'tag-slate'}">${ex.solveAnswers ? 'Có ĐA' : 'Tự làm'}</span>
             ${best ? `<span class="tag tag-gold">★ ${best}đ</span>` : ''}
           </div>
         </div>
         <div class="exam-card-title">${ex.title}</div>
-        <div class="exam-card-meta">👤 ${ex.author || ex.authorName || 'Thành viên NEXA'} • ${ex.questionCount || ex.qCount || 0} câu • ⏱ ${ex.timeLimit || 50}p${dt ? ` • ${dt}` : ''}</div>
+        <div class="exam-card-meta">${ex.author || ex.authorName || 'Thành viên NEXA'} • ${ex.questionCount || ex.qCount || 0} câu • ${ex.timeLimit || 50}p${dt ? ` • ${dt}` : ''}</div>
         <div class="exam-card-actions" style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button class="duo-btn duo-btn-green duo-btn-sm" style="flex:1;" onclick="DuoScanner.launchCommunityExam('${ex.id}')">${isDone ? 'Làm lại đề' : '🚀 Vào phòng thi'}</button>
-          <button class="duo-btn duo-btn-blue duo-btn-sm" onclick="DuoScanner.openVerifyForExam('${ex.id}')" title="Tra mạng &amp; kiểm chứng chuẩn xác lại đề này">🎯 Chuẩn xác</button>
+          <button class="duo-btn duo-btn-green duo-btn-sm" style="flex:1;" onclick="DuoScanner.launchCommunityExam('${ex.id}')">${isDone ? 'Làm lại đề' : 'Vào phòng thi'}</button>
+          <button class="duo-btn duo-btn-blue duo-btn-sm" onclick="DuoScanner.openVerifyForExam('${ex.id}')" title="Tra mạng &amp; kiểm chứng chuẩn xác lại đề này">Chuẩn xác</button>
+          <button class="duo-btn duo-btn-ghost duo-btn-sm" onclick="if(window.NexaPrint) NexaPrint.openForCommunityId('${ex.id}')" title="Xuất đề A4 / In PDF">In PDF</button>
         </div>
       </div>`;
   }).join('');
@@ -2443,7 +2765,7 @@ function renderProfileView() {
             🛡️ Lỗi cần vá (Admin)
           </button>
           <button class="duo-btn duo-btn-blue duo-btn-sm" onclick="forceUpdateApp()">
-            🔄 Cập nhật bản mới (v42)
+            🔄 Cập nhật bản mới (v44)
           </button>
         </div>
         ${window.DuoWidget ? DuoWidget.renderNotifSettingsHtml() : ''}
@@ -2610,6 +2932,11 @@ function launchInteractiveQuiz(cfg) {
     const isCommunityOrScan = typeof cfg.id === 'string' && (cfg.id.startsWith('scan_') || cfg.id.startsWith('uex_'));
     vBtn.classList.toggle('hidden', !isCommunityOrScan);
   }
+  const pBtn = document.getElementById('btnPrintActiveExam');
+  if (pBtn) {
+    const hasPrintableText = (cfg.questions || []).some(q => q.question && !(q.crops && q.crops.length));
+    pBtn.classList.toggle('hidden', !hasPrintableText);
+  }
   const tBadge = document.getElementById('timerBadge');
   const tText = document.getElementById('timerText');
   if (tBadge) tBadge.classList.remove('timer-warn');
@@ -2662,6 +2989,42 @@ function formatTime(sec) {
   return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 }
 
+function syncLiveRoomProgress(finished = false, overrideScore = null, overrideCorrect = null) {
+  if (!quizState.exam?.isLiveRoom || !window.NexaRoom?.isActive || !NexaRoom.isActive()) return;
+  let answeredCount = 0;
+  let correctCount = 0;
+  const total = quizState.questions.length || 1;
+  quizState.questions.forEach(q => {
+    const val = quizState.answers[q.uid];
+    if (q.qType === 'mcq') {
+      if (val !== undefined) {
+        answeredCount++;
+        if (val === q.answer) correctCount++;
+      }
+    } else if (q.qType === 'tf') {
+      const obj = val || {};
+      const keys = Object.keys(obj).length;
+      if (keys > 0) answeredCount++;
+      if (keys === (q.items || []).length && (q.items || []).every((it, i) => obj[i] === it.answer)) correctCount++;
+    } else {
+      if (String(val || '').trim()) {
+        answeredCount++;
+        if (checkShortAnswer(q, val)) correctCount++;
+      }
+    }
+  });
+  const finalCorrect = overrideCorrect !== null ? overrideCorrect : correctCount;
+  const finalScore = overrideScore !== null ? overrideScore : Number(((finalCorrect / total) * 10).toFixed(2));
+  NexaRoom.reportProgress({
+    answeredCount,
+    correctCount: finalCorrect,
+    score: finalScore,
+    currentIdx: quizState.currentIdx,
+    finished: !!finished,
+    elapsedSec: quizState.seconds || 0
+  });
+}
+
 function renderQuiz() { renderQuestion(); renderPalette(); }
 
 function renderQuestion() {
@@ -2690,14 +3053,15 @@ function renderQuestion() {
       const dis = (hasKey && quizState.mode === 'practice' && chosen !== undefined) || quizState.submitted ? 'disabled' : '';
       return `<button class="${cls}" data-opt="${idx}" ${dis}><span class="opt-letter">${LETTERS[idx]}</span><span>${isCropped ? `Chọn ${LETTERS[idx]}` : opt}</span></button>`;
     }).join('');
+    const tutorQuizBtn = `<div style="margin-top:8px;"><button type="button" class="duo-btn duo-btn-blue duo-btn-sm" onclick="askAiTutorForQuiz()">${window.nxIcon ? nxIcon('sparkles', 13) : ''} Hỏi Gia sư AI giải thích kỹ + Sinh câu tương tự</button></div>`;
     let exp = '';
     if (reveal) {
       const msg = chosen === undefined ? `Chưa chọn. Đáp án đúng: <strong>${LETTERS[q.answer]}</strong>.`
         : chosen === q.answer ? `Chính xác! Đáp án đúng: <strong>${LETTERS[q.answer]}</strong>.`
         : `Chưa đúng. Đáp án đúng: <strong>${LETTERS[q.answer]}</strong>.`;
-      exp = `<div class="explain-box">${msg}${q.explain ? `<div style="margin-top:6px;"><strong>Lời giải:</strong> ${q.explain}</div>` : ''}</div>`;
+      exp = `<div class="explain-box">${msg}${q.explain ? `<div style="margin-top:6px;"><strong>Lời giải:</strong> ${q.explain}</div>` : ''}${!isCropped ? tutorQuizBtn : ''}</div>`;
     } else if (!hasKey && quizState.submitted) {
-      exp = `<div class="explain-box">📝 <strong>Đề không bật giải đáp án:</strong> Bạn đã chọn <strong>${chosen !== undefined ? LETTERS[chosen] : 'chưa chọn'}</strong> — hãy tự đối chiếu với đáp án của thầy/cô nhé!</div>`;
+      exp = `<div class="explain-box">📝 <strong>Đề không bật giải đáp án:</strong> Bạn đã chọn <strong>${chosen !== undefined ? LETTERS[chosen] : 'chưa chọn'}</strong> — hãy tự đối chiếu với đáp án của thầy/cô nhé!${!isCropped ? tutorQuizBtn : ''}</div>`;
     }
     bodyHtml = `<div class="${isCropped ? 'options-compact' : 'options'}">${opts}</div>${exp}`;
   } else if (q.qType === 'tf') {
@@ -2727,8 +3091,9 @@ function renderQuestion() {
           </div>${exp}
         </div>`;
     }).join('') + `</div>`;
-    if ((quizState.submitted || (quizState.mode === 'practice' && Object.keys(obj).length === 4)) && q.explain) {
-      bodyHtml += `<div class="explain-box"><strong>Đáp án &amp; Lời giải:</strong> ${q.explain}</div>`;
+    if (quizState.submitted || (quizState.mode === 'practice' && Object.keys(obj).length === 4)) {
+      const tutorTfBtn = !isCropped ? `<div style="margin-top:8px;"><button type="button" class="duo-btn duo-btn-blue duo-btn-sm" onclick="askAiTutorForQuiz()">${window.nxIcon ? nxIcon('sparkles', 13) : ''} Hỏi Gia sư AI giải thích kỹ</button></div>` : '';
+      bodyHtml += `<div class="explain-box">${q.explain ? `<strong>Đáp án &amp; Lời giải:</strong> ${q.explain}` : '<strong>Đã mở đáp án Đúng / Sai.</strong>'}${tutorTfBtn}</div>`;
     }
   } else {
     const val = quizState.answers[keyId] || '';
@@ -2745,7 +3110,7 @@ function renderQuestion() {
       <div style="font-size:12px;font-weight:700;color:var(--text-muted);margin-top:6px;">
         💡 Chỉ cần nhập <b>giá trị số</b>${sUnit ? ` (đơn vị đề yêu cầu: <b>${sUnit}</b> — không cần gõ chữ "${sUnit}")` : ' (không cần gõ đơn vị)'}.
       </div>
-      ${reveal ? `<div class="explain-box">${!hasKey ? `📝 <strong>Đề không bật giải đáp án:</strong> Đáp số bạn nhập là <strong>${val || '(bỏ trống)'}</strong>.` : (isOk ? 'Chính xác!' : `Chưa đúng. Đáp án đúng là <strong>${formatShortAnswerDisplay(q)}</strong>.`)}${q.explain ? `<div style="margin-top:6px;"><strong>Lời giải:</strong> ${q.explain}</div>` : ''}</div>` : ''}`;
+      ${reveal ? `<div class="explain-box">${!hasKey ? `📝 <strong>Đề không bật giải đáp án:</strong> Đáp số bạn nhập là <strong>${val || '(bỏ trống)'}</strong>.` : (isOk ? 'Chính xác!' : `Chưa đúng. Đáp án đúng là <strong>${formatShortAnswerDisplay(q)}</strong>.`)}${q.explain ? `<div style="margin-top:6px;"><strong>Lời giải:</strong> ${q.explain}</div>` : ''}${!isCropped ? `<div style="margin-top:8px;"><button type="button" class="duo-btn duo-btn-blue duo-btn-sm" onclick="askAiTutorForQuiz()">${window.nxIcon ? nxIcon('sparkles', 13) : ''} Hỏi Gia sư AI giải thích kỹ</button></div>` : ''}</div>` : ''}`;
   }
 
   const qContent = isCropped ? `<div class="q-crop-frame" id="qCropFrame"></div>` : `<div class="q-text">${q.question}</div>${imgHtml}`;
@@ -2755,7 +3120,10 @@ function renderQuestion() {
         <span class="badge-num">Câu ${quizState.currentIdx + 1} / ${quizState.questions.length}</span>
         <span class="badge-lvl">${typeText}</span>
       </div>
-      <button class="duo-btn duo-btn-sm duo-btn-ghost" id="btnFlag" style="${isFlagged ? 'border-color:var(--duo-orange);color:var(--duo-orange);' : ''}">${isFlagged ? '🚩 Đã đánh dấu' : '🏳️ Đánh dấu'}</button>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        <button class="duo-btn duo-btn-sm duo-btn-ghost" id="btnReportQ" title="Báo sai đề hoặc đáp án câu này cho Admin">Báo sai</button>
+        <button class="duo-btn duo-btn-sm duo-btn-ghost" id="btnFlag" style="${isFlagged ? 'border-color:var(--duo-orange);color:var(--duo-orange);' : ''}">${isFlagged ? '🚩 Đã đánh dấu' : '🏳️ Đánh dấu'}</button>
+      </div>
     </div>
     ${passageHtml}
     ${qContent}
@@ -2784,6 +3152,7 @@ function renderQuestion() {
     } else DuoSound.pop();
     saveQuizDraft();
     renderQuiz();
+    syncLiveRoomProgress(false);
   }));
   card.querySelectorAll('.tf-btn').forEach(b => b.addEventListener('click', () => {
     if (quizState.submitted) return;
@@ -2794,6 +3163,7 @@ function renderQuestion() {
     DuoSound.pop();
     saveQuizDraft();
     renderQuiz();
+    syncLiveRoomProgress(false);
   }));
   const sInp = document.getElementById('shortInput');
   if (sInp) {
@@ -2801,6 +3171,7 @@ function renderQuestion() {
     const chk = document.getElementById('btnCheckShort');
     if (chk) chk.addEventListener('click', () => { quizState.answers[keyId + '_checked'] = true; renderQuiz(); });
   }
+  document.getElementById('btnReportQ')?.addEventListener('click', reportCurrentQuizQuestion);
   document.getElementById('btnFlag').addEventListener('click', () => { quizState.flags[keyId] = !quizState.flags[keyId]; renderQuiz(); });
   const bPrev = document.getElementById('btnPrev');
   const bNext = document.getElementById('btnNext');
@@ -2939,6 +3310,7 @@ function submitQuiz() {
 
   renderQuiz();
   updateAllHUD();
+  syncLiveRoomProgress(true, parseFloat(score), correct);
   if (window.DuoCloud) DuoCloud.syncNow(300);
   if (window.DuoChallenge && DuoChallenge.hasActive()) {
     setTimeout(() => DuoChallenge.checkAndShowComparison({ val: score, sec: quizState.seconds }), 500);
@@ -3443,6 +3815,11 @@ document.getElementById('btnNext')?.addEventListener('click', () => goTo(quizSta
 document.getElementById('btnVerifyActiveExam')?.addEventListener('click', () => {
   if (quizState.exam?.id && window.DuoScanner?.openVerifyForExam) {
     DuoScanner.openVerifyForExam(quizState.exam.id, true);
+  }
+});
+document.getElementById('btnPrintActiveExam')?.addEventListener('click', () => {
+  if (quizState.exam && window.NexaPrint?.openPrintModal) {
+    NexaPrint.openPrintModal(quizState.exam);
   }
 });
 document.getElementById('mPrev').addEventListener('click', () => goTo(quizState.currentIdx - 1));

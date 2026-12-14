@@ -3534,3 +3534,358 @@ html, body { overflow-x: clip; }
 .p-item.current {
   border-color: var(--nx-primary) !important;
 }
+
+/* ==================== NEXA v43: LESSON MASTERY, 60S GUIDE, SRS & CUSTOM BUILDER ==================== */
+.nx-mastery-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 15px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.nx-mastery-metrics {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+.nx-mastery-metrics strong {
+  color: var(--text-strong);
+  font-weight: 800;
+}
+.nx-m-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  border: 1px solid transparent;
+  line-height: 1.35;
+}
+.nx-m-pill.weak {
+  background: rgba(244, 63, 94, 0.1);
+  color: #e11d48;
+  border-color: rgba(244, 63, 94, 0.25);
+}
+.nx-m-pill.mid {
+  background: rgba(245, 158, 11, 0.12);
+  color: #b45309;
+  border-color: rgba(245, 158, 11, 0.3);
+}
+.nx-m-pill.mastered {
+  background: rgba(16, 185, 129, 0.12);
+  color: #047857;
+  border-color: rgba(16, 185, 129, 0.28);
+}
+[data-theme="dark"] .nx-m-pill.weak { color: #fda4af; }
+[data-theme="dark"] .nx-m-pill.mid { color: #fcd34d; }
+[data-theme="dark"] .nx-m-pill.mastered { color: #6ee7b7; }
+
+.nx-station {
+  cursor: pointer;
+}
+.nx-st-footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+.nx-guide-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--nx-primary);
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.nx-guide-btn:hover {
+  background: var(--nx-primary-soft);
+  border-color: var(--nx-primary);
+}
+
+/* 60-Second Lesson Guide Modal */
+.nx-guide-summary {
+  padding: 11px 13px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--nx-primary) 35%, var(--border));
+  background: var(--nx-primary-soft);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-strong);
+  line-height: 1.55;
+}
+.nx-guide-list {
+  display: grid;
+  gap: 7px;
+  padding-left: 18px;
+  font-size: 13.5px;
+  color: var(--text);
+  line-height: 1.55;
+}
+.nx-guide-formulas {
+  display: grid;
+  gap: 8px;
+}
+.nx-guide-fitem {
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  font-size: 13.5px;
+  line-height: 1.55;
+  overflow-x: auto;
+}
+.nx-guide-trap {
+  padding: 10px 13px;
+  border-radius: 8px;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  background: rgba(245, 158, 11, 0.08);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-strong);
+}
+
+/* SRS 3-Box Spaced Repetition Modal */
+.nx-srs-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.nx-srs-box {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  text-align: center;
+}
+.nx-srs-box strong {
+  display: block;
+  font-family: var(--font-head);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+.nx-srs-box span {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-top: 3px;
+}
+.nx-srs-box.due strong { color: #e11d48; }
+.nx-srs-box.b1 strong { color: #d97706; }
+.nx-srs-box.b2 strong { color: #059669; }
+.nx-srs-item {
+  padding: 9px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12.5px;
+}
+
+/* Custom Exam Builder Lesson Selector */
+.nx-builder-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+.nx-builder-item:hover {
+  border-color: color-mix(in srgb, var(--nx-primary) 45%, var(--border));
+}
+.nx-builder-item.selected {
+  border-color: var(--nx-primary);
+  background: var(--nx-primary-soft);
+}
+.nx-builder-chk {
+  width: 17px;
+  height: 17px;
+  min-width: 17px;
+  border-radius: 5px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+}
+.nx-builder-item.selected .nx-builder-chk {
+  background: var(--nx-primary);
+  border-color: var(--nx-primary);
+}
+@media (max-width: 540px) {
+  .nx-srs-grid { grid-template-columns: 1fr; }
+}
+
+/* ==================== NEXA v44: AI TUTOR & LIVE QUIZ ROOM REALTIME ==================== */
+.nx-tutor-qpreview {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+}
+.nx-tutor-loading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+}
+.nx-tutor-spin {
+  display: inline-flex;
+  color: var(--nx-primary);
+  animation: nxSpin 1s linear infinite;
+}
+@keyframes nxSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.nx-tutor-steps {
+  display: grid;
+  gap: 8px;
+}
+.nx-tutor-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--text);
+}
+.nx-tutor-step-num {
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+  border-radius: 6px;
+  background: var(--nx-primary-soft);
+  color: var(--nx-primary);
+  font-size: 11.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+}
+.nx-tutor-box {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+}
+.nx-tutor-similar {
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--nx-primary) 40%, var(--border));
+  background: var(--surface-soft);
+}
+
+/* Live Quiz Room Realtime */
+.nx-room-banner {
+  padding: 16px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--nx-primary) 35%, var(--border));
+  background: var(--nx-primary-soft);
+  text-align: center;
+}
+.nx-room-big-code {
+  font-family: var(--font-head);
+  font-size: 38px;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  color: var(--nx-primary);
+  line-height: 1.15;
+  margin-top: 4px;
+  padding-left: 0.22em;
+}
+.nx-room-hud {
+  max-width: 1140px;
+  margin: 10px auto 0;
+  padding: 0 16px;
+}
+.nx-room-hud-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 9px 13px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--nx-primary) 35%, var(--border));
+  background: var(--surface);
+}
+.nx-room-code-pill {
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: var(--nx-primary);
+  color: #ffffff;
+  font-family: var(--font-head);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+.nx-room-hud-drawer {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  display: grid;
+  gap: 7px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+.nx-room-lb-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+}
+.nx-room-lb-row.me {
+  border-color: var(--nx-primary);
+  background: var(--nx-primary-soft);
+}
+.nx-room-rank {
+  min-width: 28px;
+  text-align: center;
+  font-family: var(--font-head);
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--nx-primary);
+}

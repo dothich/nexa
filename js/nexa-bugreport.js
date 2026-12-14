@@ -121,41 +121,61 @@ window.NexaBugReport = (() => {
     document.getElementById(id)?.classList.add('hidden');
   }
 
-  function openReportModal() {
+  function openReportModal(prefill) {
     if (window.DuoSound) window.DuoSound.pop();
-    const m = ensureModal('nxBugReportModal', '🐞 Báo Lỗi Cho Admin NEXA', '520px');
+    const isQReport = !!(prefill && prefill.isQuestion);
+    const m = ensureModal('nxBugReportModal', isQReport ? 'Báo Sai Câu Hỏi Cho Admin' : 'Báo Lỗi Cho Admin NEXA', '540px');
     const body = document.getElementById('nxBugReportModalBody');
-    const ctx = detectPageContext();
+    const ctx = (prefill && prefill.pageContext) ? prefill.pageContext : detectPageContext();
+    const defaultCat = (prefill && prefill.category) ? prefill.category : CATEGORIES[0].id;
+    const defaultMsg = (prefill && prefill.message) ? prefill.message : '';
+
+    const quickReasons = isQReport ? [
+      'Đáp án đúng bị sai',
+      'Đề bị thiếu / lỗi công thức',
+      'Lời giải sai hoặc mâu thuẫn',
+      'Thiếu hình vẽ / bảng số liệu'
+    ] : [];
 
     body.innerHTML = `
       <form id="nxBugForm" style="display:grid;gap:12px;">
-        <div style="padding:11px 14px;border-radius:14px;background:var(--nx-primary-soft);border:1.5px solid var(--nx-primary);font-size:13px;font-weight:700;color:var(--text-strong);line-height:1.5;">
-          💬 Phát hiện câu sai đáp án, lỗi công thức hay lỗi web? Gửi ngay tại đây — tin nhắn sẽ chuyển thẳng vào mục <b>🛡️ Lỗi cần vá</b> của Admin để sửa sớm nhất!
+        <div style="padding:10px 13px;border-radius:8px;background:var(--nx-primary-soft);border:1px solid var(--nx-primary);font-size:13px;font-weight:700;color:var(--text-strong);line-height:1.5;">
+          ${isQReport
+            ? `Đã tự động gắn ngữ cảnh <b>${esc(prefill.shortLabel || ctx)}</b>. Chọn nhanh lý do hoặc ghi chú thêm — báo cáo sẽ chuyển thẳng vào hàng đợi <b>Lỗi cần vá</b> của Admin.`
+            : `Phát hiện câu sai đáp án, lỗi công thức hay lỗi web? Gửi ngay tại đây — tin nhắn sẽ chuyển thẳng vào mục <b>Lỗi cần vá</b> của Admin để sửa sớm nhất.`}
         </div>
+
+        ${quickReasons.length ? `
+          <div>
+            <label style="display:block;font-size:12px;font-weight:800;color:var(--text-muted);margin-bottom:6px;">Chọn nhanh nguyên nhân (1 chạm)</label>
+            <div class="nx-bug-cats">
+              ${quickReasons.map(r => `<button type="button" class="nx-bug-cat-chip" onclick="NexaBugReport.appendQuickReason('${esc(r)}')">+ ${esc(r)}</button>`).join('')}
+            </div>
+          </div>` : ''}
 
         <div>
           <label style="display:block;font-size:12.5px;font-weight:800;color:var(--text-muted);margin-bottom:6px;">Loại lỗi bạn gặp phải</label>
           <div class="nx-bug-cats" id="nxBugCatGrid">
-            ${CATEGORIES.map((c, idx) => `
-              <button type="button" class="nx-bug-cat-chip ${idx === 0 ? 'active' : ''}" data-cat="${esc(c.id)}" onclick="NexaBugReport.pickCat(this)">
+            ${CATEGORIES.map(c => `
+              <button type="button" class="nx-bug-cat-chip ${c.id === defaultCat ? 'active' : ''}" data-cat="${esc(c.id)}" onclick="NexaBugReport.pickCat(this)">
                 ${c.icon} ${esc(c.id)}
               </button>`).join('')}
           </div>
-          <input type="hidden" id="nxBugCatVal" value="${esc(CATEGORIES[0].id)}" />
+          <input type="hidden" id="nxBugCatVal" value="${esc(defaultCat)}" />
         </div>
 
         <div>
           <label for="nxBugMsg" style="display:block;font-size:12.5px;font-weight:800;color:var(--text-muted);margin-bottom:5px;">Mô tả chi tiết lỗi *</label>
-          <textarea id="nxBugMsg" rows="4" required minlength="4" maxlength="2000" placeholder="VD: Câu 12 Đề Toán Sở Hà Nội bị thiếu dấu căn ở đáp án B, hoặc nút Scan không mở được trên iPhone..." style="width:100%;padding:11px 13px;border-radius:12px;border:1.5px solid var(--border);background:var(--surface-soft);color:var(--text-strong);font-family:var(--font-body);font-size:13.5px;resize:vertical;"></textarea>
+          <textarea id="nxBugMsg" rows="${isQReport ? 5 : 4}" required minlength="4" maxlength="2000" placeholder="VD: Câu 12 Đề Toán Sở Hà Nội bị thiếu dấu căn ở đáp án B, hoặc nút Scan không mở được trên iPhone..." style="width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface-soft);color:var(--text-strong);font-family:var(--font-body);font-size:13.5px;resize:vertical;">${esc(defaultMsg)}</textarea>
         </div>
 
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 12px;border-radius:10px;background:var(--surface-soft);font-size:12px;font-weight:700;color:var(--text-muted);">
-          <span>📍 Vị trí tự đính kèm: <b style="color:var(--text-strong);">${esc(ctx)}</b></span>
-          <span>👤 ${esc(getReporterName())}</span>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface-soft);font-size:12px;font-weight:700;color:var(--text-muted);">
+          <span>Vị trí tự đính kèm: <b style="color:var(--text-strong);">${esc(ctx)}</b></span>
+          <span>Người báo: <b style="color:var(--text-strong);">${esc(getReporterName())}</b></span>
         </div>
 
         <button type="submit" id="nxBugSubmitBtn" class="duo-btn duo-btn-green duo-btn-lg" style="width:100%;">
-          🚀 GỬI BÁO LỖI CHO ADMIN
+          Gửi báo lỗi cho Admin
         </button>
       </form>`;
 
@@ -402,8 +422,45 @@ window.NexaBugReport = (() => {
     mountFloatingWidget();
   }
 
+  function openQuestionReport(opts) {
+    const o = opts || {};
+    const examTitle = String(o.examTitle || 'Đề đang làm').trim();
+    const examId = String(o.examId || '').trim();
+    const qNum = o.qNum != null ? `Câu ${o.qNum}` : 'Câu hiện tại';
+    const snippet = String(o.questionText || '').replace(/\s+/g, ' ').trim().slice(0, 180);
+    const ansLine = o.currentAnswer ? `\nĐáp án hệ thống hiện tại: ${o.currentAnswer}` : '';
+    const idTag = examId ? ` [ID: ${examId}]` : '';
+    const pageContext = `${examTitle}${idTag} · ${qNum}`;
+    const message = `[${examTitle}${idTag} — ${qNum}]\nTrích đề: "${snippet}${snippet.length >= 180 ? '...' : ''}"${ansLine}\nLỗi phát hiện: `;
+
+    openReportModal({
+      isQuestion: true,
+      shortLabel: `${examTitle} — ${qNum}`,
+      category: 'Sai đề / Đáp án',
+      pageContext,
+      message
+    });
+    const ta = document.getElementById('nxBugMsg');
+    if (ta) {
+      ta.focus();
+      ta.setSelectionRange(ta.value.length, ta.value.length);
+    }
+  }
+
+  function appendQuickReason(reason) {
+    const ta = document.getElementById('nxBugMsg');
+    if (!ta) return;
+    const cur = ta.value;
+    if (cur.includes(reason)) return;
+    const sep = cur.endsWith(' ') || cur.endsWith('\n') || !cur ? '' : '; ';
+    ta.value = `${cur}${sep}${reason}`;
+    ta.focus();
+  }
+
   return {
     openReportModal,
+    openQuestionReport,
+    appendQuickReason,
     pickCat,
     openAdmin,
     loadAdminReports,

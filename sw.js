@@ -1,5 +1,5 @@
 // ==================== NEXA SERVICE WORKER (PWA OFFLINE ~2MB) ====================
-const CACHE_NAME = 'nexa-shell-v42';
+const CACHE_NAME = 'nexa-shell-v44';
 const EXAM_CACHE_NAME = 'onthi12-exams-v1';
 
 // Core App Shell + Full 1,734 Theory Questions + Full 2,585 ĐGNL Questions (~2 MB total)
@@ -37,9 +37,14 @@ const CORE_ASSETS = [
   './js/games/mob-tower.js',
   './js/games/mob-slot.js',
   './js/duo-scanner.js',
+  './js/nexa-builder.js',
+  './js/nexa-print.js',
+  './js/nexa-tutor.js',
+  './js/nexa-room.js',
   './js/nexa-tutorial.js',
   './js/nexa-bugreport.js',
   './js/duo-paths.js',
+  './data/lesson-guides.js',
   './data.js',
   './data-tf.js',
   './data-b13.js',
